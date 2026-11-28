@@ -52,7 +52,7 @@ func format_time_change(index: int) -> String:
 func _on_tempo_value_changed(value: float) -> void:
 	var time: float = EditorResources.song.time_changes.keys()[current_time_change]
 	
-	EditorResources.song.time_changes[time].x = value
+	EditorResources.song.time_changes[time].x = snapped(value, 0.001)
 	%"Time Changes".set_item_text(current_time_change, format_time_change(current_time_change))
 
 func _on_numerator_value_changed(value: float) -> void:
