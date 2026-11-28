@@ -32,9 +32,9 @@ func _draw() -> void:
 		draw_rect(rect, current_time_color)
 		
 		# Hover Box
-		if grid_position.x >= 0 and grid_position.x < grid.columns and not is_mouse_over_any_ui():
-			rect = Rect2(grid.get_real_position(snapped_position, grid.grid_size * Vector2(1, conductor.numerator * conductor.denominator / chart_snap)) + grid_offset, \
-			grid.grid_size * grid.zoom * Vector2(1, conductor.numerator * conductor.denominator / chart_snap))
+		if grid_position.y > 0 and grid_position.y < grid.rows and not is_mouse_over_any_ui():
+			rect = Rect2(grid.get_real_position(snapped_position, grid.grid_size * Vector2(conductor.numerator * conductor.denominator / chart_snap, 1)) + grid_offset, \
+			grid.grid_size * grid.zoom * Vector2(conductor.numerator * conductor.denominator / chart_snap, 1))
 			draw_rect(rect, hover_color)
 		
 		## Note Highlighting
@@ -61,11 +61,11 @@ func load_section(time: float = song_position, reset: bool = true) -> void:
 		current_visible_events_L = -1
 		current_visible_events_R = -1
 	
-	var _range: float = get_visible_time() * 1.5
-	var L: int = NoahTools.bsearch_note_data_left_range(song_events, time - _range)
+	var _range: float = get_visible_time() * 1.2
+	var L: int = NoahTools.bsearch_note_data_left_range(song_events, time - 1)
 	var R: int = NoahTools.bsearch_note_data_right_range(song_events, time + _range)
 	
-	if selected_notes.size() > 0:
+	if !selected_notes.is_empty():
 		L = min(selected_notes.front(), L)
 		R = max(R, selected_notes.back())
 	elif bounding_box:
@@ -185,8 +185,12 @@ func load_chart(file: Chart) -> void:
 
 func update_grid() -> void:
 	grid.columns = conductor.numerator * conductor.denominator
-	grid.rows = 1 + EditorResources.event_tracks.size()
+	if events_file:
+		grid.rows = 2 + events_file.tracks.size()
+	else:
+		grid.rows = 2
 	
+	note_parallax.repeat_times = floori(1088 / grid.get_gridspace_size().x)
 	$"UI/Event Tracks/Add Track".custom_maximum_size.y = grid.grid_size.y * grid.zoom.y
 	
 	$"UI/Event Tracks".position.y = -grid.get_size().y / 2.0
@@ -703,3 +707,18 @@ func adjust_grid_zoom(delta: float) -> void:
 	note_renderer.update_render_transforms()
 	event_renderer.update_render_transforms()
 	update_camera_song_position(true)
+
+## Returns the time equivalent of the visible gridspace on screen.
+func get_visible_time() -> float:
+	var visible_space: float = 1088 / grid.get_gridspace_size().x
+	return visible_space * conductor.seconds_per_step
+
+
+func highlight_note(i: int) -> void:
+	if i - current_visible_events_L >= 0 and i <= current_visible_events_R:
+		var length: float = (1.0 / conductor.numerator)
+		length *= grid.grid_size.x * grid.zoom.x * conductor.numerator
+		var rect: Rect2 = Rect2(event_renderer.drawn[i - current_visible_events_L].position,
+		Vector2(length, grid.get_gridspace_size().y))
+		draw_rect(rect, selected_color)
+		draw_rect(rect, Color.LIME, false, 1)

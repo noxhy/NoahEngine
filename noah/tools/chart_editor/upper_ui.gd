@@ -129,7 +129,10 @@ func setup_shortcuts():
 	set_popup_shortcut(edit_button, 6, shortcut_from_events(InputMap.action_get_events(&"ui_text_delete_word")))
 	set_popup_shortcut(edit_button, 8, shortcut_from_events(InputMap.action_get_events(&"flip_notes")))
 	set_popup_shortcut(edit_button, 10, shortcut_from_events(InputMap.action_get_events(&"ui_text_select_all")))
-	set_popup_shortcut(edit_button, 11, shortcut_from_events(InputMap.action_get_events(&"deselect")))
+	
+	shortcut = shortcut_from_keys([KEY_D])
+	shortcut.events[0].ctrl_pressed = true
+	set_popup_shortcut(edit_button, 11, shortcut)
 	
 	shortcut = shortcut_from_keys([KEY_E])
 	set_popup_shortcut(edit_button, 12, shortcut)

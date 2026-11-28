@@ -40,7 +40,7 @@ var TOOL_THEME: Theme = load("uid://b1gv0wfdmojbx")
 @export var muted_color: Color = Color("29292980")
 @export var box_color: Color = Color("27722c49")
 @export var selected_color: Color = Color("67bf71bb")
-@export var time_change_color: Color = Color(0.553, 0.58, 0.992)
+@export var time_change_color: Color = Color(1.0, 0.133, 0.639, 0.5)
 
 ## Chart Variables
 var backup_chart: Chart = null
@@ -558,10 +558,10 @@ func _draw() -> void:
 
 func highlight_note(i: int) -> void:
 	if i - current_visible_notes_L >= 0 and i <= current_visible_notes_R:
-		var length: float = EditorResources.chart.notes[i][2] + (1.0 / conductor.numerator)
-		length *= grid.grid_size.y * grid.zoom.y * conductor.numerator
+		var length: float = (1.0 / conductor.numerator)
+		length *= grid.get_gridspace_size().y * conductor.numerator
 		var rect: Rect2 = Rect2(note_renderer.drawn[i - current_visible_notes_L].position,
-		Vector2(grid.grid_size.x * grid.zoom.x, length))
+		Vector2(grid.get_gridspace_size().x, length))
 		draw_rect(rect, selected_color)
 		draw_rect(rect, Color.LIME, false, 1)
 
@@ -757,7 +757,7 @@ func load_section(time: float = song_position, reset: bool = true) -> void:
 	var L: int = NoahTools.bsearch_note_data_left_range(EditorResources.chart.notes, time - _range)
 	var R: int = NoahTools.bsearch_note_data_right_range(EditorResources.chart.notes, time + _range)
 	
-	if selected_notes.size() > 0:
+	if !selected_notes.is_empty():
 		L = min(selected_notes.front(), L)
 		R = max(R, selected_notes.back())
 	elif bounding_box:
@@ -859,7 +859,7 @@ func load_dividers() -> void:
 			rect.position = grid.position
 			rect.position.x -= 96 + grid.get_size().x / 2
 			rect.position.y = time_to_y_position(i)
-			rect.position.y -= rect.size.y / 2
+			#rect.position.y -= rect.size.y / 2
 			rect.position += grid.position + grid_layer.offset
 			rect.color = time_change_color
 			
@@ -884,6 +884,7 @@ func load_dividers() -> void:
 			label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			label.theme = TOOL_THEME
+			label.autowrap_mode = TextServer.AUTOWRAP_OFF
 			label.text = str(snappedf(time_change.x, 0.001), " ", int(time_change.y), "/", int(time_change.z))
 			label.add_theme_font_size_override(&"font_size", 12)
 			
