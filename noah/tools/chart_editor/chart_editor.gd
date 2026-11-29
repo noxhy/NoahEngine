@@ -76,7 +76,7 @@ var moved_time_distance: float
 var moved_lane_distance: int
 var hovered_note: int = -1
 var hovered_event: int = -1
-var window_scale_factor: float = 1.0
+var viewport_scaling: float = 1.0
 
 var events_file: ChartEvents
 var song_events: Array:
@@ -531,19 +531,21 @@ func _draw() -> void:
 	if bounding_box:
 		rect = Rect2(start_box, get_global_mouse_position() - start_box).abs()
 		draw_rect(rect, box_color)
-		draw_rect(rect, Color.LIME, false, 1)
+		draw_rect(rect, Color.LIME, false, 1 / viewport_scaling)
 	
 	if EditorResources.chart:
 		# Song Start Offset Marker
+		var size: float = 4 / viewport_scaling
 		rect = Rect2(grid_offset - note_parallax.scroll_offset + Vector2(grid.get_real_position(Vector2(0, 0)).x,
-		time_to_y_position(song_position - EditorResources.chart.offset + start_offset) - 2), \
-		grid.get_real_position(Vector2(grid.columns, 0)) - grid.get_real_position(Vector2(0, 0)) + Vector2(0, 4))
+		time_to_y_position(song_position - EditorResources.chart.offset + start_offset) - size / 2), \
+		grid.get_real_position(Vector2(grid.columns, 0)) - grid.get_real_position(Vector2(0, 0)) + Vector2(0, size))
 		draw_rect(rect, current_time_color)
 		
 		# The box at the start of the marker
+		size = 8 / viewport_scaling
 		rect = Rect2(grid_offset - note_parallax.scroll_offset + Vector2(grid.get_real_position(Vector2(0, 0)).x,
-		time_to_y_position(song_position - EditorResources.chart.offset + start_offset) - 4), \
-		grid.get_real_position(Vector2(1, 0)) - grid.get_real_position(Vector2(0, 0)) + Vector2(0, 8))
+		time_to_y_position(song_position - EditorResources.chart.offset + start_offset) - size / 2), \
+		grid.get_real_position(Vector2(1, 0)) - grid.get_real_position(Vector2(0, 0)) + Vector2(0, size))
 		draw_rect(rect, current_time_color)
 		
 		# Hover Box
@@ -558,12 +560,12 @@ func _draw() -> void:
 
 func highlight_note(i: int) -> void:
 	if i - current_visible_notes_L >= 0 and i <= current_visible_notes_R:
-		var length: float = (1.0 / conductor.numerator)
-		length *= grid.get_gridspace_size().y * conductor.numerator
+		var length: float = note_renderer.drawn[i - current_visible_notes_L].length + (1.0 / conductor.denominator)
+		length *= grid.get_gridspace_size().y * conductor.denominator
 		var rect: Rect2 = Rect2(note_renderer.drawn[i - current_visible_notes_L].position,
 		Vector2(grid.get_gridspace_size().x, length))
 		draw_rect(rect, selected_color)
-		draw_rect(rect, Color.LIME, false, 1)
+		draw_rect(rect, Color.LIME, false, 1 / viewport_scaling)
 
 func on_files_dropped(files: PackedStringArray):
 	var file: String = files[0]
@@ -796,8 +798,6 @@ func load_dividers() -> void:
 	if !EditorResources.song or !EditorResources.chart:
 		return
 	
-	var viewport_rect: Vector2 = get_viewport_transform().get_scale()
-	var viewport_scaling: float = minf(viewport_rect.x, viewport_rect.y)
 	# Beat dividers
 	for i in range(conductor.numerator):
 		var rect: ColorRect = ColorRect.new()
@@ -894,7 +894,7 @@ func load_dividers() -> void:
 	# End of song void
 	if music.stream:
 		var rect = ColorRect.new()
-		rect.size = Vector2(grid.get_size().x, grid.get_size().y * window_scale_factor * 2)
+		rect.size = Vector2(grid.get_size().x, grid.get_size().y * viewport_scaling * 2)
 		rect.position = grid.position
 		rect.position.x -= grid.get_size().x / 2
 		rect.position.y = time_to_y_position(music.stream.get_sync_stream(0).get_length())
@@ -1948,10 +1948,10 @@ func create_new_strumline() -> void:
 
 ## Updates the grid_size of [member grid] based off the viewport size
 func _on_viewport_size_changed() -> void:
-	var width: float = clamp(get_window().size.y, MINIMUM_WINDOW_SIZE.y, 1280)
-	window_scale_factor = width / MINIMUM_WINDOW_SIZE.y
-	grid.grid_size = Vector2.ONE * 36 * (MINIMUM_WINDOW_SIZE.y / width)
-	$"Grid Layer/Parallax2D".repeat_times = ceili(MINIMUM_PARALLAX_REPEAT * window_scale_factor)
+	var viewport_rect: Vector2 = get_viewport_transform().get_scale()
+	viewport_scaling = minf(viewport_rect.x, viewport_rect.y)
+	grid.grid_size = Vector2.ONE * 36 / viewport_scaling
+	$"Grid Layer/Parallax2D".repeat_times = ceili(MINIMUM_PARALLAX_REPEAT * viewport_scaling)
 	update_grid()
 	load_dividers()
 	note_renderer.update_render_transforms()
