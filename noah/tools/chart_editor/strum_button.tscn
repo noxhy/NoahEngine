@@ -18,7 +18,7 @@ script = ExtResource("2_yyjwr")
 
 [node name="Move Lane Left" type="Button" parent="." unique_id=1554626627]
 layout_mode = 2
-size_flags_horizontal = 0
+size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.5
 icon = ExtResource("3_2ufmq")
 alignment = 0
@@ -33,7 +33,7 @@ text_overrun_behavior = 3
 
 [node name="Move Lane Right" type="Button" parent="." unique_id=891593541]
 layout_mode = 2
-size_flags_horizontal = 8
+size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.5
 icon = ExtResource("4_qhgux")
 alignment = 2
