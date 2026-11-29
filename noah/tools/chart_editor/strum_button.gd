@@ -10,6 +10,8 @@ signal deleted
 @export var id: int
 @export var track: int
 
+@onready var main_button: Button = $Button
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	_on_window_about_to_popup()

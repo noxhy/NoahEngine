@@ -606,6 +606,7 @@ func update_grid():
 			if strumline.right_lane == EditorResources.strum_count - 1:
 				strum_label_instance.get_node("Move Lane Right").visible = false
 			
+			strum_label_instance.main_button.add_theme_font_size_override(&"font_size", 16 / viewport_scaling)
 			strum_label_instance.connect(&"move_bound_left", self.move_bound_left)
 			strum_label_instance.connect(&"move_bound_right", self.move_bound_right)
 			strum_label_instance.connect(&"opened", self.disable_charting)
