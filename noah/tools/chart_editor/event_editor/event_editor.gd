@@ -431,6 +431,7 @@ func remove_note(_name, time: float = -1, lane: int = -1) -> void:
 			minimap.unmap_event_from_image(ev[0])
 	
 	song_events.remove_at(i)
+	load_section(song_position)
 
 
 ## In the event editor, lane_a is a list of event names
@@ -498,7 +499,7 @@ func cut() -> void:
 		var temp: Array = []
 		for i in selected_notes:
 			var event = song_events[i]
-			temp.append([event[0], event[1], event[2]])
+			temp.append([event[0], event[1], event[2], NoahTools.array_get(event, 3, 0)])
 		
 		undo_redo.add_do_method(remove_notes.bind(selected_notes))
 		undo_redo.add_do_property(self, &"clipboard", temp)

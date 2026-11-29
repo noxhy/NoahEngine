@@ -123,7 +123,7 @@ func setup_shortcuts():
 	set_popup_shortcut(edit_button, 0, shortcut_from_events(InputMap.action_get_events(&"ui_undo")))
 	set_popup_shortcut(edit_button, 1, shortcut_from_events(InputMap.action_get_events(&"ui_redo")))
 	set_popup_shortcut(edit_button, 3, shortcut_from_events(InputMap.action_get_events(&"ui_cut")))
-	set_popup_shortcut(edit_button, 15, shortcut_from_events(InputMap.action_get_events(&"ui_text_delete")))
+	set_popup_shortcut(edit_button, 15, shortcut_from_keys([KEY_DELETE, KEY_BACKSPACE]))
 	set_popup_shortcut(edit_button, 4, shortcut_from_events(InputMap.action_get_events(&"ui_copy")))
 	set_popup_shortcut(edit_button, 5, shortcut_from_events(InputMap.action_get_events(&"ui_paste")))
 	set_popup_shortcut(edit_button, 6, shortcut_from_events(InputMap.action_get_events(&"ui_text_delete_word")))
