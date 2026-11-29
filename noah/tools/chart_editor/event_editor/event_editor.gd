@@ -797,7 +797,6 @@ func note_hits() -> void:
 			
 			current_note += 1
 
-
 func play_audios(time: float):
 	time = clamp(time, 0, music.stream.get_sync_stream(0).get_length() - EPSILON)
 	music.play(time + start_offset)
@@ -807,3 +806,47 @@ func play_audios(time: float):
 	if !song_events.is_empty():
 		if song_position > song_events.back()[0]:
 			current_note = song_events.size() - 1
+
+func time_marker_gui_input(input: InputEvent, time_change_i: int, rect: ColorRect, rect_bar: ColorRect) -> void:
+	if input is InputEventMouseButton:
+		if input.button_index == MOUSE_BUTTON_LEFT:
+			if input.double_click:
+				upper_ui.time_change_window.popup()
+				var time: float = conductor.time_changes.keys()[time_change_i]
+				var i: int = conductor.time_changes.keys().find(time)
+				upper_ui.time_change_window.option_button.select(i)
+				upper_ui.time_change_window.current_time_change = i
+				open_popup()
+	
+	if time_change_i <= 0:
+		return
+	
+	if input is InputEventMouseButton:
+		if input.button_index == MOUSE_BUTTON_LEFT:
+			if input.pressed:
+				time_marker_start = snapped_position
+			else:
+				if !is_zero_approx(abs(snapped_position.x - time_marker_start.x)):
+					var erase_callabe: Callable = func(key: float) -> void: conductor.time_changes.erase(key)
+					undo_redo.create_action("Moved Time Change")
+					var time: float = conductor.time_changes.keys()[time_change_i]
+					var time_change: Vector3 = conductor.time_changes.get(time)
+					undo_redo.add_do_method(erase_callabe.bind(time))
+					undo_redo.add_do_method(set_time_change.bind(time + time_marker_distance, time_change))
+					undo_redo.add_undo_method(erase_callabe.bind(time + time_marker_distance))
+					undo_redo.add_undo_method(set_time_change.bind(time, time_change))
+					undo_redo.commit_action()
+	
+	if input is InputEventMouseMotion:
+		if input.button_mask == MOUSE_BUTTON_LEFT:
+			time_marker_distance = grid_position_to_time(snapped_position, true) - grid_position_to_time(time_marker_start, true)
+			var time: float = conductor.time_changes.keys()[time_change_i]
+			rect.position = grid.position
+			rect.position.y -= 96 + grid.get_size().y / 2
+			rect.position.x = time_to_y_position(time + time_marker_distance) + rect.size.y
+			rect.position += grid.position + grid_layer.offset
+			rect_bar.position = grid.position
+			rect_bar.position.y -= grid.get_size().y / 2
+			rect_bar.position.x = time_to_y_position(time + time_marker_distance)
+			rect_bar.position.x -= rect_bar.size.x / 2
+			rect_bar.position += grid.position + grid_layer.offset

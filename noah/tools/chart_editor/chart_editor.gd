@@ -1562,8 +1562,8 @@ func load_waveforms() -> void:
 			waveform = AudioStreamVisualizer.new()
 			waveform.visible = false
 			waveform.resolution = 3200
+			#waveform.waveform_color = Color(0.689, 0.594, 0.921, 0.7)
 			waveform.waveform_color = NoahTools.generate_colour_from_string(strumline.name)
-			waveform.waveform_color.a = 0.7
 			waveform.audio_stream = stream.get_sync_stream(track + 1)
 			waveform_nodes[track] = waveform
 			$"Waveform Layer".add_child(waveform)
