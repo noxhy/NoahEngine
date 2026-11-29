@@ -339,10 +339,10 @@ func update_waveforms(time: float = 0) -> void:
 		waveform.size.x = time_to_y_position(R) - time_to_y_position(L)
 		if id == -1:
 			waveform.position = grid.get_real_position(Vector2(0, 0))
-			waveform.size.y = grid.grid_size.y * grid.zoom.y
+			waveform.size.y = grid.get_gridspace_size().y
 		else:
 			waveform.position = grid.get_real_position(Vector2(0, 0))
-			waveform.size.y = grid.grid_size.y * grid.zoom.x
+			waveform.size.y = grid.get_gridspace_size().y
 		
 		waveform.position.x += time_to_y_position(L)
 
