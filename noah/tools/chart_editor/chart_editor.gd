@@ -108,9 +108,9 @@ var mouse_position: Vector2:
 var grid_position: Vector2:
 	get():
 		return grid.get_grid_position(mouse_position)
-var snapped_position: Vector2i:
-	get():
-		return  Vector2i(grid.get_grid_position(mouse_position, grid.grid_size * Vector2(1, conductor.numerator * conductor.denominator / chart_snap)).floor())
+var snapped_position: Vector2i: get = get_snapped_position
+func get_snapped_position() -> Vector2i:
+	return Vector2i(grid.get_grid_position(mouse_position, grid.grid_size * Vector2(1, conductor.numerator * conductor.denominator / chart_snap)).floor())
 
 @onready var upper_ui: ChartEditorUpperUI = %"Upper UI"
 @onready var lower_ui: ChartEditorLowerUI = %"Lower UI"
@@ -1507,7 +1507,10 @@ func save(play_sound: bool = false) -> void:
 		EditorResources.song.difficulties[EditorResources.difficulty]["chart"] = EditorResources.chart.resource_path
 	
 	NoahTools.save_resource(EditorResources.song, EditorResources.song.resource_path)
-	NoahTools.save_resource(events_file, events_file.resource_path)
+	if events_file:
+		NoahTools.save_resource(events_file, events_file.resource_path)
+		EditorResources.song.events = events_file.resource_path
+	
 	NoahTools.save_resource(EditorResources.chart, EditorResources.chart.resource_path)
 	backup_chart = EditorResources.chart
 	
@@ -1568,6 +1571,7 @@ func load_waveforms() -> void:
 			waveform.resolution = 3200
 			#waveform.waveform_color = Color(0.689, 0.594, 0.921, 0.7)
 			waveform.waveform_color = NoahTools.generate_colour_from_string(strumline.name)
+			waveform.waveform_color.a = 0.7
 			waveform.audio_stream = stream.get_sync_stream(track + 1)
 			waveform_nodes[track] = waveform
 			$"Waveform Layer".add_child(waveform)

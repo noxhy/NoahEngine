@@ -12,8 +12,8 @@ var color: Color:
 var track: int
 var label: String:
 	set(v):
-		%"Track Name".text = v.capitalize()
-		%"Track Name".tooltip_text = str("Track: ", track)
+		%"Track Name".text = v
+		%"Track Name".tooltip_text = v
 		
 		if track == 0:
 			%"Track Name".editable = false

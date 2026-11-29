@@ -5,6 +5,8 @@ var TRACK_BUTTON = load("uid://dguo6hi3l0pxv")
 var current_event_time: float
 var current_event: String
 var editing: int = -1
+func get_snapped_position() -> Vector2i:
+	return Vector2i(grid.get_grid_position(mouse_position, grid.grid_size * Vector2(conductor.numerator * conductor.denominator / chart_snap, 1)).floor())
 
 @onready var parameter_editor: PanelContainer = $"UI/Parameter Editor"
 
@@ -143,7 +145,7 @@ func update_camera_song_position(instant: bool = false):
 
 func is_mouse_over_grid() -> bool:
 	var screen_mouse_pos = get_global_mouse_position() - Vector2(camera_2d.position.x, 0)
-	return screen_mouse_pos.x > -512 and screen_mouse_pos.x < 512
+	return screen_mouse_pos.x > -512 and screen_mouse_pos.x < 480
 
 ## Loads all the notes and waveforms for the next two waveforms.
 func load_section(time: float = song_position, reset: bool = true) -> void:
@@ -273,7 +275,6 @@ func load_song(song: Song, difficulty: Variant = null):
 	
 	EditorResources.event_tracks = []
 	if events_file:
-		print(events_file.tracks)
 		for track in events_file.tracks:
 			EditorResources.event_tracks.append(EventTrack.from_dict(track))
 	
@@ -375,6 +376,7 @@ func remove_track(node) -> void:
 	
 	if minimap:
 		minimap.refresh(EditorResources.chart.notes, song_events)
+	auto_save()
 
 
 func _on_event_tracks_ready() -> void:
@@ -649,6 +651,7 @@ func _on_add_track_pressed() -> void:
 	update_waveforms(song_position)
 	load_section()
 	SoundManager.tool_mouse_click.play()
+	auto_save()
 
 func _on_window_about_to_popup() -> void:
 	can_chart = false
@@ -765,7 +768,7 @@ func adjust_grid_zoom(delta: float) -> void:
 
 ## Returns the time equivalent of the visible gridspace on screen.
 func get_visible_time() -> float:
-	var visible_space: float = 960 / grid.get_gridspace_size().x
+	var visible_space: float = 928 / grid.get_gridspace_size().x
 	return visible_space * conductor.seconds_per_step
 
 func highlight_note(i: int) -> void:
@@ -793,7 +796,8 @@ func hovering_check() -> void:
 				i += 1
 				continue
 			
-			if snapped_position.y - 1 != NoahTools.array_get(packet, 3, 0):
+			if (snapped_position.y - 1) != NoahTools.array_get(packet, 3, 0):
+				i += 1
 				continue
 			
 			var dist: float = abs(packet[0] - cursor_time)
@@ -881,9 +885,8 @@ func _on_generate_tracks_dialog_confirmed() -> void:
 	var unique_events: Dictionary[String, int] = {}
 	for packet in song_events:
 		if unique_events.has(packet[1]):
-			if events_file:
-				if !packet.get(3):
-					packet.append(unique_events[packet[1]])
+			if !packet.get(3):
+				packet.append(unique_events[packet[1]])
 		else:
 			unique_events[packet[1]] = unique_events.size() + 1
 			if events_file:
@@ -898,3 +901,4 @@ func _on_generate_tracks_dialog_confirmed() -> void:
 	update_grid()
 	load_dividers()
 	load_section()
+	auto_save()
