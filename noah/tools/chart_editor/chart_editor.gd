@@ -1961,6 +1961,9 @@ func _on_viewport_size_changed() -> void:
 var time_marker_start: Vector2
 var time_marker_distance: float
 func time_marker_gui_input(input: InputEvent, time_change_i: int, rect: ColorRect, rect_bar: ColorRect) -> void:
+	if time_change_i <= 0:
+		return
+	
 	if input is InputEventMouseButton:
 		if input.button_index == MOUSE_BUTTON_LEFT:
 			if input.pressed:

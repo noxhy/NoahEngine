@@ -2,7 +2,7 @@ extends Window
 
 signal selected_time_change(time: float)
 signal add_time_change
-signal remove_time_change
+signal remove_time_change(time: float)
 
 var current_time_change: int = -1
 
