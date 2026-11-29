@@ -448,7 +448,7 @@ func scrub(axis: int) -> void:
 	else:
 		song_position = conductor.step_in_steps(song_position, axis)
 	
-	song_position = clampf(song_position, start_offset, music.stream.get_sync_stream(0).get_length())
+	song_position = clampf(song_position, start_offset, music.stream.get_sync_stream(0).get_length() - get_visible_time())
 	song_slider.set_value_no_signal(song_position)
 
 ## Updates the conductor with the current [member song_position] and offset of the chart.
@@ -587,7 +587,7 @@ func update_grid():
 	%"Strum Labels".custom_minimum_size.x = (EditorResources.strum_count + 1) * (grid.grid_size.x * grid.zoom.x)
 	%"Strum Labels".custom_maximum_size.x = %"Strum Labels".custom_minimum_size.x
 	
-	get_tree().call_group(&"strum_buttons", &"free")
+	get_tree().call_group(&"strum_buttons", &"queue_free")
 	if EditorResources.song:
 		for id in EditorResources.strumlines.size():
 			var strumline: Strumline = EditorResources.strumlines[id]
@@ -897,7 +897,7 @@ func load_dividers() -> void:
 	# End of song void
 	if music.stream:
 		var rect = ColorRect.new()
-		rect.size = Vector2(grid.get_size().x, grid.get_size().y * viewport_scaling * 2)
+		rect.size = Vector2(grid.get_size().x, grid.get_size().y)
 		rect.position = grid.position
 		rect.position.x -= grid.get_size().x / 2
 		rect.position.y = time_to_y_position(music.stream.get_sync_stream(0).get_length())
