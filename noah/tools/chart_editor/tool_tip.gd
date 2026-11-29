@@ -21,7 +21,7 @@ func _process(delta: float) -> void:
 
 	var last_text = text
 	if chart_editor.hovered_note != -1:
-		var note = EditorResources.chart.notes[chart_editor.hovered_note]
+		var note: Array = EditorResources.chart.notes[chart_editor.hovered_note]
 		var text_str: String = get_time_str(note[0])
 		
 		if note[2] > 0:
@@ -31,7 +31,7 @@ func _process(delta: float) -> void:
 		
 		text = text_str
 	elif chart_editor.hovered_event != -1:
-		var ev = chart_editor.song_events[chart_editor.hovered_event]
+		var ev: Array = chart_editor.song_events[chart_editor.hovered_event]
 		
 		text = get_time_str(ev[0]) + '\n' + get_event_str()
 	

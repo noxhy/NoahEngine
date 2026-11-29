@@ -1884,6 +1884,8 @@ func select_area(L: int, R: int, lane_a: int, lane_b: int) -> void:
 	
 	if !selected_notes.is_empty():
 		SoundManager.tool_mouse_click.play()
+	
+	load_section(song_position)
 
 
 func add_action(action: String, do_method: Callable, undo_method: Callable) -> void:
@@ -1916,6 +1918,7 @@ func select_all() -> void:
 	
 	selected_notes = range(EditorResources.chart.notes.size())
 	SoundManager.tool_mouse_click.play()
+	load_section()
 
 
 func deselect_all() -> void:

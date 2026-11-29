@@ -462,6 +462,8 @@ func select_area(L: int, R: int, lane_a: int, lane_b: int) -> void:
 	
 	if selected_notes.size() > 0:
 		SoundManager.tool_mouse_click.play()
+	
+	load_section(song_position)
 
 
 func move_selection(time_distance: float, lane_distance: float) -> void:
@@ -577,6 +579,8 @@ func select_all() -> void:
 	selected_notes = range(song_events.size())
 	if selected_notes.size() > 0:
 		SoundManager.tool_note_place.play()
+	
+	load_section()
 
 
 func _on_event_parameters_about_to_popup() -> void:

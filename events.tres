@@ -9,11 +9,11 @@ tracks = [{
 "color": Color(1, 1, 1, 1),
 "name": &"Default"
 }, {
-"color": Color(0.9262, 0.55, 1, 1),
-"name": &"Camera Position"
-}, {
 "color": Color(1, 0.97119975, 0.55, 1),
 "name": &"Bop Rate"
+}, {
+"color": Color(0.9262, 0.55, 1, 1),
+"name": &"Camera Position"
 }, {
 "color": Color(1, 0.55, 0.8362003, 1),
 "name": &"Camera Zoom"
