@@ -37,12 +37,11 @@ func _on_remove_time_change_pressed() -> void:
 	var time_changes: Dictionary = EditorResources.song.time_changes
 	var time: float = time_changes.keys()[current_time_change]
 	
-	EditorResources.song.time_changes.erase(time)
 	%"Time Changes".remove_item(current_time_change)
 	%"Time Changes".select(current_time_change - 1)
 	_on_time_changes_item_selected(current_time_change - 1)
 	
-	emit_signal(&"remove_time_change")
+	emit_signal(&"remove_time_change", time)
 
 ## Formats the time changes into a readable format
 func format_time_change(index: int) -> String:

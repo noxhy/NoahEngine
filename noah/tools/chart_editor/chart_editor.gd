@@ -1677,7 +1677,12 @@ func _on_metadata_window_add_time_change() -> void:
 	undo_redo.commit_action()
 	auto_save()
 
-func _on_metadata_window_remove_time_change() -> void:
+func _on_metadata_window_remove_time_change(time: float) -> void:
+	var erase_callabe: Callable = func(key: float) -> void: conductor.time_changes.erase(key)
+	undo_redo.create_action("Removed Time Change")
+	undo_redo.add_do_method(erase_callabe.bind(time))
+	undo_redo.add_undo_method(set_time_change.bind(time, conductor.time_changes[time]))
+	undo_redo.commit_action()
 	load_dividers()
 	auto_save()
 
@@ -2001,6 +2006,8 @@ func set_time_change(time: float, time_change: Vector3) -> void:
 	var i: int = conductor.time_changes.keys().find(time)
 	upper_ui.time_change_window.option_button.select(i)
 	upper_ui.time_change_window.current_time_change = i
+	song_position = time
+	start_offset = 0
 	
 	SoundManager.tool_note_place.play()
 	load_dividers()
