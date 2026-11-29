@@ -59,3 +59,8 @@ func post_we_are_safe_woohoo():
 
 func _on_color_picker_button_color_changed(picked: Color) -> void:
 	color = picked
+	EditorResources.event_tracks[track].color = picked
+
+
+func _on_track_name_text_submitted(new_text: String) -> void:
+	pass # Replace with function body.

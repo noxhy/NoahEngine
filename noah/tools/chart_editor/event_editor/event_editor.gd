@@ -337,12 +337,8 @@ func update_waveforms(time: float = 0) -> void:
 		
 		waveform.set_section(L, R - L)
 		waveform.size.x = time_to_y_position(R) - time_to_y_position(L)
-		if id == -1:
-			waveform.position = grid.get_real_position(Vector2(0, 0))
-			waveform.size.y = grid.get_gridspace_size().y
-		else:
-			waveform.position = grid.get_real_position(Vector2(0, 0))
-			waveform.size.y = grid.get_gridspace_size().y
+		waveform.position = grid.get_real_position(Vector2(0, 0))
+		waveform.size.y = grid.get_gridspace_size().y
 		
 		waveform.position.x += time_to_y_position(L)
 
@@ -747,6 +743,7 @@ func adjust_grid_zoom(delta: float) -> void:
 	grid.zoom.x = clamp(grid.zoom.x + delta, 0.5, 2)
 	update_grid()
 	load_dividers()
+	update_waveforms(song_position)
 	note_renderer.update_render_transforms()
 	event_renderer.update_render_transforms()
 	update_camera_song_position(true)
@@ -765,7 +762,7 @@ func highlight_note(i: int) -> void:
 # main manager of hovering over symbols
 func hovering_check() -> void:
 	var cursor_time: float = grid_position_to_time(grid_position) + time_change_offset
-	if !event_renderer.data.is_empty() and snapped_position.y > 0:
+	if !event_renderer.data.is_empty() and snapped_position.y > 0 and snapped_position.y < grid.rows:
 		var time_range: float = conductor.seconds_per_step / 2
 		var i: int = 0
 		var min_i: int = -1

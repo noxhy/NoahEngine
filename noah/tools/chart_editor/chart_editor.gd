@@ -1369,6 +1369,7 @@ func adjust_grid_zoom(delta: float) -> void:
 	grid.zoom.y = clamp(grid.zoom.y + delta, 0.5, 2)
 	update_grid()
 	load_dividers()
+	update_waveforms(song_position)
 	note_renderer.update_render_transforms()
 	event_renderer.update_render_transforms()
 	update_camera_song_position(true)
@@ -1561,7 +1562,8 @@ func load_waveforms() -> void:
 			waveform = AudioStreamVisualizer.new()
 			waveform.visible = false
 			waveform.resolution = 3200
-			waveform.waveform_color = Color(0.689, 0.594, 0.921, 0.7)
+			waveform.waveform_color = NoahTools.generate_colour_from_string(strumline.name)
+			waveform.waveform_color.a = 0.7
 			waveform.audio_stream = stream.get_sync_stream(track + 1)
 			waveform_nodes[track] = waveform
 			$"Waveform Layer".add_child(waveform)
