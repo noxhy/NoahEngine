@@ -9,7 +9,6 @@ offset_right = 256.0
 offset_bottom = 32.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
-focus_behavior_recursive = 1
 theme = ExtResource("1_mysbr")
 theme_override_constants/separation = 0
 script = ExtResource("2_tjtdw")
@@ -27,13 +26,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 placeholder_text = "Track Name"
-context_menu_enabled = false
-emoji_menu_enabled = false
-shortcut_keys_enabled = false
-middle_mouse_paste_enabled = false
-selecting_enabled = false
-deselect_on_focus_loss_enabled = false
-drag_and_drop_selection_enabled = false
 icon_expand_mode = 1
 
 [node name="Remove Track" type="Button" parent="." unique_id=630049615]

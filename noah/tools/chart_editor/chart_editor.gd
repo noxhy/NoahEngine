@@ -244,6 +244,11 @@ func note_hits() -> void:
 
 # main manager of hovering over symbols
 func hovering_check() -> void:
+	if is_mouse_over_any_ui():
+		hovered_note = -1
+		hovered_event = -1
+		return
+	
 	var cursor_time: float = grid_position_to_time(grid_position) + time_change_offset
 	if !note_renderer.data.is_empty():
 		var factor: float = conductor.numerator * conductor.denominator / chart_snap
@@ -1683,10 +1688,13 @@ func _on_metadata_window_selected_time_change(time: float) -> void:
 	toggle_audios(true)
 
 func _on_metadata_window_add_time_change() -> void:
-	var erase_callabe: Callable = func(time: float) -> void: conductor.time_changes.erase(time)
+	var erase_callabe: Callable = func(time: float) -> void:
+		conductor.time_changes.erase(time)
+		load_dividers()
+	
 	undo_redo.create_action("Created Time Change")
 	undo_redo.add_do_method(set_time_change.bind(song_position + start_offset, Vector3(conductor.tempo, conductor.numerator, conductor.denominator)))
-	undo_redo.add_do_method(erase_callabe.bind(song_position + start_offset))
+	undo_redo.add_undo_method(erase_callabe.bind(song_position + start_offset))
 	undo_redo.commit_action()
 	auto_save()
 
@@ -1998,7 +2006,10 @@ func time_marker_gui_input(input: InputEvent, time_change_i: int, rect: ColorRec
 				time_marker_start = snapped_position
 			else:
 				if !is_zero_approx(abs(snapped_position.y - time_marker_start.y)):
-					var erase_callabe: Callable = func(key: float) -> void: conductor.time_changes.erase(key)
+					var erase_callabe: Callable = func(key: float) -> void:
+						conductor.time_changes.erase(key)
+						load_dividers()
+					
 					undo_redo.create_action("Moved Time Change")
 					var time: float = conductor.time_changes.keys()[time_change_i]
 					var time_change: Vector3 = conductor.time_changes.get(time)

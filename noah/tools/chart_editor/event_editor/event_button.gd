@@ -20,6 +20,9 @@ var label: String:
 		
 		label = v
 
+func _ready() -> void:
+	$ColorPickerButton.get_popup().add_to_group(&"windows")
+	%"Track Name".get_menu().add_to_group(&"windows")
 
 func _on_remove_track_pressed() -> void:
 	if Input.is_action_pressed("shift"):
@@ -41,7 +44,7 @@ func _on_remove_track_pressed() -> void:
 		
 		dialog.unresizable = true
 		dialog.size = Vector2i(380, 100)
-		dialog.dialog_text = "Deleting track (%s) will remove all events associated with it. Are you sure?" % track
+		dialog.dialog_text = "Deleting track (%s) will remove all events associated with it. Are you sure?" % label
 		dialog.dialog_autowrap = true
 		dialog.canceled.connect(close_window)
 		dialog.confirmed.connect(confirmed)

@@ -37,8 +37,6 @@ func draw_note(packet: Array) -> void:
 	render.length = packet[2]
 	render.lane = packet[1]
 	render.type = packet[3]
-	# I am treating scroll speed as a multiplier that would've acted like the grid size for
-	# sizing purposes
 	render.numerator = int(chart_editor.conductor.get_time_change_at(render.time).y)
 	render.direction = chart_editor.DIRECTIONS[render.lane % 4]
 	render.animation = str(Constants.NOTE_TYPES.get(render.type, ""), render.direction)

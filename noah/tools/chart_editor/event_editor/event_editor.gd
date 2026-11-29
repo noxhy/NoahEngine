@@ -41,11 +41,11 @@ func just_left_click() -> void:
 							max_lane = max(max_lane, NoahTools.array_get(event, 3, 0))
 						
 						min_lane = start_lane - min_lane
-						max_lane = events_file.tracks.size() - (max_lane - start_lane)
+						max_lane = events_file.tracks.size() - 1 - (max_lane - start_lane)
 					else:
 						selected_notes = [i]
 						min_lane = 0
-						max_lane = events_file.tracks.size()
+						max_lane = events_file.tracks.size() - 1
 					
 					SoundManager.tool_mouse_click.play()
 
@@ -141,7 +141,7 @@ func is_mouse_over_grid() -> bool:
 
 ## Loads all the notes and waveforms for the next two waveforms.
 func load_section(time: float = song_position, reset: bool = true) -> void:
-	if not EditorResources.chart or EditorResources.chart.notes.is_empty():
+	if not EditorResources.chart or song_events.is_empty():
 		return
 	
 	if reset:
@@ -346,13 +346,14 @@ func remove_track(node) -> void:
 	var track: int = node.track
 	node.queue_free()
 	
+	if events_file:
+		events_file.tracks.remove_at(track)
+	
 	EditorResources.event_tracks.remove_at(track)
-	song_events = song_events.filter(
-		func(_event): return NoahTools.array_get(_event, 3, 0) != track
-	)
+	song_events = song_events.filter(func(_event): return NoahTools.array_get(_event, 3, 0) != track)
 	
 	_on_event_tracks_ready()
-	load_section(song_position)
+	load_section()
 	SoundManager.tool_mouse_click.play()
 	
 	if minimap:
@@ -620,8 +621,17 @@ func change_parameters(i: int, parameters: Array) -> void:
 
 
 func _on_add_track_pressed() -> void:
-	%"Add Track Window".popup()
-	SoundManager.tool_open_window.play()
+	var track_name: String = str("Track ", EditorResources.event_tracks.size())
+	var track: EventTrack = EventTrack.new(StringName(track_name), NoahTools.generate_colour_from_string(track_name))
+	if events_file:
+		events_file.tracks.append(track.to_dict())
+	
+	EditorResources.event_tracks.append(track)
+	update_grid()
+	load_dividers()
+	update_waveforms(song_position)
+	load_section()
+	SoundManager.tool_mouse_click.play()
 
 func _on_window_about_to_popup() -> void:
 	can_chart = false
@@ -687,9 +697,8 @@ func is_mouse_over_any_ui() -> bool:
 	if parameter_editor and Rect2i(parameter_editor.get_screen_position(), parameter_editor.size).has_point(mouse):
 		return true
 	
-	for button in %"Event Tracks".get_children():
-		if Rect2i(button.get_screen_position(), button.size).has_point(mouse):
-			return true
+	if Rect2i(%"Event Tracks".get_screen_position(), %"Event Tracks".size).has_point(mouse):
+		return true
 	
 	return ret
 
@@ -704,17 +713,6 @@ func tree_event_activated() -> void:
 	%"Add Track Window".hide()
 	close_popup()
 	load_section(song_position, true)
-
-func _on_viewport_size_changed() -> void:
-	var viewport_rect: Vector2 = get_viewport_transform().get_scale()
-	viewport_scaling = minf(viewport_rect.x, viewport_rect.y)
-	grid.grid_size = Vector2(16, 32) / viewport_scaling
-	$"Grid Layer/Parallax2D".repeat_times = ceili(MINIMUM_PARALLAX_REPEAT * viewport_scaling)
-	update_grid()
-	load_dividers()
-	note_renderer.update_render_transforms()
-	event_renderer.update_render_transforms()
-	update_camera_song_position(true)
 
 ## View button item pressed
 func view_button_item_pressed(id):
@@ -762,6 +760,10 @@ func highlight_note(i: int) -> void:
 
 # main manager of hovering over symbols
 func hovering_check() -> void:
+	if is_mouse_over_any_ui():
+		hovered_event = -1
+		return
+	
 	var cursor_time: float = grid_position_to_time(grid_position) + time_change_offset
 	if !event_renderer.data.is_empty() and snapped_position.y > 0 and snapped_position.y < grid.rows:
 		var time_range: float = conductor.seconds_per_step / 2
@@ -773,6 +775,9 @@ func hovering_check() -> void:
 			var event_time: float = packet[0] + time_range
 			if cursor_time < event_time - time_range or cursor_time > event_time + time_range:
 				i += 1
+				continue
+			
+			if snapped_position.y - 1 != NoahTools.array_get(packet, 3, 0):
 				continue
 			
 			var dist: float = abs(packet[0] - cursor_time)
@@ -851,3 +856,6 @@ func time_marker_gui_input(input: InputEvent, time_change_i: int, rect: ColorRec
 			rect_bar.position.x = time_to_y_position(time + time_marker_distance)
 			rect_bar.position.x -= rect_bar.size.x / 2
 			rect_bar.position += grid.position + grid_layer.offset
+
+func flip() -> void:
+	return

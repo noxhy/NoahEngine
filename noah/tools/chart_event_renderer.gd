@@ -33,13 +33,10 @@ func draw_event(packet: Array) -> void:
 	var render: EventRender = EventRender.new(chart_editor, get_canvas_item(), event_editor)
 	render.chart_editor = chart_editor
 	render.time = packet[0]
-	render.type = packet[1]
 	render.track = NoahTools.array_get(packet, 3, 0)
-	
-	# I am treating scroll speed as a multiplier that would've acted like the grid size for
-	# sizing purposes
 	render.numerator = int(chart_editor.conductor.get_time_change_at(render.time).y)
 	drawn.append(render)
+	render.type = packet[1]
 
 ## Draws multiple event packets and adds them to [member drawn]. The size of 'tracks' and 'packets' need to be equal.
 func draw_events(packets: Array) -> void:
@@ -141,6 +138,9 @@ class EventRender extends Node:
 	## Updates the transform of all the RIDS.
 	func update_transform() -> void:
 		var symbol_scale: Vector2 = grid_size.x / symbol_texture.get_width() * Vector2.ONE
+		if event_editor:
+			symbol_scale = grid_size.y / symbol_texture.get_height() * Vector2.ONE
+		
 		var symbol_transform: Transform2D = Transform2D(0, symbol_scale, 0, get_chart_position() - grid_size / 2)
 		RenderingServer.canvas_item_set_transform(symbol_rid, symbol_transform)
 		position = symbol_transform.origin
