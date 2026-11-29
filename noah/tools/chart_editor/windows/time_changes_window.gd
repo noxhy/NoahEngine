@@ -6,6 +6,8 @@ signal remove_time_change
 
 var current_time_change: int = -1
 
+@onready var option_button = %"Time Changes"
+
 func update_stats() -> void:
 	%"Time Changes".clear()
 	var i: int = 0

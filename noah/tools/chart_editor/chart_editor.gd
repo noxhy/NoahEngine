@@ -189,12 +189,12 @@ func _process(delta: float) -> void:
 		note_hits()
 		refresh_audios()
 	
-	var axis: int = NoahTools.get_input_axis_just_pressed(&"mouse_scroll_up", &"mouse_scroll_down")
+	var axis: int = NoahTools.get_input_axis_just_pressed(&"mouse_scroll_down", &"mouse_scroll_up")
 	
 	if Input.is_key_pressed(KEY_ALT) and axis:
 		adjust_grid_zoom(axis * 0.1)
 	elif axis and can_interact_with_chart:
-		scrub(axis)
+		scrub(-axis)
 	
 	if EditorResources.chart:
 		update_conductor()
@@ -856,13 +856,14 @@ func load_dividers() -> void:
 			var time_change: Vector3 = conductor.time_changes[i]
 			var rect: ColorRect = ColorRect.new()
 			var size: float = 24
-			rect.size = Vector2(96, size)
+			rect.size = Vector2(96 / viewport_scaling, size)
 			rect.position = grid.position
-			rect.position.x -= 96 + grid.get_size().x / 2
+			rect.position.x -= 96 / viewport_scaling + grid.get_size().x / 2
 			rect.position.y = time_to_y_position(i)
 			#rect.position.y -= rect.size.y / 2
 			rect.position += grid.position + grid_layer.offset
 			rect.color = time_change_color
+			rect.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			
 			add_child(rect)
 			rect.add_to_group(&"dividers")
@@ -887,7 +888,8 @@ func load_dividers() -> void:
 			label.theme = TOOL_THEME
 			label.autowrap_mode = TextServer.AUTOWRAP_OFF
 			label.text = str(snappedf(time_change.x, 0.001), " ", int(time_change.y), "/", int(time_change.z))
-			label.add_theme_font_size_override(&"font_size", 12)
+			label.add_theme_font_size_override(&"font_size", floori(12 / viewport_scaling))
+			label.add_theme_color_override(&"font_color", Color.WHITE)
 			
 			rect.add_child(label)
 			label.add_to_group(&"dividers")
@@ -1677,9 +1679,14 @@ func _on_metadata_window_add_time_change() -> void:
 	
 	conductor.time_changes.sort()
 	upper_ui.time_change_window.update_stats()
+	var i: int = conductor.time_changes.keys().find(time)
+	upper_ui.time_change_window.option_button.select(i)
+	upper_ui.time_change_window.current_time_change = i
+	load_dividers()
 	auto_save()
 
 func _on_metadata_window_remove_time_change() -> void:
+	load_dividers()
 	auto_save()
 
 func _on_export_external_popup_file_selected(path: String) -> void:
