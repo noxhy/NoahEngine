@@ -319,7 +319,7 @@ func note_hits() -> void:
 
 # main manager of hovering over symbols
 func hovering_check() -> void:
-	var cursor_time: float = grid_position_to_time(grid_position)
+	var cursor_time: float = grid_position_to_time(grid_position) + time_change_offset
 	if !note_renderer.data.is_empty():
 		var factor: float = conductor.numerator * conductor.denominator / chart_snap
 		var time_range: float = (conductor.seconds_per_step * factor) / 2
@@ -615,7 +615,6 @@ func update_grid():
 			strum_label_instance.connect(&"deleted", self.deleted_strumline)
 			strum_label_instance.add_to_group(&"strum_buttons")
 		
-		
 		var create_button: Button = Button.new()
 		create_button.icon = load("res://addons/at-icons/node/plus_sign_in_square.svg")
 		create_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -851,19 +850,19 @@ func load_dividers() -> void:
 	# BPM Markers
 	times.append_array(conductor.time_changes.keys())
 	if not conductor.time_changes.is_empty():
+		var j: int = 0
 		for i in times:
 			var time_change: Vector3 = conductor.time_changes[i]
 			var rect: ColorRect = ColorRect.new()
 			var size: float = 24
-			rect.size = Vector2(96 / viewport_scaling, size)
+			rect.size = Vector2(96, size)
 			rect.position = grid.position
-			rect.position.x -= 96 / viewport_scaling + grid.get_size().x / 2
+			rect.position.x -= 96 + grid.get_size().x / 2
 			rect.position.y = time_to_y_position(i)
 			#rect.position.y -= rect.size.y / 2
 			rect.position += grid.position + grid_layer.offset
 			rect.color = time_change_color
 			rect.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			
 			add_child(rect)
 			rect.add_to_group(&"dividers")
 			
@@ -877,9 +876,9 @@ func load_dividers() -> void:
 			rect_bar.position.y = time_to_y_position(i)
 			rect_bar.position.y -= size / 2
 			rect_bar.position += grid.position + grid_layer.offset
-			
 			add_child(rect_bar)
 			rect_bar.add_to_group(&"dividers")
+			rect.gui_input.connect(time_marker_gui_input.bind(j, rect, rect_bar))
 			
 			var label: Label = Label.new()
 			label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -887,11 +886,13 @@ func load_dividers() -> void:
 			label.theme = TOOL_THEME
 			label.autowrap_mode = TextServer.AUTOWRAP_OFF
 			label.text = str(snappedf(time_change.x, 0.001), " ", int(time_change.y), "/", int(time_change.z))
-			label.add_theme_font_size_override(&"font_size", floori(12 / viewport_scaling))
+			label.add_theme_font_size_override(&"font_size", 12)
 			label.add_theme_color_override(&"font_color", Color.WHITE)
 			
 			rect.add_child(label)
 			label.add_to_group(&"dividers")
+			
+			j += 1
 	
 	# End of song void
 	if music.stream:
@@ -1669,19 +1670,11 @@ func _on_metadata_window_selected_time_change(time: float) -> void:
 	toggle_audios(true)
 
 func _on_metadata_window_add_time_change() -> void:
-	var time: float = song_position + start_offset
-	conductor.time_changes[time] = Vector3(
-		conductor.tempo,
-		conductor.numerator,
-		conductor.denominator
-	)
-	
-	conductor.time_changes.sort()
-	upper_ui.time_change_window.update_stats()
-	var i: int = conductor.time_changes.keys().find(time)
-	upper_ui.time_change_window.option_button.select(i)
-	upper_ui.time_change_window.current_time_change = i
-	load_dividers()
+	var erase_callabe: Callable = func(time: float) -> void: conductor.time_changes.erase(time)
+	undo_redo.create_action("Created Time Change")
+	undo_redo.add_do_method(set_time_change.bind(song_position + start_offset, Vector3(conductor.tempo, conductor.numerator, conductor.denominator)))
+	undo_redo.add_do_method(erase_callabe.bind(song_position + start_offset))
+	undo_redo.commit_action()
 	auto_save()
 
 func _on_metadata_window_remove_time_change() -> void:
@@ -1964,3 +1957,47 @@ func _on_viewport_size_changed() -> void:
 	note_renderer.update_render_transforms()
 	event_renderer.update_render_transforms()
 	update_camera_song_position(true)
+
+var time_marker_start: Vector2
+var time_marker_distance: float
+func time_marker_gui_input(input: InputEvent, time_change_i: int, rect: ColorRect, rect_bar: ColorRect) -> void:
+	if input is InputEventMouseButton:
+		if input.button_index == MOUSE_BUTTON_LEFT:
+			if input.pressed:
+				time_marker_start = snapped_position
+			else:
+				var erase_callabe: Callable = func(key: float) -> void: conductor.time_changes.erase(key)
+				undo_redo.create_action("Moved Time Change")
+				var time: float = conductor.time_changes.keys()[time_change_i]
+				var time_change: Vector3 = conductor.time_changes.get(time)
+				undo_redo.add_do_method(erase_callabe.bind(time))
+				undo_redo.add_do_method(set_time_change.bind(time + time_marker_distance, time_change))
+				undo_redo.add_undo_method(erase_callabe.bind(time + time_marker_distance))
+				undo_redo.add_undo_method(set_time_change.bind(time, time_change))
+				undo_redo.commit_action()
+	
+	if input is InputEventMouseMotion:
+		if input.button_mask == MOUSE_BUTTON_LEFT:
+			time_marker_distance = grid_position_to_time(snapped_position, true) - grid_position_to_time(time_marker_start, true)
+			var time: float = conductor.time_changes.keys()[time_change_i]
+			rect.position = grid.position
+			rect.position.x -= 96 + grid.get_size().x / 2
+			rect.position.y = time_to_y_position(time + time_marker_distance)
+			rect.position += grid.position + grid_layer.offset
+			rect_bar.position = grid.position
+			rect_bar.position.x -= grid.get_size().x / 2
+			rect_bar.position.y = time_to_y_position(time + time_marker_distance)
+			rect_bar.position.y -= rect_bar.size.y / 2
+			rect_bar.position += grid.position + grid_layer.offset
+
+## Sets a time change and sorts the list.
+func set_time_change(time: float, time_change: Vector3) -> void:
+	conductor.time_changes[time] = time_change
+	conductor.time_changes.sort()
+	upper_ui.time_change_window.update_stats()
+	var i: int = conductor.time_changes.keys().find(time)
+	upper_ui.time_change_window.option_button.select(i)
+	upper_ui.time_change_window.current_time_change = i
+	
+	SoundManager.tool_note_place.play()
+	load_dividers()
