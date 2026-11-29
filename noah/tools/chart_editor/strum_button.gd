@@ -16,6 +16,8 @@ signal deleted
 func _ready() -> void:
 	_on_window_about_to_popup()
 	$Window.add_to_group(&"windows")
+	$"Move Lane Left".custom_minimum_size.x = size.x / 16
+	$"Move Lane Right".custom_minimum_size.x = size.x / 16
 
 
 func _on_button_pressed() -> void:

@@ -26,7 +26,6 @@ static var vocal_waveforms: bool = false
 ## Flag for whether the instrumental waveform should be visible
 static var instrumental_waveforms: bool = false
 
-var EVENT_PRELOAD = load("uid://n6k15grja0uh")
 var STRUM_BUTTON_PRELOAD: PackedScene = load("uid://ddohksqocyhnx")
 
 var NEW_FILE_POPUP_PRELOAD = load("uid://d05iuopxfqlhj")
