@@ -83,6 +83,7 @@ class EventRender extends Node:
 	var numerator: int
 	var grid_size: Vector2: get = get_grid_size
 	var font: Font = load("uid://ddtgfc3a3xn5j")
+	var show_label: bool = false
 	
 	func _init(editor: ChartEditor, parent: RID, in_event_editor: bool) -> void:
 		chart_editor = editor
@@ -100,8 +101,10 @@ class EventRender extends Node:
 				symbol_texture = load(Constants.EVENT_DATA[v]["texture"])
 			else:
 				symbol_texture = DEFAULT_TEXTURE
+				show_label = true
 		else:
 			symbol_texture = DEFAULT_TEXTURE
+			show_label = true
 		
 		RenderingServer.canvas_item_clear(symbol_rid)
 		NoahTools.set_texture_to_rid(symbol_rid, symbol_texture)
@@ -146,11 +149,12 @@ class EventRender extends Node:
 		position = symbol_transform.origin
 		
 		RenderingServer.canvas_item_clear(label_rid)
-		var text_pos: Vector2 = Vector2(0, (grid_size.y / 2 + (font.get_ascent() - font.get_descent()) / 2) / symbol_scale.y)
-		var width: float = grid_size.x / symbol_scale.x
-		var font_size: int = floori(16 / symbol_scale.x)
-		font.draw_string_outline(label_rid, text_pos, abbreviate_type(), HORIZONTAL_ALIGNMENT_CENTER, width, font_size, int(4 / symbol_scale.x), Color.BLACK)
-		font.draw_string(label_rid, text_pos, abbreviate_type(), HORIZONTAL_ALIGNMENT_CENTER, width, font_size, NoahTools.generate_colour_from_string(type))
+		if show_label:
+			var text_pos: Vector2 = Vector2(0, (grid_size.y / 2 + (font.get_ascent() - font.get_descent()) / 2) / symbol_scale.y)
+			var width: float = grid_size.x / symbol_scale.x
+			var font_size: int = floori(16 / symbol_scale.x)
+			font.draw_string_outline(label_rid, text_pos, abbreviate_type(), HORIZONTAL_ALIGNMENT_CENTER, width, font_size, int(4 / symbol_scale.x), Color.BLACK)
+			font.draw_string(label_rid, text_pos, abbreviate_type(), HORIZONTAL_ALIGNMENT_CENTER, width, font_size, NoahTools.generate_colour_from_string(type))
 	
 	## Erases all RIDS
 	func erase() -> void:

@@ -1488,7 +1488,6 @@ func save(play_sound: bool = false) -> void:
 			events_file.tracks.append(track.to_dict())
 	
 	var needs_new_path: bool = false
-	
 	if EditorResources.chart.resource_path.begins_with('uid://') and ResourceUID.uid_to_path(EditorResources.chart.resource_path).is_empty():
 		needs_new_path = true
 	elif EditorResources.chart.resource_path.is_empty():
