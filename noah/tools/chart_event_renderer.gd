@@ -30,12 +30,11 @@ func update_render_transforms() -> void:
 
 ## Draws a event packet and adds it to [member drawn].
 func draw_event(packet: Array) -> void:
-	var render: EventRender = EventRender.new(chart_editor, get_canvas_item())
+	var render: EventRender = EventRender.new(chart_editor, get_canvas_item(), event_editor)
 	render.chart_editor = chart_editor
 	render.time = packet[0]
 	render.type = packet[1]
 	render.track = NoahTools.array_get(packet, 3, 0)
-	render.event_editor = event_editor
 	
 	# I am treating scroll speed as a multiplier that would've acted like the grid size for
 	# sizing purposes
@@ -88,13 +87,14 @@ class EventRender extends Node:
 	var grid_size: Vector2: get = get_grid_size
 	var font: Font = load("uid://ddtgfc3a3xn5j")
 	
-	func _init(editor: ChartEditor, parent: RID) -> void:
+	func _init(editor: ChartEditor, parent: RID, in_event_editor: bool) -> void:
 		chart_editor = editor
 		symbol_rid = RenderingServer.canvas_item_create()
 		RenderingServer.canvas_item_set_parent(symbol_rid, parent)
 		label_rid = RenderingServer.canvas_item_create()
 		RenderingServer.canvas_item_set_parent(label_rid, symbol_rid)
 		RenderingServer.canvas_item_set_z_index(label_rid, 10)
+		event_editor = in_event_editor
 	
 	func set_event_type(v: String) -> void:
 		type = v

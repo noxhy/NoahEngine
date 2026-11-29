@@ -212,85 +212,10 @@ func _process(delta: float) -> void:
 			right_click()
 		
 		if Input.is_action_pressed(&"mouse_left") and not Input.is_action_pressed(&"control") and is_mouse_over_grid() and not music.playing and !dragging_song_slider:
-			## Song Position Slider
-			if snapped_position.x == 0:
-				@warning_ignore("incompatible_ternary")
-				set_start_offset(snapped_position if Input.is_action_pressed(&"shift") else grid_position)
-			elif ((snapped_position.x - 1) >= 0 and (snapped_position.x - 1) < EditorResources.strum_count):
-				if placing_note:
-					var cursor_time: float = grid_position_to_time(snapped_position, true)
-					cursor_time += time_change_offset
-					for i in selected_notes:
-						var note: Array = EditorResources.chart.notes[i]
-						
-						var time: float = note[0]
-						var lane: int = note[1]
-						var note_type: String = note[3]
-						
-						var distance: float = snappedf(max(cursor_time - time, 0.0) / conductor.seconds_per_beat, 1.0 / chart_snap)
-						EditorResources.chart.notes[i] = [time, lane, distance, note_type]
-						
-						if (note_renderer.data[i - current_visible_notes_L][2] != distance):
-							note_renderer.data[i - current_visible_notes_L][2] = distance
-							SoundManager.tool_note_stretch.play()
-							load_section(song_position)
-			
-			if ((snapped_position.x - 1) >= 0 and (snapped_position.x - 1) < EditorResources.strum_count):
-				if moving_notes:
-					var cursor_time: float = grid_position_to_time(snapped_position, true) + time_change_offset
-					var cursor_lane: int = snapped_position.x - 1
-					
-					var lane_distance: int = cursor_lane - start_lane
-					var time_distance: float = cursor_time - start_time
-					if ((start_lane + lane_distance) >= min_lane and (start_lane + lane_distance) <= max_lane):
-						for i in selected_notes:
-							note_renderer.drawn[i - current_visible_notes_L].time = EditorResources.chart.notes[i][0] + time_distance
-							note_renderer.drawn[i - current_visible_notes_L].lane = EditorResources.chart.notes[i][1] + lane_distance
-							note_renderer.drawn[i - current_visible_notes_L].update_transform()
-						
-						moved_time_distance = time_distance
-						moved_lane_distance = lane_distance
+			left_click()
 	
 	if Input.is_action_just_released(&"mouse_left"):
-		if placing_note:
-			if changed_length: 
-				var action: String = "Changed Note Length(s)"
-				undo_redo.create_action(action)
-				for i in selected_notes:
-					undo_redo.add_do_method(change_length.bind(i, note_renderer.data[i - current_visible_notes_L][2]))
-					undo_redo.add_do_method(load_section.bind(song_position))
-					undo_redo.add_undo_method(change_length.bind(i, 0))
-					undo_redo.add_undo_method(load_section.bind(song_position))
-				
-				undo_redo.add_do_reference(upper_ui.history_window.add_action(action))
-				undo_redo.commit_action()
-				auto_save()
-			
-			placing_note = false
-			changed_length = false
-		
-		if bounding_box:
-			bounding_box = false
-			var rect = Rect2(start_box, get_global_mouse_position() - start_box).abs()
-			# Added leniency since notes are centered from the top
-			var pos_1: Vector2 = grid.get_grid_position(rect.position - grid_offset) - Vector2(0, 0.5)
-			var pos_2: Vector2 = grid.get_grid_position(rect.end - grid_offset)
-			
-			var time_a: float = grid_position_to_time(pos_1) + conductor.offset + time_change_offset
-			var time_b: float = grid_position_to_time(pos_2) + conductor.offset + time_change_offset
-			var lane_a: int = floori(pos_1.x) - 1
-			var lane_b: int = floori(pos_2.x) - 1
-			var L: int = NoahTools.bsearch_note_data_left_range(EditorResources.chart.notes, time_a)
-			var R: int = NoahTools.bsearch_note_data_right_range(EditorResources.chart.notes, time_b)
-			
-			L = max(0, L)
-			add_action("Selected Area", select_area.bind(L, R, lane_a, lane_b),
-			self.set.bind(&"selected_notes", selected_notes.duplicate(true)))
-		
-		if moving_notes:
-			add_action("Moved Note(s)", move_selection.bind(moved_time_distance, moved_lane_distance),
-			move_selection.bind(-moved_time_distance, -moved_lane_distance))
-			auto_save()
+		release_left_click()
 	
 	if Input.is_action_just_released(&"control"):
 		bounding_box = false
@@ -410,6 +335,87 @@ func just_left_click() -> void:
 					
 					SoundManager.tool_mouse_click.play()
 
+func left_click() -> void:
+	## Song Position Slider
+	if snapped_position.x == 0:
+		@warning_ignore("incompatible_ternary")
+		set_start_offset(snapped_position if Input.is_action_pressed(&"shift") else grid_position)
+	elif ((snapped_position.x - 1) >= 0 and (snapped_position.x - 1) < EditorResources.strum_count):
+		if placing_note:
+			var cursor_time: float = grid_position_to_time(snapped_position, true)
+			cursor_time += time_change_offset
+			for i in selected_notes:
+				var note: Array = EditorResources.chart.notes[i]
+				
+				var time: float = note[0]
+				var lane: int = note[1]
+				var note_type: String = note[3]
+				
+				var distance: float = snappedf(max(cursor_time - time, 0.0) / conductor.seconds_per_beat, 1.0 / chart_snap)
+				EditorResources.chart.notes[i] = [time, lane, distance, note_type]
+				
+				if (note_renderer.data[i - current_visible_notes_L][2] != distance):
+					note_renderer.data[i - current_visible_notes_L][2] = distance
+					SoundManager.tool_note_stretch.play()
+					load_section(song_position)
+	
+	if ((snapped_position.x - 1) >= 0 and (snapped_position.x - 1) < EditorResources.strum_count):
+		if moving_notes:
+			var cursor_time: float = grid_position_to_time(snapped_position, true) + time_change_offset
+			var cursor_lane: int = snapped_position.x - 1
+			
+			var lane_distance: int = cursor_lane - start_lane
+			var time_distance: float = cursor_time - start_time
+			if ((start_lane + lane_distance) >= min_lane and (start_lane + lane_distance) <= max_lane):
+				for i in selected_notes:
+					note_renderer.drawn[i - current_visible_notes_L].time = EditorResources.chart.notes[i][0] + time_distance
+					note_renderer.drawn[i - current_visible_notes_L].lane = EditorResources.chart.notes[i][1] + lane_distance
+					note_renderer.drawn[i - current_visible_notes_L].update_transform()
+				
+				moved_time_distance = time_distance
+				moved_lane_distance = lane_distance
+
+func release_left_click() -> void:
+	if placing_note:
+		if changed_length: 
+			var action: String = "Changed Note Length(s)"
+			undo_redo.create_action(action)
+			for i in selected_notes:
+				undo_redo.add_do_method(change_length.bind(i, note_renderer.data[i - current_visible_notes_L][2]))
+				undo_redo.add_do_method(load_section.bind(song_position))
+				undo_redo.add_undo_method(change_length.bind(i, 0))
+				undo_redo.add_undo_method(load_section.bind(song_position))
+			
+			undo_redo.add_do_reference(upper_ui.history_window.add_action(action))
+			undo_redo.commit_action()
+			auto_save()
+		
+		placing_note = false
+		changed_length = false
+	
+	if bounding_box:
+		bounding_box = false
+		var rect = Rect2(start_box, get_global_mouse_position() - start_box).abs()
+		# Added leniency since notes are centered from the top
+		var pos_1: Vector2 = grid.get_grid_position(rect.position - grid_offset) - Vector2(0, 0.5)
+		var pos_2: Vector2 = grid.get_grid_position(rect.end - grid_offset)
+		
+		var time_a: float = grid_position_to_time(pos_1) + conductor.offset + time_change_offset
+		var time_b: float = grid_position_to_time(pos_2) + conductor.offset + time_change_offset
+		var lane_a: int = floori(pos_1.x) - 1
+		var lane_b: int = floori(pos_2.x) - 1
+		var L: int = NoahTools.bsearch_note_data_left_range(EditorResources.chart.notes, time_a)
+		var R: int = NoahTools.bsearch_note_data_right_range(EditorResources.chart.notes, time_b)
+		
+		L = max(0, L)
+		add_action("Selected Area", select_area.bind(L, R, lane_a, lane_b),
+		self.set.bind(&"selected_notes", selected_notes.duplicate(true)))
+	
+	if moving_notes:
+		add_action("Moved Note(s)", move_selection.bind(moved_time_distance, moved_lane_distance),
+		move_selection.bind(-moved_time_distance, -moved_lane_distance))
+		auto_save()
+
 func right_click() -> void:
 	if hovered_note != -1:
 		var i: int = hovered_note
@@ -448,7 +454,7 @@ func scrub(axis: int) -> void:
 	else:
 		song_position = conductor.step_in_steps(song_position, axis)
 	
-	song_position = clampf(song_position, start_offset, music.stream.get_sync_stream(0).get_length() - get_visible_time())
+	song_position = clampf(song_position, 0, music.stream.get_sync_stream(0).get_length() - start_offset - get_visible_time())
 	song_slider.set_value_no_signal(song_position)
 
 ## Updates the conductor with the current [member song_position] and offset of the chart.
@@ -793,7 +799,7 @@ func load_events(L: int, R: int) -> void:
 
 
 func load_dividers() -> void:
-	get_tree().call_group(&"dividers",  &"free")
+	get_tree().call_group(&"dividers",  &"queue_free")
 	if !EditorResources.song or !EditorResources.chart:
 		return
 	
@@ -810,7 +816,7 @@ func load_dividers() -> void:
 		rect.size = Vector2(grid.get_size().x, size)
 		rect.position = grid.position
 		rect.position.x -= grid.get_size().x / 2
-		rect.position.y += (grid.grid_size.y * grid.zoom.y) * conductor.denominator * i
+		rect.position.y += grid.get_gridspace_size().y * conductor.denominator * i
 		rect.position.y -= rect.size.y / 2
 		
 		note_parallax.add_child(rect)
@@ -897,7 +903,7 @@ func load_dividers() -> void:
 	# End of song void
 	if music.stream:
 		var rect = ColorRect.new()
-		rect.size = Vector2(grid.get_size().x, grid.get_size().y)
+		rect.size = grid.get_size()
 		rect.position = grid.position
 		rect.position.x -= grid.get_size().x / 2
 		rect.position.y = time_to_y_position(music.stream.get_sync_stream(0).get_length())
@@ -962,7 +968,7 @@ func place_event(time: float, event: String, parameters: Array, track: int = 0, 
 			output = L
 		
 		selected_notes = [L]
-		minimap.map_to_image(packet)
+		minimap.map_event_to_image(time)
 		# Preventing fake notes
 		current_visible_events_L = max(min(L, current_visible_events_L), 0)
 		current_visible_events_R += 1
@@ -1064,13 +1070,10 @@ func find_events_within_time(time: float, epsilon: float = -1.0) -> Array[int]:
 		ret.append(i)
 	return ret
 
-## Returns the index of the given note in the events list.
-func find_event(event: String, time: float) -> int:
+## Returns the index of the given note in the events list. `lane` being -1 ignores the track.
+func find_event(event: String, time: float, lane: int = -1) -> int:
 	var L: int = NoahTools.bsearch_note_data_left_range(song_events, time - EPSILON)
 	var R: int = NoahTools.bsearch_note_data_right_range(song_events, time + EPSILON)
-	
-	#print(find_events_at(time))
-	
 	if (L == -1 or R == -1):
 		return -1
 	
@@ -1082,6 +1085,9 @@ func find_event(event: String, time: float) -> int:
 		var _event: Array = song_events[i]
 		if (_event[1] == event):
 			if is_equal_approx(_event[0], time):
+				if lane != -1 and lane != NoahTools.array_get(_event, 3, 0):
+					continue
+				
 				return i
 	
 	return -1

@@ -11,6 +11,91 @@ func _ready() -> void:
 	super()
 	upper_ui.view_button.get_popup().set_item_disabled(1, true)
 
+func just_left_click() -> void:
+	if Input.is_action_pressed(&"control"):
+		bounding_box = true
+		start_box = get_global_mouse_position()
+	elif is_mouse_over_grid() and not is_mouse_over_any_ui():
+		if (((snapped_position.y - 1) >= 0 and (snapped_position.y - 1) < events_file.tracks.size() + 1)):
+			var lane: int = snapped_position.y - 1
+			var time: float = grid_position_to_time(snapped_position, true)
+			time += conductor.get_change_time_at(song_position + start_offset)
+			
+			if time <= music.stream.get_sync_stream(0).get_length():
+				if hovered_event == -1:
+					selected_notes = []
+					SoundManager.tool_mouse_click.play()
+				else:
+					var i: int = hovered_event
+					if selected_notes.has(i):
+						moving_notes = true
+						start_lane = lane
+						start_time = time
+						min_lane = EditorResources.strum_count
+						max_lane = 0
+						for j in selected_notes:
+							var event: Array = song_events[j]
+							min_lane = min(min_lane, NoahTools.array_get(event, 3, 0))
+							max_lane = max(max_lane, NoahTools.array_get(event, 3, 0))
+						
+						min_lane = start_lane - min_lane
+						max_lane = events_file.tracks.size() - (max_lane - start_lane)
+					else:
+						selected_notes = [i]
+						min_lane = 0
+						max_lane = events_file.tracks.size()
+					
+					SoundManager.tool_mouse_click.play()
+
+func left_click() -> void:
+	## Song Position Slider
+	if snapped_position.y == 0:
+		@warning_ignore("incompatible_ternary")
+		set_start_offset(snapped_position if Input.is_action_pressed(&"shift") else grid_position)
+	
+	if ((snapped_position.y - 1) >= 0 and (snapped_position.y - 1) < events_file.tracks.size() + 1):
+		if moving_notes:
+			var cursor_time: float = grid_position_to_time(snapped_position, true) + time_change_offset
+			var cursor_lane: int = snapped_position.y - 1
+			
+			var lane_distance: int = cursor_lane - start_lane
+			var time_distance: float = cursor_time - start_time
+			if ((start_lane + lane_distance) >= min_lane and (start_lane + lane_distance) <= max_lane):
+				for i in selected_notes:
+					event_renderer.drawn[i - current_visible_events_L].time = song_events[i][0] + time_distance
+					if !song_events[i].get(3):
+						song_events[i].append(0)
+					
+					event_renderer.drawn[i - current_visible_events_L].track = song_events[i][3] + lane_distance
+					event_renderer.drawn[i - current_visible_events_L].update_transform()
+				
+				moved_time_distance = time_distance
+				moved_lane_distance = lane_distance
+
+func release_left_click() -> void:
+	if bounding_box:
+		bounding_box = false
+		var rect = Rect2(start_box, get_global_mouse_position() - start_box).abs()
+		# Added leniency since notes are centered from the top
+		var pos_1: Vector2 = grid.get_grid_position(rect.position - grid_offset) - Vector2(0.5, 0)
+		var pos_2: Vector2 = grid.get_grid_position(rect.end - grid_offset)
+		
+		var time_a: float = grid_position_to_time(pos_1) + conductor.offset + time_change_offset
+		var time_b: float = grid_position_to_time(pos_2) + conductor.offset + time_change_offset
+		var lane_a: int = floori(pos_1.y) - 1
+		var lane_b: int = floori(pos_2.y) - 1
+		var L: int = NoahTools.bsearch_note_data_left_range(song_events, time_a)
+		var R: int = NoahTools.bsearch_note_data_right_range(song_events, time_b)
+		
+		L = max(0, L)
+		add_action("Selected Area", select_area.bind(L, R, lane_a, lane_b),
+		self.set.bind(&"selected_notes", selected_notes.duplicate(true)))
+	
+	if moving_notes:
+		add_action("Moved Note(s)", move_selection.bind(moved_time_distance, moved_lane_distance),
+		move_selection.bind(-moved_time_distance, -moved_lane_distance))
+		auto_save()
+
 func _draw() -> void:
 	var rect: Rect2
 	
@@ -50,7 +135,7 @@ func update_camera_song_position(instant: bool = false):
 
 func is_mouse_over_grid() -> bool:
 	var screen_mouse_pos = get_global_mouse_position() - Vector2(camera_2d.position.x, 0)
-	return screen_mouse_pos.x > -512 and screen_mouse_pos.x < 640
+	return screen_mouse_pos.x > -512 and screen_mouse_pos.x < 512
 
 ## Loads all the notes and waveforms for the next two waveforms.
 func load_section(time: float = song_position, reset: bool = true) -> void:
@@ -75,7 +160,7 @@ func load_section(time: float = song_position, reset: bool = true) -> void:
 	load_events(L, R)
 
 func load_dividers() -> void:
-	get_tree().call_group(&"dividers",  &"free")
+	get_tree().call_group(&"dividers",  &"queue_free")
 	if !EditorResources.song or !EditorResources.chart:
 		return
 	
@@ -91,39 +176,24 @@ func load_dividers() -> void:
 		rect.color = col
 		rect.size = Vector2(size, grid.get_size().y)
 		rect.position = grid.position
-		rect.position.x -= grid.get_size().x / 2
-		rect.position.y += (grid.grid_size.y * grid.zoom.y) * conductor.denominator * i
+		rect.position.y -= grid.get_size().y / 2
+		rect.position.x += grid.get_gridspace_size().x * conductor.denominator * i
+		rect.position.x -= rect.size.x / 2
+		
+		note_parallax.add_child(rect)
+		rect.add_to_group(&"dividers")
+	
+	# Horizantol dividers
+	for i in [0, 1, grid.rows]:
+		var rect: ColorRect = ColorRect.new()
+		var size: float = 2
+		size /= viewport_scaling
+		rect.color = divider_color
+		rect.size = Vector2(grid.get_size().x, size)
+		rect.position = grid.position
+		rect.position.y += (grid.grid_size.y * grid.zoom.y) * i
+		rect.position.y -= grid.get_size().y / 2
 		rect.position.y -= rect.size.y / 2
-		
-		note_parallax.add_child(rect)
-		rect.add_to_group(&"dividers")
-	
-	# Vertical dividers
-	for i in [0, 1, grid.columns]:
-		var rect: ColorRect = ColorRect.new()
-		var size: float = 2
-		size /= viewport_scaling
-		rect.color = divider_color
-		rect.size = Vector2(size, grid.get_size().y)
-		rect.position = grid.position
-		rect.position.x += (grid.grid_size.x * grid.zoom.x) * i
-		rect.position.x -= grid.get_size().x / 2
-		rect.position.x -= rect.size.x / 2
-		
-		note_parallax.add_child(rect)
-		rect.add_to_group(&"dividers")
-	
-	# Strumline dividers
-	for strumline in EditorResources.strumlines:
-		var rect: ColorRect = ColorRect.new()
-		var size: float = 2
-		size /= viewport_scaling
-		rect.color = divider_color
-		rect.size = Vector2(size, grid.get_size().y)
-		rect.position = grid.position
-		rect.position.x += (grid.grid_size.x * grid.zoom.x) * (strumline.right_lane + 2)
-		rect.position.x -= grid.get_size().x / 2
-		rect.position.x -= rect.size.x / 2
 		
 		note_parallax.add_child(rect)
 		rect.add_to_group(&"dividers")
@@ -139,8 +209,9 @@ func load_dividers() -> void:
 			var size: float = 24
 			rect.size = Vector2(96, size)
 			rect.position = grid.position
-			rect.position.x -= 96 + grid.get_size().x / 2
-			rect.position.y = time_to_y_position(i)
+			rect.rotation = PI / 2
+			rect.position.y -= 96 + grid.get_size().y / 2
+			rect.position.x = time_to_y_position(i) + size
 			#rect.position.y -= rect.size.y / 2
 			rect.position += grid.position + grid_layer.offset
 			rect.color = time_change_color
@@ -152,11 +223,11 @@ func load_dividers() -> void:
 			size = 4.0
 			size /= viewport_scaling
 			rect_bar.color = time_change_color
-			rect_bar.size = Vector2(grid.get_size().x, size)
+			rect_bar.size = Vector2(size, grid.get_size().y)
 			rect_bar.position = grid.position
-			rect_bar.position.x -= grid.get_size().x / 2
-			rect_bar.position.y = time_to_y_position(i)
-			rect_bar.position.y -= size / 2
+			rect_bar.position.y -= grid.get_size().y / 2
+			rect_bar.position.x = time_to_y_position(i)
+			rect_bar.position.x -= size / 2
 			rect_bar.position += grid.position + grid_layer.offset
 			add_child(rect_bar)
 			rect_bar.add_to_group(&"dividers")
@@ -179,10 +250,10 @@ func load_dividers() -> void:
 	# End of song void
 	if music.stream:
 		var rect = ColorRect.new()
-		rect.size = Vector2(grid.get_size().x, grid.get_size().y * viewport_scaling * 2)
+		rect.size = grid.get_size() * Vector2(1080 / grid.get_gridspace_size().x + 1, 1)
 		rect.position = grid.position
-		rect.position.x -= grid.get_size().x / 2
-		rect.position.y = time_to_y_position(music.stream.get_sync_stream(0).get_length())
+		rect.position.y -= grid.get_size().y / 2
+		rect.position.x = time_to_y_position(music.stream.get_sync_stream(0).get_length())
 		rect.position += grid.position + grid_layer.offset
 		rect.color = Color(0.0, 0.0, 0.0, 0.5)
 		
@@ -192,11 +263,8 @@ func load_dividers() -> void:
 func load_chart(file: Chart) -> void:
 	super(file)
 	EditorResources.event_tracks = []
-	for event in song_events:
-		if !EditorResources.event_tracks.has(event[1]):
-			EditorResources.event_tracks.append(event[1])
-		else:
-			continue
+	if events_file:
+		EditorResources.event_tracks = events_file.tracks
 	
 	update_grid()
 	_on_event_tracks_ready()
@@ -236,7 +304,6 @@ func update_waveforms(time: float = 0) -> void:
 		load_waveforms()
 	
 	for id in waveform_nodes:
-		var strumline: Strumline = EditorResources.strumlines[id]
 		var waveform: AudioStreamVisualizer = waveform_nodes[id]
 		
 		if not waveform:
@@ -259,16 +326,15 @@ func update_waveforms(time: float = 0) -> void:
 		var R: float = min(time + time_range, R_time)
 		
 		waveform.set_section(L, R - L)
-		waveform.rotation_degrees = 90
 		waveform.size.x = time_to_y_position(R) - time_to_y_position(L)
 		if id == -1:
-			waveform.position = grid.get_real_position(Vector2(1, 0))
-			waveform.size.y = grid.grid_size.x * 1 * grid.zoom.x
+			waveform.position = grid.get_real_position(Vector2(0, 0))
+			waveform.size.y = grid.grid_size.y * grid.zoom.y
 		else:
-			waveform.position = grid.get_real_position(Vector2(strumline.right_lane + 2, 0))
-			waveform.size.y = grid.grid_size.x * strumline.lane_count * grid.zoom.x
+			waveform.position = grid.get_real_position(Vector2(0, 0))
+			waveform.size.y = grid.grid_size.y * grid.zoom.x
 		
-		waveform.position.y += time_to_y_position(L)
+		waveform.position.x += time_to_y_position(L)
 
 func remove_track(node) -> void:
 	var event: String = node.event
@@ -343,34 +409,14 @@ func time_to_y_position(time: float) -> float:
 	
 	return y_offset
 
-func is_event_at(_name: String, time: float) -> bool:
-	return (find_event(_name, time) != -1)
-
-## Returns the index of the given event in the events list.
-func find_event(_name: String, time: float) -> int:
-	var L: int = NoahTools.bsearch_note_data_left_range(song_events, time - EPSILON)
-	var R: int = NoahTools.bsearch_note_data_right_range(song_events, time + EPSILON)
-	
-	if (L == -1 or R == -1):
-		return -1
-	
-	# Just so I don't have to make a new return case because I'm lazy
-	if (L == R + 1):
-		L -= 1
-	
-	for i in range(L, R + 1):
-		var event: Array = song_events[i]
-		if (event[1] == _name):
-			if is_equal_approx(event[0], time):
-				return i
-	
-	return -1
+func is_event_at(_name: String, time: float, lane: int = -1) -> bool:
+	return (find_event(_name, time, lane) != -1)
 
 ## Giving only 1 parameter removes the note at the given index
-func remove_note(_name, time: float = -1) -> void:
+func remove_note(_name, time: float = -1, lane: int = -1) -> void:
 	var i: int
 	if time != -1:
-		i = find_event(_name, time)
+		i = find_event(_name, time, lane)
 	else:
 		i = _name
 	
@@ -405,12 +451,15 @@ func move_selection(time_distance: float, lane_distance: float) -> void:
 	
 	for packet in events:
 		packet[0] += time_distance
-		packet[3] = NoahTools.array_get(packet, 3, 0) + lane_distance
+		if !packet.get(3):
+			packet.append(0)
+		
+		packet[3] += lane_distance
 		place_event(packet[0], packet[1], packet[2], packet[3], true)
 	
 	selected_notes = []
 	for packet in events:
-		var i: int = find_note(packet[1], packet[0], packet[3])
+		var i: int = find_event(packet[1], packet[0], NoahTools.array_get(packet, 3, 0))
 		if i != -1:
 			selected_notes.append(i)
 	
@@ -422,17 +471,16 @@ func move_selection(time_distance: float, lane_distance: float) -> void:
 func place_notes(events: Array) -> Array:
 	var indices: Array = []
 	for event in events:
-		place_event(event[0], event[1], event[2], true)
+		place_event(event[0], event[1], event[2], NoahTools.array_get(event, 3, 0), true)
 	
 	# Surely there's a cleaner way to do this
 	for event in events:
-		var i: int = find_event(event[1], event[0])
+		var i: int = find_event(event[1], event[0], NoahTools.array_get(event, 3, 0))
 		if i != -1:
 			indices.append(i)
 	
 	indices.sort()
 	return indices
-
 
 func remove_notes(events: Array) -> void:
 	var i: int = 0
@@ -685,12 +733,13 @@ func tree_event_activated() -> void:
 	load_section(song_position, true)
 
 func _on_viewport_size_changed() -> void:
-	var width: float = clamp(get_window().size.y, MINIMUM_WINDOW_SIZE.y, 1280)
-	
-	grid.grid_size = Vector2(18, 36) * (MINIMUM_WINDOW_SIZE.y / width)
-	$"Grid Layer/Parallax2D".repeat_times = ceili(MINIMUM_PARALLAX_REPEAT * (width / MINIMUM_WINDOW_SIZE.y))
+	var viewport_rect: Vector2 = get_viewport_transform().get_scale()
+	viewport_scaling = minf(viewport_rect.x, viewport_rect.y)
+	grid.grid_size = Vector2(16, 32) / viewport_scaling
+	$"Grid Layer/Parallax2D".repeat_times = ceili(MINIMUM_PARALLAX_REPEAT * viewport_scaling)
 	update_grid()
 	load_dividers()
+	note_renderer.update_render_transforms()
 	event_renderer.update_render_transforms()
 	update_camera_song_position(true)
 
@@ -728,15 +777,37 @@ func adjust_grid_zoom(delta: float) -> void:
 
 ## Returns the time equivalent of the visible gridspace on screen.
 func get_visible_time() -> float:
-	var visible_space: float = 1088 / grid.get_gridspace_size().x
+	var visible_space: float = 960 / grid.get_gridspace_size().x
 	return visible_space * conductor.seconds_per_step
-
 
 func highlight_note(i: int) -> void:
 	if i - current_visible_events_L >= 0 and i <= current_visible_events_R:
-		var length: float = (1.0 / conductor.numerator)
-		length *= grid.grid_size.x * grid.zoom.x * conductor.numerator
-		var rect: Rect2 = Rect2(event_renderer.drawn[i - current_visible_events_L].position,
-		Vector2(length, grid.get_gridspace_size().y))
+		var rect: Rect2 = Rect2(event_renderer.drawn[i - current_visible_events_L].position, grid.get_gridspace_size())
 		draw_rect(rect, selected_color)
-		draw_rect(rect, Color.LIME, false, 1)
+		draw_rect(rect, Color.LIME, false, 1 / viewport_scaling)
+
+# main manager of hovering over symbols
+func hovering_check() -> void:
+	var cursor_time: float = grid_position_to_time(grid_position) + time_change_offset
+	if !event_renderer.data.is_empty() and snapped_position.y > 0:
+		var time_range: float = conductor.seconds_per_step / 2
+		var i: int = 0
+		var min_i: int = -1
+		var min_dist: float = INF
+		for packet in event_renderer.data:
+			# The notes are aligned from the top so I have to add a half range.
+			var event_time: float = packet[0] + time_range
+			if cursor_time < event_time - time_range or cursor_time > event_time + time_range:
+				i += 1
+				continue
+			
+			var dist: float = abs(packet[0] - cursor_time)
+			if dist < min_dist:
+				min_i = i + current_visible_events_L
+				min_dist = dist
+			
+			i += 1
+		
+		hovered_event = min_i
+	else:
+		hovered_event = -1
