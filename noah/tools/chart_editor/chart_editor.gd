@@ -454,7 +454,7 @@ func scrub(axis: int) -> void:
 	else:
 		song_position = conductor.step_in_steps(song_position, axis)
 	
-	song_position = clampf(song_position, 0, music.stream.get_sync_stream(0).get_length() - start_offset - get_visible_time())
+	song_position = clampf(song_position, 0, music.stream.get_sync_stream(0).get_length() - get_visible_time())
 	song_slider.set_value_no_signal(song_position)
 
 ## Updates the conductor with the current [member song_position] and offset of the chart.
