@@ -39,7 +39,7 @@ var TOOL_THEME: Theme = load("uid://b1gv0wfdmojbx")
 @export var muted_color: Color = Color("29292980")
 @export var box_color: Color = Color("27722c49")
 @export var selected_color: Color = Color("67bf71bb")
-@export var time_change_color: Color = Color(1.0, 0.133, 0.639, 0.5)
+@export var time_change_color: Color = Color(1.0, 0.133, 0.639, 0.373)
 
 ## Chart Variables
 var backup_chart: Chart = null
@@ -1966,6 +1966,16 @@ func _on_viewport_size_changed() -> void:
 var time_marker_start: Vector2
 var time_marker_distance: float
 func time_marker_gui_input(input: InputEvent, time_change_i: int, rect: ColorRect, rect_bar: ColorRect) -> void:
+	if input is InputEventMouseButton:
+		if input.button_index == MOUSE_BUTTON_LEFT:
+			if input.double_click:
+				upper_ui.time_change_window.popup()
+				var time: float = conductor.time_changes.keys()[time_change_i]
+				var i: int = conductor.time_changes.keys().find(time)
+				upper_ui.time_change_window.option_button.select(i)
+				upper_ui.time_change_window.current_time_change = i
+				open_popup()
+	
 	if time_change_i <= 0:
 		return
 	
@@ -1974,15 +1984,16 @@ func time_marker_gui_input(input: InputEvent, time_change_i: int, rect: ColorRec
 			if input.pressed:
 				time_marker_start = snapped_position
 			else:
-				var erase_callabe: Callable = func(key: float) -> void: conductor.time_changes.erase(key)
-				undo_redo.create_action("Moved Time Change")
-				var time: float = conductor.time_changes.keys()[time_change_i]
-				var time_change: Vector3 = conductor.time_changes.get(time)
-				undo_redo.add_do_method(erase_callabe.bind(time))
-				undo_redo.add_do_method(set_time_change.bind(time + time_marker_distance, time_change))
-				undo_redo.add_undo_method(erase_callabe.bind(time + time_marker_distance))
-				undo_redo.add_undo_method(set_time_change.bind(time, time_change))
-				undo_redo.commit_action()
+				if !is_zero_approx(abs(snapped_position.y - time_marker_start.y)):
+					var erase_callabe: Callable = func(key: float) -> void: conductor.time_changes.erase(key)
+					undo_redo.create_action("Moved Time Change")
+					var time: float = conductor.time_changes.keys()[time_change_i]
+					var time_change: Vector3 = conductor.time_changes.get(time)
+					undo_redo.add_do_method(erase_callabe.bind(time))
+					undo_redo.add_do_method(set_time_change.bind(time + time_marker_distance, time_change))
+					undo_redo.add_undo_method(erase_callabe.bind(time + time_marker_distance))
+					undo_redo.add_undo_method(set_time_change.bind(time, time_change))
+					undo_redo.commit_action()
 	
 	if input is InputEventMouseMotion:
 		if input.button_mask == MOUSE_BUTTON_LEFT:

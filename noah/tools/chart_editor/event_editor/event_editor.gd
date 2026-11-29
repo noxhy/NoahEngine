@@ -79,8 +79,6 @@ func load_dividers() -> void:
 	if !EditorResources.song or !EditorResources.chart:
 		return
 	
-	var viewport_rect: Vector2 = get_viewport_transform().get_scale()
-	var viewport_scaling: float = minf(viewport_rect.x, viewport_rect.y)
 	# Beat dividers
 	for i in range(conductor.numerator):
 		var rect: ColorRect = ColorRect.new()
@@ -93,24 +91,39 @@ func load_dividers() -> void:
 		rect.color = col
 		rect.size = Vector2(size, grid.get_size().y)
 		rect.position = grid.position
-		rect.position.y -= grid.get_size().y / 2
-		rect.position.x += (grid.grid_size.x * grid.zoom.x) * conductor.denominator * i
+		rect.position.x -= grid.get_size().x / 2
+		rect.position.y += (grid.grid_size.y * grid.zoom.y) * conductor.denominator * i
+		rect.position.y -= rect.size.y / 2
+		
+		note_parallax.add_child(rect)
+		rect.add_to_group(&"dividers")
+	
+	# Vertical dividers
+	for i in [0, 1, grid.columns]:
+		var rect: ColorRect = ColorRect.new()
+		var size: float = 2
+		size /= viewport_scaling
+		rect.color = divider_color
+		rect.size = Vector2(size, grid.get_size().y)
+		rect.position = grid.position
+		rect.position.x += (grid.grid_size.x * grid.zoom.x) * i
+		rect.position.x -= grid.get_size().x / 2
 		rect.position.x -= rect.size.x / 2
 		
 		note_parallax.add_child(rect)
 		rect.add_to_group(&"dividers")
 	
-	# Horizontal dividers
-	for i in [0, 1, grid.rows]:
+	# Strumline dividers
+	for strumline in EditorResources.strumlines:
 		var rect: ColorRect = ColorRect.new()
 		var size: float = 2
 		size /= viewport_scaling
 		rect.color = divider_color
-		rect.size = Vector2(grid.get_size().x, size)
+		rect.size = Vector2(size, grid.get_size().y)
 		rect.position = grid.position
-		rect.position.y += (grid.grid_size.y * grid.zoom.y) * i
-		rect.position.y -= grid.get_size().y / 2
-		rect.position.y -= rect.size.y / 2
+		rect.position.x += (grid.grid_size.x * grid.zoom.x) * (strumline.right_lane + 2)
+		rect.position.x -= grid.get_size().x / 2
+		rect.position.x -= rect.size.x / 2
 		
 		note_parallax.add_child(rect)
 		rect.add_to_group(&"dividers")
@@ -119,6 +132,7 @@ func load_dividers() -> void:
 	# BPM Markers
 	times.append_array(conductor.time_changes.keys())
 	if not conductor.time_changes.is_empty():
+		var j: int = 0
 		for i in times:
 			var time_change: Vector3 = conductor.time_changes[i]
 			var rect: ColorRect = ColorRect.new()
@@ -127,10 +141,10 @@ func load_dividers() -> void:
 			rect.position = grid.position
 			rect.position.x -= 96 + grid.get_size().x / 2
 			rect.position.y = time_to_y_position(i)
-			rect.position.y -= rect.size.y / 2
+			#rect.position.y -= rect.size.y / 2
 			rect.position += grid.position + grid_layer.offset
 			rect.color = time_change_color
-			
+			rect.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			add_child(rect)
 			rect.add_to_group(&"dividers")
 			
@@ -144,24 +158,28 @@ func load_dividers() -> void:
 			rect_bar.position.y = time_to_y_position(i)
 			rect_bar.position.y -= size / 2
 			rect_bar.position += grid.position + grid_layer.offset
-			
 			add_child(rect_bar)
 			rect_bar.add_to_group(&"dividers")
+			rect.gui_input.connect(time_marker_gui_input.bind(j, rect, rect_bar))
 			
 			var label: Label = Label.new()
 			label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			label.theme = TOOL_THEME
+			label.autowrap_mode = TextServer.AUTOWRAP_OFF
 			label.text = str(snappedf(time_change.x, 0.001), " ", int(time_change.y), "/", int(time_change.z))
 			label.add_theme_font_size_override(&"font_size", 12)
+			label.add_theme_color_override(&"font_color", Color.WHITE)
 			
 			rect.add_child(label)
 			label.add_to_group(&"dividers")
+			
+			j += 1
 	
 	# End of song void
 	if music.stream:
 		var rect = ColorRect.new()
-		rect.size = Vector2(grid.get_size().x, grid.get_size().y * window_scale_factor * 2)
+		rect.size = Vector2(grid.get_size().x, grid.get_size().y * viewport_scaling * 2)
 		rect.position = grid.position
 		rect.position.x -= grid.get_size().x / 2
 		rect.position.y = time_to_y_position(music.stream.get_sync_stream(0).get_length())
