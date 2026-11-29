@@ -218,7 +218,7 @@ offset_top = -297.0
 offset_right = -576.0
 offset_bottom = 279.0
 
-[node name="PanelContainer" type="PanelContainer" parent="UI" unique_id=1577033194]
+[node name="Parameter Editor" type="PanelContainer" parent="UI" unique_id=1577033194]
 anchors_preset = -1
 anchor_right = 0.337
 offset_left = 512.0
@@ -227,15 +227,15 @@ offset_right = 208.63998
 offset_bottom = 280.0
 theme = ExtResource("15_ue8jl")
 
-[node name="ScrollContainer" type="ScrollContainer" parent="UI/PanelContainer" unique_id=1227705803]
+[node name="ScrollContainer" type="ScrollContainer" parent="UI/Parameter Editor" unique_id=1227705803]
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="UI/PanelContainer/ScrollContainer" unique_id=1604738792]
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/Parameter Editor/ScrollContainer" unique_id=1604738792]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Label" type="Label" parent="UI/PanelContainer/ScrollContainer/VBoxContainer" unique_id=1688404792]
+[node name="Label" type="Label" parent="UI/Parameter Editor/ScrollContainer/VBoxContainer" unique_id=1688404792]
 layout_mode = 2
 text = "Event Name"
 

@@ -224,7 +224,7 @@ func _process(delta: float) -> void:
 
 # goes through the notes to and plays a hit sound when passed
 func note_hits() -> void:
-	var notes_list = EditorResources.chart.notes
+	var notes_list: Array = EditorResources.chart.notes
 	if notes_list.size() > 0 and SettingsManager.data.chart_hit_sounds:
 		while (current_note < notes_list.size() and (notes_list[current_note][0] <= (song_position + start_offset))):
 			var note: Array = notes_list[current_note]
@@ -1475,6 +1475,11 @@ func save(play_sound: bool = false) -> void:
 	EditorResources.song.strumlines = []
 	for strumline in EditorResources.strumlines:
 		EditorResources.song.strumlines.append(strumline.to_dict())
+	
+	if events_file:
+		events_file.tracks = []
+		for track in EditorResources.event_tracks:
+			events_file.tracks.append(track.to_dict())
 	
 	var needs_new_path: bool = false
 	

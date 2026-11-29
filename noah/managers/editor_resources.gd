@@ -25,7 +25,7 @@ static var strum_count: int:
 
 static var event_editor: bool = false
 
-## Settings per strum, each key is it's label
+## Settings per strum
 static var strumlines: Array[Strumline]
-
-static var event_tracks: Array
+## Settings per track
+static var event_tracks: Array[EventTrack]

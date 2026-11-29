@@ -14,12 +14,17 @@ theme = ExtResource("1_mysbr")
 theme_override_constants/separation = 0
 script = ExtResource("2_tjtdw")
 
+[node name="ColorPickerButton" type="ColorPickerButton" parent="." unique_id=1599802536]
+layout_mode = 2
+text = " "
+edit_alpha = false
+edit_intensity = false
+
 [node name="Track Name" type="LineEdit" parent="." unique_id=566164500]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "Track Name"
-editable = false
 context_menu_enabled = false
 emoji_menu_enabled = false
 shortcut_keys_enabled = false
@@ -40,4 +45,5 @@ icon = ExtResource("3_hdi5e")
 icon_alignment = 1
 expand_icon = true
 
+[connection signal="color_changed" from="ColorPickerButton" to="." method="_on_color_picker_button_color_changed"]
 [connection signal="pressed" from="Remove Track" to="." method="_on_remove_track_pressed"]

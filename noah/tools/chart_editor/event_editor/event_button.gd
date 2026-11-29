@@ -2,21 +2,23 @@ extends HBoxContainer
 
 signal removed
 
-var event: String:
+var color: Color:
+	set(v):
+		$ColorPickerButton.color = v
+		color = v
+		
+		if track == 0:
+			$ColorPickerButton.disabled = true
+var track: int
+var label: String:
 	set(v):
 		%"Track Name".text = v.capitalize()
-		var icon: String = Constants.EVENT_DATA.get(v, {}).get("texture", "res://addons/at-icons/node/help.svg")
-		%"Track Name".right_icon = load(icon)
+		%"Track Name".tooltip_text = str("Track: ", track)
 		
-		var tip: String = str("event: ", v)
+		if track == 0:
+			%"Track Name".editable = false
 		
-		var desc: String = Constants.EVENT_DATA.get(v, {}).get("description", "")
-		if not desc.is_empty():
-			tip += str('\ndesc: ', Constants.EVENT_DATA.get(v, {}).get("description", ""))
-		
-		%"Track Name".tooltip_text = tip
-		
-		event = v
+		label = v
 
 
 func _on_remove_track_pressed() -> void:
@@ -39,7 +41,7 @@ func _on_remove_track_pressed() -> void:
 		
 		dialog.unresizable = true
 		dialog.size = Vector2i(380, 100)
-		dialog.dialog_text = "Deleting (%s) track will remove all events associated with it. Are you sure?" % event
+		dialog.dialog_text = "Deleting track (%s) will remove all events associated with it. Are you sure?" % track
 		dialog.dialog_autowrap = true
 		dialog.canceled.connect(close_window)
 		dialog.confirmed.connect(confirmed)
@@ -50,6 +52,10 @@ func _on_remove_track_pressed() -> void:
 
 func pre_delete():
 	modulate = Color(1, 0.3, 0.3,1)
-	
+
 func post_we_are_safe_woohoo():
 	modulate = Color.WHITE
+
+
+func _on_color_picker_button_color_changed(picked: Color) -> void:
+	color = picked

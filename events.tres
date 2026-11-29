@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ChartEvents" format=3 uid="uid://d0i2ox60cklia"]
 
-[ext_resource type="Script" path="res://noah/resources/events.gd" id="1_rso6a"]
+[ext_resource type="Script" uid="uid://dhld1nmvxdqj7" path="res://noah/resources/events.gd" id="1_rso6a"]
 
 [resource]
 script = ExtResource("1_rso6a")

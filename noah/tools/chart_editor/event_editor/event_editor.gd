@@ -6,6 +6,8 @@ var current_event_time: float
 var current_event: String
 var editing: int = -1
 
+@onready var parameter_editor: PanelContainer = $"UI/Parameter Editor"
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	super()
@@ -260,11 +262,15 @@ func load_dividers() -> void:
 		self.add_child(rect)
 		rect.add_to_group(&"dividers")
 
-func load_chart(file: Chart) -> void:
-	super(file)
+func load_song(song: Song, difficulty: Variant = null):
+	super(song, difficulty)
 	EditorResources.event_tracks = []
 	if events_file:
-		EditorResources.event_tracks = events_file.tracks
+		for track in events_file.tracks:
+			EditorResources.event_tracks.append(EventTrack.from_dict(track))
+	
+	if EditorResources.event_tracks.is_empty():
+		EditorResources.event_tracks.append(EventTrack.new(&"Default"))
 	
 	update_grid()
 	_on_event_tracks_ready()
@@ -272,27 +278,31 @@ func load_chart(file: Chart) -> void:
 func update_grid() -> void:
 	grid.columns = conductor.numerator * conductor.denominator
 	if events_file:
-		grid.rows = 2 + events_file.tracks.size()
+		grid.rows = 1 + events_file.tracks.size()
 	else:
-		grid.rows = 2
+		grid.rows = 1
 	
 	note_parallax.repeat_times = floori(1088 / grid.get_gridspace_size().x)
-	$"UI/Event Tracks/Add Track".custom_maximum_size.y = grid.grid_size.y * grid.zoom.y
+	$"UI/Event Tracks/Add Track".custom_maximum_size.y = grid.get_gridspace_size().y
 	
 	$"UI/Event Tracks".position.y = -grid.get_size().y / 2.0
 	$"UI/Event Tracks".size.y = 0
 	
 	get_tree().call_group(&"tracks",  &"queue_free")
+	var i: int = 0
 	for track in EditorResources.event_tracks:
 		var track_instance = TRACK_BUTTON.instantiate()
 		
-		track_instance.event = track
-		track_instance.custom_maximum_size.y = grid.grid_size.y * grid.zoom.y
+		track_instance.track = i
+		track_instance.label = track.name
+		track_instance.color = track.color
+		track_instance.custom_maximum_size.y = grid.get_gridspace_size().y
 		
 		%"Event Tracks".add_child(track_instance)
 		
 		track_instance.add_to_group(&"tracks")
 		track_instance.connect(&"removed", self.remove_track.bind(track_instance))
+		i += 1
 	
 	await Engine.get_main_loop().process_frame
 	$"UI/Event Tracks".custom_minimum_size.y = grid.get_size().y
@@ -337,19 +347,15 @@ func update_waveforms(time: float = 0) -> void:
 		waveform.position.x += time_to_y_position(L)
 
 func remove_track(node) -> void:
-	var event: String = node.event
+	var track: int = node.track
 	node.queue_free()
 	
-	EditorResources.event_tracks.erase(event)
+	EditorResources.event_tracks.remove_at(track)
 	song_events = song_events.filter(
-		func(_event): return _event[1] != event
+		func(_event): return NoahTools.array_get(_event, 3, 0) != track
 	)
 	
 	_on_event_tracks_ready()
-	get_tree().call_group(&"events", &"queue_free")
-	selected_notes = []
-	current_visible_events_L = -1
-	current_visible_events_R = -1
 	load_section(song_position)
 	SoundManager.tool_mouse_click.play()
 	
@@ -662,39 +668,6 @@ func _on_note_type_window_selected_note_type(type: Variant) -> void:
 	pass # Replace with function body.
 
 
-#func update_waveforms(time: float = 0) -> void:
-	#var time_range: float = conductor.numerator * conductor.seconds_per_beat * 2 / grid.zoom.x
-	#
-	#if (waveform_nodes.is_empty() or waveform_dirty) and (instrumental_waveforms or vocal_waveforms):
-		#load_waveforms()
-		#waveform_dirty = false
-	#
-	#for id in waveform_nodes:
-		#var waveform = waveform_nodes.get(id)
-		#
-		#if not waveform:
-			#return
-		#
-		#if id == -1:
-			#waveform.visible = instrumental_waveforms
-		#else:
-			#waveform.visible = vocal_waveforms
-		#
-		#if not waveform.visible:
-			#continue
-		#
-		#var L: float = max(time, 0)
-		#var R: float = min(time + time_range, music.stream.get_length())
-		#waveform.time = L
-		#waveform.duration = R - L
-		#
-		#waveform.position = grid.get_real_position(Vector2(0, 0))
-		#waveform.size.x = time_to_y_position(R) - time_to_y_position(L)
-		#waveform.size.y = grid.grid_size.y * 1 * grid.zoom.y
-		#
-		#waveform.position.x += time_to_y_position(L)
-
-
 func get_corrected_mouse_position() -> Vector2:
 	return get_global_mouse_position() - Vector2(camera_2d.position.x - 640, camera_2d.position.y - 360)
 
@@ -713,6 +686,9 @@ func is_mouse_over_any_ui() -> bool:
 	var ret = super()
 	
 	var mouse = get_corrected_mouse_position()
+	
+	if parameter_editor and Rect2i(parameter_editor.get_screen_position(), parameter_editor.size).has_point(mouse):
+		return true
 	
 	for button in %"Event Tracks".get_children():
 		if Rect2i(button.get_screen_position(), button.size).has_point(mouse):
@@ -811,3 +787,26 @@ func hovering_check() -> void:
 		hovered_event = min_i
 	else:
 		hovered_event = -1
+
+# goes through the notes to and plays a hit sound when passed
+func note_hits() -> void:
+	var notes_list: Array = song_events
+	if notes_list.size() > 0 and SettingsManager.data.chart_hit_sounds:
+		while (current_note < notes_list.size() and (notes_list[current_note][0] <= (song_position + start_offset))):
+			var note: Array = notes_list[current_note]
+			var song_time: float = song_position + start_offset
+			if song_time + conductor.seconds_per_step >= note[0] and song_time - conductor.seconds_per_step <= note[0]:
+				SoundManager.tool_hit.play()
+			
+			current_note += 1
+
+
+func play_audios(time: float):
+	time = clamp(time, 0, music.stream.get_sync_stream(0).get_length() - EPSILON)
+	music.play(time + start_offset)
+	song_position = time + start_offset
+	
+	current_note = NoahTools.bsearch_note_data_left_range(song_events, song_position)
+	if !song_events.is_empty():
+		if song_position > song_events.back()[0]:
+			current_note = song_events.size() - 1
