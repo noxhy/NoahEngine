@@ -12,6 +12,12 @@ var editing: int = -1
 func _ready() -> void:
 	super()
 	upper_ui.view_button.get_popup().set_item_disabled(1, true)
+	
+	upper_ui.edit_button.get_popup().set_item_disabled(upper_ui.edit_button.get_popup().get_item_index(6), true)
+	upper_ui.edit_button.get_popup().set_item_disabled(upper_ui.edit_button.get_popup().get_item_index(8), true)
+	upper_ui.edit_button.get_popup().set_item_disabled(upper_ui.edit_button.get_popup().get_item_index(14), true)
+	
+	upper_ui.window_button.get_popup().set_item_disabled(2, true)
 
 func just_left_click() -> void:
 	if Input.is_action_pressed(&"control"):
@@ -264,13 +270,24 @@ func load_dividers() -> void:
 
 func load_song(song: Song, difficulty: Variant = null):
 	super(song, difficulty)
+	
 	EditorResources.event_tracks = []
 	if events_file:
+		print(events_file.tracks)
 		for track in events_file.tracks:
 			EditorResources.event_tracks.append(EventTrack.from_dict(track))
 	
 	if EditorResources.event_tracks.is_empty():
-		EditorResources.event_tracks.append(EventTrack.new(&"Default"))
+		var track: EventTrack = EventTrack.new(&"Default")
+		EditorResources.event_tracks.append(track)
+		events_file.tracks.append(track.to_dict())
+	
+	if EditorResources.event_tracks.size() == 1 and song_events.size() > 1:
+		var cur: String = song_events.front()[1]
+		for packet in song_events:
+			if packet[1] != cur:
+				$UI/GenerateTracksDialog.popup()
+				break
 	
 	update_grid()
 	_on_event_tracks_ready()
@@ -307,7 +324,7 @@ func update_grid() -> void:
 	await Engine.get_main_loop().process_frame
 	$"UI/Event Tracks".custom_minimum_size.y = grid.get_size().y
 
-func update_waveforms(time: float = 0) -> void:
+func update_waveforms(time: float = song_position) -> void:
 	var time_range: float = get_visible_time() * 1.2
 	
 	if waveform_nodes.is_empty() and (instrumental_waveforms or vocal_waveforms):
@@ -705,7 +722,6 @@ func is_mouse_over_any_ui() -> bool:
 # add a event track now
 func tree_event_activated() -> void:
 	var item: TreeItem = %add_event_tree.get_selected()
-	EditorResources.event_tracks.append(item.get_text(0))
 	
 	update_grid()
 	load_dividers()
@@ -859,3 +875,26 @@ func time_marker_gui_input(input: InputEvent, time_change_i: int, rect: ColorRec
 
 func flip() -> void:
 	return
+
+func _on_generate_tracks_dialog_confirmed() -> void:
+	$UI/GenerateTracksDialog.hide()
+	var unique_events: Dictionary[String, int] = {}
+	for packet in song_events:
+		if unique_events.has(packet[1]):
+			if events_file:
+				if !packet.get(3):
+					packet.append(unique_events[packet[1]])
+		else:
+			unique_events[packet[1]] = unique_events.size() + 1
+			if events_file:
+				var track_name: String = packet[1].capitalize()
+				var track: EventTrack = EventTrack.new(StringName(track_name), NoahTools.generate_colour_from_string(track_name))
+				EditorResources.event_tracks.append(track)
+				if events_file:
+					events_file.tracks.append(track.to_dict())
+					if !packet.get(3):
+						packet.append(unique_events[packet[1]])
+	
+	update_grid()
+	load_dividers()
+	load_section()

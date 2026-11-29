@@ -239,6 +239,16 @@ size_flags_vertical = 3
 layout_mode = 2
 text = "Event Name"
 
+[node name="GenerateTracksDialog" type="ConfirmationDialog" parent="UI" unique_id=486906507]
+oversampling_override = 1.0
+initial_position = 4
+size = Vector2i(529, 100)
+theme = ExtResource("15_ue8jl")
+ok_button_text = "Generate"
+dialog_text = "All of your unique events are on the same track.
+Would you like to split each unique event to their own track?"
+cancel_button_text = "Decline"
+
 [node name="Background" type="CanvasLayer" parent="." unique_id=1662721984]
 layer = -128
 offset = Vector2(640, 360)
@@ -271,3 +281,5 @@ metadata/_edit_lock_ = true
 [connection signal="gui_focus_changed" from="UI/Add Track Window" to="." method="_on_gui_focus_changed"]
 [connection signal="item_activated" from="UI/Add Track Window/add_event_tree" to="." method="tree_event_activated"]
 [connection signal="gui_input" from="UI/Minimap" to="." method="_on_minimap_gui_input"]
+[connection signal="about_to_popup" from="UI/GenerateTracksDialog" to="." method="open_popup"]
+[connection signal="confirmed" from="UI/GenerateTracksDialog" to="." method="_on_generate_tracks_dialog_confirmed"]

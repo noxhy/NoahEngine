@@ -49,7 +49,6 @@ func _ready() -> void:
 	add_child(tree)
 	connect(&'about_to_popup', display)
 	tree.connect(&"item_activated", item_activated)
-	
 
 ## Removes all children of [member vbox_container].
 func _clear_files() -> void:

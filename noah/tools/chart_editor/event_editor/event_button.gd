@@ -66,4 +66,4 @@ func _on_color_picker_button_color_changed(picked: Color) -> void:
 
 
 func _on_track_name_text_submitted(new_text: String) -> void:
-	pass # Replace with function body.
+	EditorResources.event_tracks[track].name = new_text

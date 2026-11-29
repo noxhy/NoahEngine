@@ -726,10 +726,8 @@ func load_chart(file: Chart) -> void:
 		backup_chart = file.duplicate(true)
 	
 	selected_notes = []
-	current_visible_notes_L = -1
-	current_visible_notes_R = -1
-	current_visible_events_L = -1
-	current_visible_events_R = -1
+	hovered_note = -1
+	hovered_event = -1
 	undo_redo.clear_history()
 	get_tree().call_group(&"history", &"free")
 	var action: String = "Loaded Chart"
@@ -741,7 +739,7 @@ func load_chart(file: Chart) -> void:
 	upper_ui.metadata_window.update_stats()
 	
 	enable_can_chart_on_next_frame()
-	load_section(song_position, false)
+	load_section(song_position)
 	update_grid()
 	if minimap:
 		minimap.visible = true
@@ -764,6 +762,8 @@ func load_section(time: float = song_position, reset: bool = true) -> void:
 	if reset:
 		current_visible_notes_L = -1
 		current_visible_notes_R = -1
+		current_visible_events_L = -1
+		current_visible_events_R = -1
 	
 	var _range: float = get_visible_time() * 2
 	var L: int = NoahTools.bsearch_note_data_left_range(EditorResources.chart.notes, time - _range)
@@ -1595,7 +1595,7 @@ func update_camera_song_position(instant: bool = false) -> void:
 		
 
 ## Updates the duration, position and size of the waveform, Usually called every beat.
-func update_waveforms(time: float = 0) -> void:
+func update_waveforms(time: float = song_position) -> void:
 	var time_range: float = get_visible_time() * 2
 	
 	if waveform_nodes.is_empty() and (instrumental_waveforms or vocal_waveforms):
@@ -1691,6 +1691,7 @@ func _on_metadata_window_add_time_change() -> void:
 	var erase_callabe: Callable = func(time: float) -> void:
 		conductor.time_changes.erase(time)
 		load_dividers()
+		upper_ui.time_change_window.update_stats()
 	
 	undo_redo.create_action("Created Time Change")
 	undo_redo.add_do_method(set_time_change.bind(song_position + start_offset, Vector3(conductor.tempo, conductor.numerator, conductor.denominator)))
@@ -1699,12 +1700,15 @@ func _on_metadata_window_add_time_change() -> void:
 	auto_save()
 
 func _on_metadata_window_remove_time_change(time: float) -> void:
-	var erase_callabe: Callable = func(key: float) -> void: conductor.time_changes.erase(key)
+	var erase_callabe: Callable = func(key: float) -> void:
+		conductor.time_changes.erase(key)
+		load_dividers()
+		upper_ui.time_change_window.update_stats()
+	
 	undo_redo.create_action("Removed Time Change")
 	undo_redo.add_do_method(erase_callabe.bind(time))
 	undo_redo.add_undo_method(set_time_change.bind(time, conductor.time_changes[time]))
 	undo_redo.commit_action()
-	load_dividers()
 	auto_save()
 
 func _on_export_external_popup_file_selected(path: String) -> void:
@@ -2009,6 +2013,7 @@ func time_marker_gui_input(input: InputEvent, time_change_i: int, rect: ColorRec
 					var erase_callabe: Callable = func(key: float) -> void:
 						conductor.time_changes.erase(key)
 						load_dividers()
+						upper_ui.time_change_window.update_stats()
 					
 					undo_redo.create_action("Moved Time Change")
 					var time: float = conductor.time_changes.keys()[time_change_i]
