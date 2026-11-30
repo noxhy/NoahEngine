@@ -24,19 +24,12 @@ func _ready() -> void:
 	
 	upper_ui.window_button.get_popup().set_item_disabled(2, true)
 	
-	# Base colors
+	# Syntax Highlighting
 	highlighter.number_color = Color("#a1ffe0")
 	highlighter.symbol_color = Color("#abc9ff")
 	highlighter.function_color = Color("#a3a3f5")
 	
-	# Keywords
-	highlighter.add_keyword_color("func", Color("#ff7085"))
-	highlighter.add_keyword_color("var", Color("#ff7085"))
-	highlighter.add_keyword_color("if", Color("#ff8ccc"))
-	
-	# Strings and comments (start_key, end_key, color, line_only)
-	highlighter.add_color_region('"', '"', Color("#ffeda1"), false)
-	highlighter.add_color_region("#", "", Color("#cdcfd280"), true)
+	highlighter.add_color_region('\"', '\"', Color("#ffeda1"), false)
 
 func _process(delta: float) -> void:
 	super(delta)
@@ -954,8 +947,12 @@ func display_parameters(i: int = -1) -> void:
 		h_box.add_child(sub_label)
 		
 		# Code Edit for parameter editing
-		var code_edit: CodeEdit = CodeEdit.new() 
-		code_edit.text = str(parameter)
+		var code_edit: CodeEdit = CodeEdit.new()
+		if parameter is String:
+			code_edit.text = str('\"', parameter, '\"')
+		else:
+			code_edit.text = str(parameter)
+		
 		code_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		code_edit.syntax_highlighter = highlighter
 		code_edit.gui_input.connect(parameter_text_submitted.bind(code_edit))
@@ -971,17 +968,19 @@ func parameter_text_submitted(input: InputEvent, node: CodeEdit) -> void:
 			node.accept_event()
 			var expression: Expression = Expression.new()
 			var error = expression.parse(node.text)
-			var result = node.text
 			if error != OK:
 				printerr(expression.get_error_text())
-			else:
-				expression.execute()
+				return
 			
+			var result = expression.execute()
 			if not expression.has_execute_failed():
 				var event: int = node.get_meta(&"event")
 				var i: int = node.get_meta(&"index")
 				song_events[event][2][i] = result
-				node.text = str(result)
+				if result is String:
+					node.text = str('\"', result, '\"')
+				else:
+					node.text = str(result)
 				
 				SoundManager.tool_mouse_click.play()
 				load_section()

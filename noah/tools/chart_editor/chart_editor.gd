@@ -653,8 +653,7 @@ func load_song(song: Song, difficulty: Variant = null):
 	var same_song: bool = EditorResources.song == song
 	if not same_song:
 		song_position = 0.0
-	else:
-		song_position -= start_offset
+		start_offset = 0.0
 	
 	$"UI/LoadedSong error".visible = false
 	if !ResourceLoader.exists(song.events):
