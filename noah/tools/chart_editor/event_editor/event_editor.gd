@@ -1015,4 +1015,6 @@ func parameter_text_submitted(input: InputEvent, node: CodeEdit) -> void:
 				var i: int = node.get_meta(&"index")
 				song_events[event][2][i] = result
 				node.text = str(result)
+				
+				load_section()
 				auto_save()
