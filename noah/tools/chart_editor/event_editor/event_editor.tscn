@@ -91,9 +91,14 @@ metadata/_edit_lock_ = true
 [node name="Event Tracks" type="VBoxContainer" parent="UI" unique_id=1436545723]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(128, 0)
-offset_left = -576.0
-offset_right = -448.0
-offset_bottom = 33.0
+anchors_preset = -1
+anchor_left = -0.45000002
+anchor_top = -0.411
+anchor_right = -0.35000002
+anchor_bottom = 0.38900003
+offset_top = 295.92
+offset_right = 3.0517578e-05
+offset_bottom = -247.08002
 theme = ExtResource("15_ue8jl")
 theme_override_constants/separation = 0
 
@@ -218,39 +223,41 @@ offset_top = -297.0
 offset_right = -576.0
 offset_bottom = 279.0
 
-[node name="Parameter Editor" type="PanelContainer" parent="UI" unique_id=1577033194]
-anchors_preset = -1
-anchor_left = 0.37500003
-anchor_top = -0.41400003
-anchor_right = 0.5
-anchor_bottom = 0.38700002
-offset_left = -3.0517578e-05
-offset_top = 2.080017
-offset_bottom = 1.3599854
-theme = ExtResource("15_ue8jl")
-
-[node name="ScrollContainer" type="ScrollContainer" parent="UI/Parameter Editor" unique_id=1227705803]
-layout_mode = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="UI/Parameter Editor/ScrollContainer" unique_id=1604738792]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-
-[node name="Label" type="Label" parent="UI/Parameter Editor/ScrollContainer/VBoxContainer" unique_id=1688404792]
-layout_mode = 2
-text = "Event Name"
-
 [node name="GenerateTracksDialog" type="ConfirmationDialog" parent="UI" unique_id=486906507]
+transparent_bg = true
 oversampling_override = 1.0
 title = "Generate Event Tracks"
 initial_position = 4
-size = Vector2i(529, 100)
+size = Vector2i(530, 100)
 theme = ExtResource("15_ue8jl")
 ok_button_text = "Generate"
 dialog_text = "All of your unique events are on the same track.
 Would you like to split each unique event to their own track?"
+dialog_autowrap = true
 cancel_button_text = "Decline"
+
+[node name="Parameter Window" type="Window" parent="UI" unique_id=909757447 groups=["windows"]]
+oversampling_override = 1.0
+title = "Parameter Editor"
+position = Vector2i(1080, 87)
+size = Vector2i(200, 552)
+exclusive = true
+theme = ExtResource("15_ue8jl")
+
+[node name="Parameter Editor" type="PanelContainer" parent="UI/Parameter Window" unique_id=1577033194]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="UI/Parameter Window/Parameter Editor" unique_id=1227705803]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/Parameter Window/Parameter Editor/ScrollContainer" unique_id=1604738792]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 
 [node name="Background" type="CanvasLayer" parent="." unique_id=1662721984]
 layer = -128

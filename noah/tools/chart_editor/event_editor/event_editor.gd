@@ -8,7 +8,10 @@ var editing: int = -1
 func get_snapped_position() -> Vector2i:
 	return Vector2i(grid.get_grid_position(mouse_position, grid.grid_size * Vector2(conductor.numerator * conductor.denominator / chart_snap, 1)).floor())
 
-@onready var parameter_editor: PanelContainer = $"UI/Parameter Editor"
+var highlighter: CodeHighlighter = CodeHighlighter.new()
+
+@onready var parameter_editor: PanelContainer = $"UI/Parameter Window/Parameter Editor"
+@onready var parameter_vbox: VBoxContainer = $"UI/Parameter Window/Parameter Editor/ScrollContainer/VBoxContainer"
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -20,6 +23,21 @@ func _ready() -> void:
 	upper_ui.edit_button.get_popup().set_item_disabled(upper_ui.edit_button.get_popup().get_item_index(14), true)
 	
 	upper_ui.window_button.get_popup().set_item_disabled(2, true)
+	
+	# Base colors
+	highlighter.number_color = Color("#a1ffe0")
+	highlighter.symbol_color = Color("#abc9ff")
+	highlighter.function_color = Color("#57b3ff")
+	highlighter.member_variable_color = Color("#bce0ff")
+	
+	# Keywords
+	highlighter.add_keyword_color("func", Color("#ff7085"))
+	highlighter.add_keyword_color("var", Color("#ff7085"))
+	highlighter.add_keyword_color("if", Color("#ff8ccc"))
+	
+	# Strings and comments (start_key, end_key, color, line_only)
+	highlighter.add_color_region('"', '"', Color("#ffeda1"), false)
+	highlighter.add_color_region("#", "", Color("#cdcfd280"), true)
 
 func just_left_click() -> void:
 	if Input.is_action_pressed(&"control"):
@@ -35,6 +53,7 @@ func just_left_click() -> void:
 				if hovered_event == -1:
 					selected_notes = []
 					SoundManager.tool_mouse_click.play()
+					display_parameters(-1)
 				else:
 					var i: int = hovered_event
 					if selected_notes.has(i):
@@ -55,6 +74,7 @@ func just_left_click() -> void:
 						min_lane = 0
 						max_lane = events_file.tracks.size() - 1
 					
+					display_parameters(i)
 					SoundManager.tool_mouse_click.play()
 
 func left_click() -> void:
@@ -149,7 +169,7 @@ func update_camera_song_position(instant: bool = false):
 
 func is_mouse_over_grid() -> bool:
 	var screen_mouse_pos = get_global_mouse_position() - Vector2(camera_2d.position.x, 0)
-	return screen_mouse_pos.x > -512 and screen_mouse_pos.x < 480
+	return screen_mouse_pos.x > -512 and screen_mouse_pos.x < 640
 
 ## Loads all the notes and waveforms for the next two waveforms.
 func load_section(time: float = song_position, reset: bool = true) -> void:
@@ -776,7 +796,7 @@ func adjust_grid_zoom(delta: float) -> void:
 
 ## Returns the time equivalent of the visible gridspace on screen.
 func get_visible_time() -> float:
-	var visible_space: float = 928 / grid.get_gridspace_size().x 
+	var visible_space: float = 1080 / grid.get_gridspace_size().x 
 	return visible_space * conductor.seconds_per_step
 
 func highlight_note(i: int) -> void:
@@ -913,3 +933,67 @@ func _on_generate_tracks_dialog_confirmed() -> void:
 
 func change_note_lengths(notes: Array, delta: float) -> void:
 	return
+
+## Displays on the panel an event and its parameters. `-1` clears the panel.
+func display_parameters(i: int = -1) -> void:
+	get_tree().call_group(&"parameters", &"queue_free")
+	if i == -1:
+		return
+	
+	# Event label
+	var event_name: String = song_events[i][1]
+	var event_parameters: Array = song_events[i][2]
+	var event_label: Label = Label.new()
+	event_label.text = event_name.capitalize()
+	parameter_vbox.add_child(event_label)
+	event_label.add_to_group(&"parameters")
+	# Separator
+	var sep: HSeparator = HSeparator.new()
+	parameter_vbox.add_child(sep)
+	sep.add_to_group(&"parameters")
+	
+	# Paramerter displays
+	var j: int = 0
+	for parameter in event_parameters:
+		var h_box: HBoxContainer = HBoxContainer.new()
+		h_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h_box.custom_minimum_size.y = 32
+		h_box.add_to_group(&"parameters")
+		parameter_vbox.add_child(h_box)
+		
+		# Label for parameter description
+		var sub_label: Label = Label.new()
+		sub_label.text = Constants.EVENT_DATA[event_name]["parameters"][j]
+		sub_label.size_flags_horizontal = Control.SIZE_EXPAND
+		sub_label.add_to_group(&"parameters")
+		h_box.add_child(sub_label)
+		
+		# Code Edit for parameter editing
+		var code_edit: CodeEdit = CodeEdit.new() 
+		code_edit.text = str(parameter)
+		code_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		code_edit.syntax_highlighter = highlighter
+		code_edit.gui_input.connect(parameter_text_submitted.bind(code_edit))
+		code_edit.set_meta(&"event", i)
+		code_edit.set_meta(&"index", j)
+		h_box.add_child(code_edit)
+		code_edit.add_to_group(&"parameters")
+		j += 1
+
+func parameter_text_submitted(input: InputEvent, node: CodeEdit) -> void:
+	if input is InputEventKey:
+		if input.is_pressed() and input.keycode == KEY_ENTER and !input.shift_pressed:
+			node.accept_event()
+			var expression: Expression = Expression.new()
+			var error = expression.parse(node.text)
+			if error != OK:
+				printerr(expression.get_error_text())
+				return
+			
+			var result = expression.execute()
+			if not expression.has_execute_failed():
+				var event: int = node.get_meta(&"event")
+				var i: int = node.get_meta(&"index")
+				song_events[event][2][i] = result
+				node.text = str(result)
+				auto_save()

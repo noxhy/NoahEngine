@@ -112,6 +112,8 @@ var snapped_position: Vector2i: get = get_snapped_position
 func get_snapped_position() -> Vector2i:
 	return Vector2i(grid.get_grid_position(mouse_position, grid.grid_size * Vector2(1, conductor.numerator * conductor.denominator / chart_snap)).floor())
 
+var output_latency: float = AudioServer.get_output_latency()
+
 @onready var upper_ui: ChartEditorUpperUI = %"Upper UI"
 @onready var lower_ui: ChartEditorLowerUI = %"Lower UI"
 @onready var music: AudioStreamPlayer = %Music
@@ -181,7 +183,7 @@ func _process(delta: float) -> void:
 	
 	if EditorResources.song and music.playing:
 		music.pitch_scale = song_speed
-		song_position = music.get_playback_position() - start_offset
+		song_position = music.get_playback_position() + AudioServer.get_time_since_last_mix() - output_latency - start_offset
 		song_slider.value = song_position
 		
 		note_hits()
@@ -199,7 +201,6 @@ func _process(delta: float) -> void:
 		update_parallax()
 		update_camera_song_position(music.playing)
 		song_slider.max_value = music.stream.get_sync_stream(0).get_length() - get_visible_time()
-	
 	
 	## Hovering over notes
 	if can_interact_with_chart:

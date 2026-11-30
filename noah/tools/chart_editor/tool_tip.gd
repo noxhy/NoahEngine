@@ -51,7 +51,7 @@ func get_event_str() -> String:
 	if chart_editor.name != 'Chart Editor':
 		var event: Array = chart_editor.song_events[chart_editor.hovered_event]
 		var parameters = chart_editor.song_events[chart_editor.hovered_event][2]
-		return event[1] + ': [%s]' % ", ".join(PackedStringArray(parameters))
+		return str(event[1], ': [%s]' % ", ".join(PackedStringArray(parameters)))
 	
 	var found_events = chart_editor.find_events_at(chart_editor.song_events[chart_editor.hovered_event][0])
 	

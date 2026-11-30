@@ -534,4 +534,3 @@ func shortcut_from_events(events: Array[InputEvent]) -> Shortcut:
 	shortcut.events = events
 	
 	return shortcut
-	
