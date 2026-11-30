@@ -69,7 +69,7 @@ func get_time_str(time: float) -> String:
 	
 	var time_format: String
 	if Input.is_key_pressed(KEY_ALT):
-		time_format = str(snappedf(time, 0.01))
+		time_format = "%.2f" % time
 	else:
 		time_format = NoahTools.format_time(time)
 	
