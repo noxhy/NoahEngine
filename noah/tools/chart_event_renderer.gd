@@ -37,7 +37,7 @@ func draw_event(packet: Array) -> void:
 	render.numerator = int(chart_editor.conductor.get_time_change_at(render.time).y)
 	if Constants.EVENT_DATA.has(packet[1]):
 		if Constants.EVENT_DATA[packet[1]].get("has_duration", -1) != -1:
-			var formatted_time = packet[2][Constants.EVENT_DATA[packet[1]]["has_duration"]]
+			var formatted_time = NoahTools.array_get(packet[2], Constants.EVENT_DATA[packet[1]]["has_duration"], 0)
 			if formatted_time is String:
 				if formatted_time.ends_with("b"):
 					render.length = formatted_time.trim_suffix("b").to_int()
