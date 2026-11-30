@@ -15,7 +15,7 @@ var OPTIONS_MENU_SCENE: String = "uid://clg58h4buylla"
 #region Event Data
 var EVENT_DATA: Dictionary = {
 	"camera_position": {
-		"parameters": ["Marker Index", "Duration = 0", "Easing Type = CLASSIC"],
+		"parameters": ["Marker Index", "Duration = 0", "Easing = CLASSIC"],
 		"texture": "res://addons/at-icons/animation/film_camera.svg",
 		"description": "Moves a camera towards a marker, copying its positon and rotation."
 	},
@@ -30,7 +30,7 @@ var EVENT_DATA: Dictionary = {
 		"description": "Bumps the camera."
 	},
 	"camera_zoom": {
-		"parameters": ["Zoom", "Duration = 0", "Easing Type = CLASSIC"],
+		"parameters": ["Zoom", "Duration = 0", "Easing = CLASSIC"],
 		"texture": "res://addons/at-icons/animation/security_camera.svg",
 		"description": "Sets or eases the camera's zoom."
 	},
