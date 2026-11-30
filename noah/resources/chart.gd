@@ -268,7 +268,10 @@ static func convert_psych(data:Dictionary, song: Song, _events:Array = [], v1:bo
 					_:
 						note.append(j[3])
 			else:
-				note.append("")
+				if i.get("altAnim", false):
+					note.append('alt_prefix')
+				else:
+					note.append("")
 			
 			note_data.append(note)
 		
