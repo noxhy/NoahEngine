@@ -27,8 +27,7 @@ func _ready() -> void:
 	# Base colors
 	highlighter.number_color = Color("#a1ffe0")
 	highlighter.symbol_color = Color("#abc9ff")
-	highlighter.function_color = Color("#57b3ff")
-	highlighter.member_variable_color = Color("#bce0ff")
+	highlighter.function_color = Color("#a3a3f5")
 	
 	# Keywords
 	highlighter.add_keyword_color("func", Color("#ff7085"))
@@ -971,16 +970,18 @@ func parameter_text_submitted(input: InputEvent, node: CodeEdit) -> void:
 			node.accept_event()
 			var expression: Expression = Expression.new()
 			var error = expression.parse(node.text)
+			var result = node.text
 			if error != OK:
 				printerr(expression.get_error_text())
-				return
+			else:
+				expression.execute()
 			
-			var result = expression.execute()
 			if not expression.has_execute_failed():
 				var event: int = node.get_meta(&"event")
 				var i: int = node.get_meta(&"index")
 				song_events[event][2][i] = result
 				node.text = str(result)
 				
+				SoundManager.tool_mouse_click.play()
 				load_section()
 				auto_save()

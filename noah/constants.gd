@@ -61,7 +61,7 @@ var EVENT_DATA: Dictionary = {
 		"description": "Sets the animation prefix of a character group."
 	},
 	"comment": {
-		"parameters": [""],
+		"parameters": ["Comment"],
 		"texture": "res://addons/at-icons/node/speech_bubble_ellipsis.svg",
 		"description": "Doesnt do anything. Useful for simple custom events."
 	}
