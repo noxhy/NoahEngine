@@ -136,7 +136,7 @@ func _enter_tree() -> void:
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	if name == &"Chart Editor":
-		if EditorResources.event_editor:
+		if EditorResources.event_editor: 
 			get_tree().change_scene_to_file(Constants.EVENT_EDITOR_SCENE)
 			return
 	
@@ -173,8 +173,7 @@ func _ready() -> void:
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	playback_manager.update(delta)
-	
-	start_offset = clampf(start_offset, 0, start_offset)
+	start_offset = clampf(start_offset, 0, get_visible_time())
 	var can_interact_with_chart: bool = can_chart and not is_mouse_over_any_ui() and EditorResources.chart
 	
 	if Input.is_action_just_pressed(&"mouse_left") and not is_mouse_over_any_ui():
@@ -199,6 +198,7 @@ func _process(delta: float) -> void:
 		update_conductor()
 		update_parallax()
 		update_camera_song_position(music.playing)
+		song_slider.max_value = music.stream.get_sync_stream(0).get_length() - get_visible_time()
 	
 	
 	## Hovering over notes
@@ -412,7 +412,11 @@ func release_left_click() -> void:
 		var L: int = NoahTools.bsearch_note_data_left_range(EditorResources.chart.notes, time_a)
 		var R: int = NoahTools.bsearch_note_data_right_range(EditorResources.chart.notes, time_b)
 		
-		L = max(0, L)
+		if L == -1 or R == -1:
+			selected_notes.clear()
+			return
+		
+		L = clampi(L, 0, EditorResources.chart.notes.size() - 1)
 		add_action("Selected Area", select_area.bind(L, R, lane_a, lane_b),
 		self.set.bind(&"selected_notes", selected_notes.duplicate(true)))
 	

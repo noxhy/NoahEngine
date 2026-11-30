@@ -772,7 +772,7 @@ func adjust_grid_zoom(delta: float) -> void:
 
 ## Returns the time equivalent of the visible gridspace on screen.
 func get_visible_time() -> float:
-	var visible_space: float = 928 / grid.get_gridspace_size().x
+	var visible_space: float = 928 / grid.get_gridspace_size().x 
 	return visible_space * conductor.seconds_per_step
 
 func highlight_note(i: int) -> void:
@@ -906,3 +906,6 @@ func _on_generate_tracks_dialog_confirmed() -> void:
 	load_dividers()
 	load_section()
 	auto_save()
+
+func change_note_lengths(notes: Array, delta: float) -> void:
+	return
