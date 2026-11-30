@@ -3,7 +3,7 @@ extends ChartEditor
 var TRACK_BUTTON = load("uid://dguo6hi3l0pxv")
 
 var current_event_time: float
-var current_event: String
+var current_event_lane: int
 var editing: int = -1
 func get_snapped_position() -> Vector2i:
 	return Vector2i(grid.get_grid_position(mouse_position, grid.grid_size * Vector2(conductor.numerator * conductor.denominator / chart_snap, 1)).floor())
@@ -39,6 +39,19 @@ func _ready() -> void:
 	highlighter.add_color_region('"', '"', Color("#ffeda1"), false)
 	highlighter.add_color_region("#", "", Color("#cdcfd280"), true)
 
+func _process(delta: float) -> void:
+	super(delta)
+	var can_interact_with_chart: bool = can_chart and not is_mouse_over_any_ui() and EditorResources.chart
+	if can_interact_with_chart:
+		if Input.is_action_just_pressed(&"mouse_right") and !Input.is_action_pressed(&"control"):
+			if is_mouse_over_grid() and not is_mouse_over_any_ui() and hovered_event == -1:
+				SoundManager.tool_mouse_click.play()
+				if (((snapped_position.y - 1) >= 0 and (snapped_position.y - 1) < events_file.tracks.size() + 1)):
+					current_event_lane = snapped_position.y - 1
+					current_event_time = grid_position_to_time(snapped_position, true)
+					%"Create Event".popup()
+					%"Create Event".position = get_corrected_mouse_position()
+
 func just_left_click() -> void:
 	if Input.is_action_pressed(&"control"):
 		bounding_box = true
@@ -48,7 +61,6 @@ func just_left_click() -> void:
 			var lane: int = snapped_position.y - 1
 			var time: float = grid_position_to_time(snapped_position, true)
 			time += conductor.get_change_time_at(song_position + start_offset)
-			
 			if time <= music.stream.get_sync_stream(0).get_length():
 				if hovered_event == -1:
 					selected_notes = []
@@ -473,6 +485,7 @@ func remove_note(_name, time: float = -1, lane: int = -1) -> void:
 			minimap.unmap_event_from_image(ev[0])
 	
 	song_events.remove_at(i)
+	display_parameters()
 	load_section(song_position)
 
 
@@ -604,66 +617,8 @@ func select_all() -> void:
 	
 	load_section()
 
-
-func _on_event_parameters_about_to_popup() -> void:
-	can_chart = false
-	for node in %"Event Parameters".get_children():
-		node.queue_free()
-	
-	var parameters: Array = []
-	
-	if hovered_event != -1:
-		parameters = song_events[hovered_event][2]
-		%"Place Event".text = "Edit Event"
-	else:
-		%"Place Event".text = "Place Event"
-	
-	update_desc(Constants.EVENT_DATA[current_event].get("description", ""))
-	
-	%"Event Name".text = current_event.capitalize()
-	var parameter_names: Array = Constants.EVENT_DATA[current_event]["parameters"]
-	
-	var i: int = 0
-	for _name in parameter_names:
-		var line_edit: LineEdit = LineEdit.new()
-		
-		line_edit.placeholder_text = _name
-		if (i < parameters.size()):
-			line_edit.text = str(parameters[i])
-		
-		%"Event Parameters".add_child(line_edit)
-		i += 1
-	
-	SoundManager.tool_open_window.play()
-
-
-func _on_place_event_pressed() -> void:
-	var parameters: Array = []
-	for node in %"Event Parameters".get_children():
-		parameters.append(node.text)
-	
-	if editing == -1:
-		add_action("Placed Event", self.place_event.bind(current_event_time, current_event, parameters, true),
-		self.remove_note.bind(current_event, current_event_time))
-		SoundManager.tool_note_place.play()
-		%"Event Creator".hide()
-		if minimap:
-			minimap.map_event_to_image(current_event_time)
-	else:
-		var action: String = "Edit Event"
-		undo_redo.create_action(action)
-		undo_redo.add_do_method(self.change_parameters.bind(editing, parameters))
-		undo_redo.add_do_reference(%"Upper UI".get_node("%History Window").add_action(action))
-		undo_redo.commit_action()
-		SoundManager.tool_note_place.play()
-		%"Event Creator".hide()
-	
-	auto_save()
-
-
 func change_parameters(i: int, parameters: Array) -> void:
 	song_events[i][2] = parameters
-
 
 func _on_add_track_pressed() -> void:
 	var track_name: String = str("Track ", EditorResources.event_tracks.size())
@@ -679,35 +634,32 @@ func _on_add_track_pressed() -> void:
 	SoundManager.tool_mouse_click.play()
 	auto_save()
 
-func _on_window_about_to_popup() -> void:
+func _on_create_event_about_to_popup() -> void:
 	can_chart = false
 	var events: Array = Constants.EVENT_DATA.keys()
-	events = events.filter(func(_name): return !EditorResources.event_tracks.has(_name))
 	
 	%add_event_tree.clear()
 	%add_event_tree.create_item()
 	
 	for event in events:
 		var item: TreeItem = %add_event_tree.create_item()
-		item.set_text(0, event)
+		item.set_text(0, event.capitalize())
+		item.set_metadata(0, event)
 		var desc = Constants.EVENT_DATA.get(event,{}).get("description", "")
 		if not desc.is_empty():
 			item.set_tooltip_text(0, desc)
 		
+		item.set_custom_font_size(0, 8)
 		var icon: String = Constants.EVENT_DATA.get(event, {}).get("texture", "res://addons/at-icons/node/help.svg")
 		if ResourceLoader.exists(icon):
 			item.set_icon(0, load(icon))
-			item.set_icon_max_width(0, 16)
+			item.set_icon_max_width(0, 8)
 
 func update_desc(_str: String) -> void:
 	%"Desc Label".text = _str
 	
 	#%"Desc Label".visible = !_str.is_empty()
 	#%"Event Desc Label".visible = !_str.is_empty()
-
-func _on_add_track_window_close_requested() -> void:
-	%"Add Track Window".hide()
-
 
 func _on_export_external_popup_canceled() -> void:
 	pass # Replace with function body.
@@ -751,13 +703,27 @@ func is_mouse_over_any_ui() -> bool:
 # add a event track now
 func tree_event_activated() -> void:
 	var item: TreeItem = %add_event_tree.get_selected()
+	var current_event: String = item.get_metadata(0)
+	var parameters: Array = Constants.EVENT_DATA[current_event].get("parameters", [])
+	var pararr: Array = []
+	for i in parameters.size():
+		pararr.append("")
+	
+	SoundManager.tool_note_place.play()
+	undo_redo.create_action("Placed Event")
+	undo_redo.add_do_method(place_event.bind(current_event_time, current_event, pararr, current_event_lane, true))
+	undo_redo.add_undo_method(remove_note.bind(current_event, current_event_time, current_event_lane))
+	undo_redo.add_undo_method(display_parameters)
+	undo_redo.commit_action()
+	display_parameters(find_event(current_event, current_event_time, current_event_lane))
+	
+	%"Create Event".hide()
+	if minimap:
+		minimap.map_event_to_image(current_event_time)
 	
 	update_grid()
 	load_dividers()
-	
-	%"Add Track Window".hide()
 	close_popup()
-	load_section(song_position, true)
 
 ## View button item pressed
 func view_button_item_pressed(id):
