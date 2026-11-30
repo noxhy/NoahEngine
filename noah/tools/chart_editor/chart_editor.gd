@@ -664,6 +664,11 @@ func load_song(song: Song, difficulty: Variant = null):
 		song.events = path
 	
 	events_file = load(song.events)
+	EditorResources.event_tracks = []
+	if events_file:
+		for track in events_file.tracks:
+			EditorResources.event_tracks.append(EventTrack.from_dict(track))
+	
 	EditorResources.strumlines = []
 	# Loads default strumlines if empty
 	if song.strumlines.is_empty():

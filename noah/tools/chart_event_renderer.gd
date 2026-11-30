@@ -35,6 +35,18 @@ func draw_event(packet: Array) -> void:
 	render.time = packet[0]
 	render.track = NoahTools.array_get(packet, 3, 0)
 	render.numerator = int(chart_editor.conductor.get_time_change_at(render.time).y)
+	if Constants.EVENT_DATA.has(packet[1]):
+		if Constants.EVENT_DATA[packet[1]].get("has_duration", -1) != -1:
+			var formatted_time: String = packet[2][Constants.EVENT_DATA[packet[1]]["has_duration"]]
+			if formatted_time.ends_with("b"):
+				render.length = formatted_time.trim_suffix("b").to_int()
+			elif formatted_time.ends_with("s"):
+				render.length = float(formatted_time.trim_suffix("s")) / chart_editor.conductor.denominator
+			elif formatted_time.is_empty():
+				render.length = 0
+			else:
+				render.length = float(formatted_time) / chart_editor.conductor.seconds_per_beat
+	
 	drawn.append(render)
 	render.type = packet[1]
 

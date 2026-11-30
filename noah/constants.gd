@@ -15,22 +15,22 @@ var OPTIONS_MENU_SCENE: String = "uid://clg58h4buylla"
 #region Event Data
 var EVENT_DATA: Dictionary = {
 	"camera_position": {
-		"parameters": ["Marker Index", "(Optional = 0) Duration", "(Optional = CLASSIC) Easing Type"],
+		"parameters": ["Marker Index", "Duration = 0", "Easing Type = CLASSIC"],
 		"texture": "res://addons/at-icons/animation/film_camera.svg",
 		"description": "Moves a camera towards a marker, copying its positon and rotation."
 	},
 	"play_animation": {
-		"parameters": ["Group Name", "Animation ID", "(Optional = Duration of Animation) Duration", "(Optional = SPECIAL) Anim Context"],
+		"parameters": ["Group Name", "Animation ID", "Duration = Duration of Animation", "Anim Context = SPECIAL"],
 		"texture": "res://addons/at-icons/animation/film.svg",
 		"description": "Makes all characters in a group play an animation."
 	},
 	"camera_bop": {
-		"parameters": ["(Optional = Current Camera Bop Strength) Camera Bop Amount", "(Optional = Current UI Bop Strength) UI Bop Amount"],
+		"parameters": ["Camera Bop Amount = Current Amount", "UI Bop Amount = Current Amount"],
 		"texture": "res://addons/at-icons/animation/photo_camera.svg",
 		"description": "Bumps the camera."
 	},
 	"camera_zoom": {
-		"parameters": ["Zoom", "(Optional = 0) Duration", "(Optional = CLASSIC) Easing Type"],
+		"parameters": ["Zoom", "Duration = 0", "Easing Type = CLASSIC"],
 		"texture": "res://addons/at-icons/animation/security_camera.svg",
 		"description": "Sets or eases the camera's zoom."
 	},
@@ -118,3 +118,17 @@ var NOTE_TYPES: Dictionary[String, String] = {
 	"alt_prefix": ""
 }
 #endregion
+
+func _init() -> void:
+	validate_events()
+
+func validate_events() -> void:
+	for event in EVENT_DATA:
+		if EVENT_DATA[event].has("parameters"):
+			var i: int = 0
+			for parameter in EVENT_DATA[event]["parameters"]:
+				if parameter.to_lower().contains("duration"):
+					EVENT_DATA[event]["has_duration"] = i
+					break
+				
+				i += 1

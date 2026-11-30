@@ -156,9 +156,12 @@ func _draw() -> void:
 			grid.grid_size * grid.zoom * Vector2(conductor.numerator * conductor.denominator / chart_snap, 1))
 			draw_rect(rect, hover_color)
 		
-		## Note Highlighting
-		for i in selected_notes:
-			highlight_note(i)
+		if current_visible_events_L != -1 and current_visible_events_R != -1:
+			for i in range(current_visible_events_L, current_visible_events_R + 1):
+				if selected_notes.has(i):
+					highlight_note(i)
+				else:
+					highlight_event_box(i)
 
 func update_camera_song_position(instant: bool = false):
 	if instant:
@@ -181,7 +184,7 @@ func load_section(time: float = song_position, reset: bool = true) -> void:
 		current_visible_events_R = -1
 	
 	var _range: float = get_visible_time() * 1.2
-	var L: int = NoahTools.bsearch_note_data_left_range(song_events, time - 1)
+	var L: int = NoahTools.bsearch_note_data_left_range(song_events, time - _range)
 	var R: int = NoahTools.bsearch_note_data_right_range(song_events, time + _range)
 	
 	if !selected_notes.is_empty():
@@ -296,11 +299,6 @@ func load_dividers() -> void:
 
 func load_song(song: Song, difficulty: Variant = null):
 	super(song, difficulty)
-	
-	EditorResources.event_tracks = []
-	if events_file:
-		for track in events_file.tracks:
-			EditorResources.event_tracks.append(EventTrack.from_dict(track))
 	
 	if EditorResources.event_tracks.is_empty():
 		var track: EventTrack = EventTrack.new(&"Default")
@@ -800,10 +798,31 @@ func get_visible_time() -> float:
 	return visible_space * conductor.seconds_per_step
 
 func highlight_note(i: int) -> void:
-	if i - current_visible_events_L >= 0 and i <= current_visible_events_R:
-		var rect: Rect2 = Rect2(event_renderer.drawn[i - current_visible_events_L].position, grid.get_gridspace_size())
-		draw_rect(rect, selected_color)
-		draw_rect(rect, Color.LIME, false, 1 / viewport_scaling)
+	var length: float
+	if event_renderer.drawn[i - current_visible_events_L].length > 0:
+		length = event_renderer.drawn[i - current_visible_events_L].length
+	else:
+		length = 1.0 / conductor.denominator
+	
+	length *= grid.get_gridspace_size().x * conductor.denominator
+	var rect: Rect2 = Rect2(event_renderer.drawn[i - current_visible_events_L].position,
+	Vector2(length, grid.get_gridspace_size().y))
+	draw_rect(rect, selected_color)
+	draw_rect(rect, Color.LIME, false, 1 / viewport_scaling)
+
+func highlight_event_box(i: int) -> void:
+	var length: float
+	if event_renderer.drawn[i - current_visible_events_L].length > 0:
+		length = event_renderer.drawn[i - current_visible_events_L].length
+	else:
+		length = 1.0 / conductor.denominator
+	
+	length *= grid.get_gridspace_size().x * conductor.denominator
+	var rect: Rect2 = Rect2(event_renderer.drawn[i - current_visible_events_L].position,
+	Vector2(length, grid.get_gridspace_size().y))
+	var color: Color = EditorResources.event_tracks[event_renderer.drawn[i - current_visible_events_L].track].color
+	draw_rect(rect, Color(color, 0.3))
+	draw_rect(rect, color, false, 1 / viewport_scaling)
 
 # main manager of hovering over symbols
 func hovering_check() -> void:
