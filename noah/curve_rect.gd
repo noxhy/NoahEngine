@@ -1,4 +1,5 @@
 @icon("res://addons/at-icons/control/line_graph.svg")
+@tool
 extends Container
 class_name CurveRect
 ## Container that draws a [Curve] within its boundaries.
