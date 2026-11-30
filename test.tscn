@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://bhiri1bvrvuqt"]
+
+[ext_resource type="Script" uid="uid://dwvecwnvy2ak4" path="res://noah/curve_rect.gd" id="1_37kl0"]
+
+[sub_resource type="Curve" id="Curve_37kl0"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.31007755, 0.5052632), 11.251147, 11.251147, 0, 0, Vector2(0.65891474, 0.4842106), 15.691219, 15.691219, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[node name="TextureRect" type="Container" unique_id=1364127357]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_37kl0")
+curve = SubResource("Curve_37kl0")
+line_color = Color(0.66796875, 0.2713623, 0.2713623, 1)
+metadata/_custom_type_script = "uid://dwvecwnvy2ak4"

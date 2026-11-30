@@ -779,7 +779,10 @@ func highlight_event_box(i: int) -> void:
 	length *= grid.get_gridspace_size().x * conductor.denominator
 	var rect: Rect2 = Rect2(event_renderer.drawn[i - current_visible_events_L].position,
 	Vector2(length, grid.get_gridspace_size().y))
-	var color: Color = EditorResources.event_tracks[event_renderer.drawn[i - current_visible_events_L].track].color
+	var color: Color = Color.WHITE
+	if EditorResources.event_tracks.get(event_renderer.drawn[i - current_visible_events_L].track):
+		color = EditorResources.event_tracks[event_renderer.drawn[i - current_visible_events_L].track].color
+	
 	draw_rect(rect, Color(color, 0.3))
 	draw_rect(rect, color, false, 1 / viewport_scaling)
 

@@ -21,6 +21,8 @@ font_color = Color(0.7806942, 4.548356e-06, 4.813075e-07, 1)
 outline_size = 2
 outline_color = Color(0.22450125, 1.8349849e-07, 8.4228816e-08, 1)
 
+[sub_resource type="Texture2DRD" id="Texture2DRD_qsuaf"]
+
 [node name="Event Editor" type="Node2D" unique_id=677401117]
 script = ExtResource("1_06aqy")
 
@@ -196,6 +198,7 @@ position = Vector2i(1080, 180)
 size = Vector2i(200, 360)
 exclusive = true
 theme = ExtResource("15_ue8jl")
+theme_override_icons/close = SubResource("Texture2DRD_qsuaf")
 
 [node name="Parameter Editor" type="PanelContainer" parent="UI/Parameter Window" unique_id=1577033194]
 anchors_preset = 15
