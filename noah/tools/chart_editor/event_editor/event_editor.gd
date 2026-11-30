@@ -832,8 +832,7 @@ func hovering_check() -> void:
 	
 	var cursor_time: float = grid_position_to_time(grid_position) + time_change_offset
 	if !event_renderer.data.is_empty() and snapped_position.y > 0 and snapped_position.y < grid.rows:
-		var factor: float = conductor.numerator * conductor.denominator / chart_snap
-		var time_range: float = (conductor.seconds_per_step * factor) / 2
+		var time_range: float = conductor.seconds_per_step / 2
 		var i: int = 0
 		var min_i: int = -1
 		var min_dist: float = INF
