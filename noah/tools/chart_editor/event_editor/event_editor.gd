@@ -486,6 +486,7 @@ func remove_note(_name, time: float = -1, lane: int = -1) -> void:
 	song_events.remove_at(i)
 	display_parameters()
 	load_section(song_position)
+	auto_save()
 
 
 ## In the event editor, lane_a is a list of event names
@@ -648,11 +649,11 @@ func _on_create_event_about_to_popup() -> void:
 		if not desc.is_empty():
 			item.set_tooltip_text(0, desc)
 		
-		item.set_custom_font_size(0, 8)
+		item.set_custom_font_size(0, 12)
 		var icon: String = Constants.EVENT_DATA.get(event, {}).get("texture", "res://addons/at-icons/node/help.svg")
 		if ResourceLoader.exists(icon):
 			item.set_icon(0, load(icon))
-			item.set_icon_max_width(0, 8)
+			item.set_icon_max_width(0, 16)
 
 func update_desc(_str: String) -> void:
 	%"Desc Label".text = _str
