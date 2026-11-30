@@ -1,4 +1,5 @@
-# <img width="40" height="40" alt="icon" src="https://github.com/user-attachments/assets/ce46ba8f-e6d1-4a79-b822-92fc5eede525"/> NoahEngine
+# <img width="40" height="40" alt="icon" src="https://github.com/user-attachments/assets/ce46ba8f-e6d1-4a79-b822-92fc5eede525"/> NoahEngine <img width="53" height="40" alt="image" src="https://github.com/user-attachments/assets/c2cb2241-8e26-4132-8505-d5eed67d5bdc" />
+
 Friday Night Funkin' Engine made in Godot 4.
 
 > [!NOTE]
