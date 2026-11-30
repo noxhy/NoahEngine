@@ -1,4 +1,4 @@
-# NoahEngine
+# <img width="40" height="40" alt="icon" src="https://github.com/user-attachments/assets/ce46ba8f-e6d1-4a79-b822-92fc5eede525"/> NoahEngine
 Friday Night Funkin' Engine made in Godot 4.
 
 > [!NOTE]
@@ -9,6 +9,7 @@ Friday Night Funkin' Engine made in Godot 4.
 - [Noah](https://www.youtube.com/channel/UCH5BbTqMfiO-Cxhtx3drsqA) - Main Developer
 - [Data5](https://x.com/_data5) - Assistant Developer
 - [PaintVG](https://x.com/JustPaintBucket) - Extra assets
+- Adrix - NoahEngine icon
 
 ## Special thanks
 - [The Funkin' Crew](https://github.com/FunkinCrew)
