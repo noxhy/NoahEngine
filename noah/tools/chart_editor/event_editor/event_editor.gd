@@ -832,14 +832,15 @@ func hovering_check() -> void:
 	
 	var cursor_time: float = grid_position_to_time(grid_position) + time_change_offset
 	if !event_renderer.data.is_empty() and snapped_position.y > 0 and snapped_position.y < grid.rows:
-		var time_range: float = conductor.seconds_per_step / 2
+		var factor: float = conductor.numerator * conductor.denominator / chart_snap
+		var time_range: float = (conductor.seconds_per_step * factor) / 2
 		var i: int = 0
 		var min_i: int = -1
 		var min_dist: float = INF
 		for packet in event_renderer.data:
 			# The notes are aligned from the top so I have to add a half range.
 			var event_time: float = packet[0] + time_range
-			if cursor_time < event_time - time_range or cursor_time > event_time + time_range:
+			if cursor_time < event_time - time_range or cursor_time > event_time + max(event_renderer.drawn[i].length * conductor.seconds_per_beat - time_range, time_range):
 				i += 1
 				continue
 			
