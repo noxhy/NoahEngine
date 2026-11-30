@@ -97,7 +97,11 @@ func release_left_click() -> void:
 		var L: int = NoahTools.bsearch_note_data_left_range(song_events, time_a)
 		var R: int = NoahTools.bsearch_note_data_right_range(song_events, time_b)
 		
-		L = max(0, L)
+		if L == -1 or R == -1:
+			selected_notes.clear()
+			return
+		
+		L = clampi(L, 0, EditorResources.chart.notes.size() - 1)
 		add_action("Selected Area", select_area.bind(L, R, lane_a, lane_b),
 		self.set.bind(&"selected_notes", selected_notes.duplicate(true)))
 	
