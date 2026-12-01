@@ -64,7 +64,7 @@ func find_mods(debug: bool = false) -> void:
 func run_mod(mod_dir: String, debug: bool = debug_mode):
 	debug_mode = debug
 	var init_path: String = mod_dir
-	Constants.EVENT_NAMES.append_array(NoahTools.get_resource_files(Constants.EVENT_SCRIPT, mod_dir))
+	Constants.EVENT_NAMES.append_array(NoahTools.get_script_files(Constants.EVENT_SCRIPT, mod_dir))
 	
 	if debug:
 		init_path = init_path.path_join("init.gd")

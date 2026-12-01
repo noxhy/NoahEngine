@@ -4,8 +4,6 @@ class_name ChartEventRenderer
 ## Main RenderingServer manager for chart events.
 ## [br][b]Note:[/b] Does not support animated sprites.
 
-const DEFAULT_TEXTURE: Texture = preload("res://addons/at-icons/node/help.svg")
-
 @export var event_editor: bool = false
 
 ## Main reference for [ChartEdtior] scene
@@ -111,14 +109,13 @@ class EventRender extends Node:
 	
 	func set_event_type(v: String) -> void:
 		type = v
-		if Constants.EVENT_DATA.has(v):
-			if Constants.EVENT_DATA[v].has("texture"):
-				symbol_texture = load(Constants.EVENT_DATA[v]["texture"])
-			else:
-				symbol_texture = DEFAULT_TEXTURE
+		var event: Event = Constants.find_event(v)
+		if event:
+			symbol_texture = event.icon
+			if symbol_texture == Event.DEFAULT_TEXTURE:
 				show_label = true
 		else:
-			symbol_texture = DEFAULT_TEXTURE
+			symbol_texture = Event.DEFAULT_TEXTURE
 			show_label = true
 		
 		RenderingServer.canvas_item_clear(symbol_rid)

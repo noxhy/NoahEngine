@@ -221,8 +221,7 @@ const DIRECTORY_BLACKLIST: PackedStringArray = [".", "..", ".godot", "addons", "
 static var _resource_cache: Dictionary[String, PackedStringArray] = {}
 ## Returns an array of the filepaths of a resource type
 static func get_resource_files(resource_type: GDScript, path: String = "res://") -> PackedStringArray:
-	
-	var key = resource_type.resource_path + '::' + path
+	var key: String = str(resource_type.resource_path, '::', path)
 	
 	if _resource_cache.has(key):
 		return _resource_cache[key]
@@ -253,7 +252,6 @@ static func get_resource_files(resource_type: GDScript, path: String = "res://")
 			
 			var potential_file: bool = false
 			var dependencies: PackedStringArray = ResourceLoader.get_dependencies(full_path)
-			
 			for dep in dependencies:
 				if dep.contains("::"):
 					dep = dep.get_slice("::", 2)
@@ -272,7 +270,6 @@ static func get_resource_files(resource_type: GDScript, path: String = "res://")
 	
 	_resource_cache[key] = results
 	return results
-
 
 static func get_files_with_exts(exts: PackedStringArray, path: String = 'res://', excluded_dirs: PackedStringArray = []) -> PackedStringArray:
 	var dir: DirAccess = DirAccess.open(path)
@@ -305,7 +302,7 @@ static func is_extending_from_base_script(a: GDScript, base: GDScript) -> bool:
 	
 	if not p:
 		return false
-		
+	
 	return is_extending_from_base_script(p, base)
 
 
@@ -353,3 +350,45 @@ static func array_get(array: Array, index: int, default: Variant = null) -> Vari
 		return array[index]
 	
 	return default
+
+static var _script_cache: Dictionary[String, PackedStringArray] = {}
+## Gets the paths of each script depending on [resource_type]
+static func get_script_files(resource_type: GDScript, path: String = "res://") -> PackedStringArray:
+	var key: String = str(resource_type.resource_path, '::', path)
+	
+	if _script_cache.has(key):
+		return _script_cache[key]
+	
+	var results: PackedStringArray = []
+	@warning_ignore("unused_variable")
+	var did_find_resource: bool = false
+	
+	var dir: DirAccess = DirAccess.open(path)
+	dir.list_dir_begin()
+	
+	var file: String = dir.get_next()
+	
+	while !file.is_empty():
+		if DIRECTORY_BLACKLIST.has(file):
+			file = dir.get_next()
+			continue
+		
+		var full_path: String = path.path_join(file)
+		if dir.current_is_dir():
+			results.append_array(get_script_files(resource_type, full_path))
+		else:
+			full_path = full_path.trim_suffix(".remap").trim_suffix(".import")
+			
+			if not full_path.ends_with(".gd"):
+				file = dir.get_next()
+				continue
+			
+			var script: GDScript = load(full_path)
+			if resource_type.resource_path == full_path or is_extending_from_base_script(script, resource_type):
+				results.append(full_path)
+				did_find_resource = true
+		
+		file = dir.get_next()
+	
+	_script_cache[key] = results
+	return results
