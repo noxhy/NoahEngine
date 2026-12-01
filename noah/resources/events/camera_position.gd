@@ -25,9 +25,14 @@ func do(scene: Node) -> void:
 			rate = scene.playstate.song_speed
 			var dur: float = NoahTools.string_to_time(duration) / rate
 			
-			if !should_do(max(dur, GameManager.conductor.seconds_per_step)):
+			if !should_do(dur):
 				seek(GameManager.song_position, scene)
 				return
+			
+			var delta: float = GameManager.song_position - time
+			# Compensation for starting in the middle of the event
+			if delta < dur:
+				dur -= delta
 			
 			var index: int = marker_index
 			if scene.camera_positions.size() < index:
