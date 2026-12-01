@@ -284,7 +284,7 @@ func start_song(time: float = 0.0, skip_countdown: bool = false) -> void:
 			countdown_instance.seek(time)
 	
 	if !chart.notes.is_empty() and chart.notes.back()[0] < time:
-		current_note = chart.notes.size() - 1
+		current_note = chart.notes.size()
 	else:
 		current_note = NoahTools.bsearch_note_data_left_range(chart.notes, time)
 	
