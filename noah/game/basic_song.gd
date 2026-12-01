@@ -50,7 +50,6 @@ func _ready() -> void:
 			ui.update_player(player)
 		if enemy:
 			ui.update_enemy(enemy)
-			
 	
 	Signals.conductor_step_hit.connect(_on_conductor_new_step)
 	Signals.conductor_beat_hit.connect(_on_conductor_new_beat)
@@ -82,8 +81,11 @@ func _ready() -> void:
 		if ResourceLoader.exists(playstate.ui_skin.pause_scene):
 			pause_preload = load(playstate.ui_skin.pause_scene)
 	
+	match GameManager.play_mode:
+		GameManager.PLAY_MODE.CHARTING:
+			is_preview = true
+	
 	start_song()
-
 
 
 func start_song() -> void:
