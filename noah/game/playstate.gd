@@ -147,10 +147,14 @@ func _ready() -> void:
 	
 	GameManager.reset_conductor()
 	GameManager.song_scene = LoadingScreen.scene
-	
 	chart = Chart.load(song.difficulties[GameManager.difficulty].chart, song)
 	
-	Global.set_window_title("Playing: " + song.title)
+	match GameManager.play_mode:
+		GameManager.PLAY_MODE.CHARTING:
+			Global.set_window_title("Charting: " + song.title)
+		
+		_:
+			Global.set_window_title("Playing: " + song.title)
 	
 	music = AudioStreamPlayer.new()
 	music.set_bus(&"Music")
