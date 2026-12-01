@@ -81,9 +81,9 @@ func _ready() -> void:
 		if ResourceLoader.exists(playstate.ui_skin.pause_scene):
 			pause_preload = load(playstate.ui_skin.pause_scene)
 	
-	match GameManager.play_mode:
-		GameManager.PLAY_MODE.CHARTING:
-			is_preview = true
+	if is_preview:
+		get_tree().call_group(&"strums", &"set_auto_play", true)
+		get_tree().call_group(&"strums", &"set_press", false)
 	
 	start_song()
 
@@ -243,7 +243,6 @@ func show_combo(rating: NoahStats.HIT_RATING, _combo: int) -> void:
 				
 				if combo_marker:
 					combo_position = combo_marker.global_position
-			
 			
 			rating_factory.spawn_rating(rating_position, hit_rating)
 			if _combo > 9:
