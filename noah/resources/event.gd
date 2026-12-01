@@ -15,11 +15,11 @@ var time: float
 ## Display icon for the event.
 var icon: Texture: get = get_icon
 
-## Meant to be called for when the even actually plays in game.
+## Meant to be called for when the in game.
 func do(scene: Node) -> void:
 	pass
 
-## Predicts what the event will do at the given time.
+## Predicts what the event will do at the given time. Meant for use in chart/event editor.
 func seek(seek_time: float, scene: Node) -> void:
 	pass
 

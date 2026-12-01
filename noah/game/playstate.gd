@@ -253,7 +253,7 @@ func _process(delta: float) -> void:
 				var event_parameters: Array = event[2]
 				
 				print("(PlayState): Song Event: \"", event_name, "\" ", str(event_parameters))
-				basic_event(time, event_name, event_parameters)
+				Signals.new_event.emit(time, event_name, event_parameters)
 				current_event += 1
 
 ## Starts the song at a given time.
@@ -313,65 +313,65 @@ func score_note(hit_time: float) -> void:
 
 ## Triggers built in event behavior and dispatches [member Signals.new_event]
 func basic_event(time: float, event_name: String, event_parameters: Array) -> void:
-	match event_name:
-		&"camera_bop":
-			if camera:
-				var camera_bop: float = camera_bop_strength.x
-				if not event_parameters[0].is_empty():
-					camera_bop = float(event_parameters[0])
-				
-				camera.bump(camera_bop)
-			
-			if ui:
-				var ui_bop: float = ui_bop_strength.x
-				if not event_parameters[1].is_empty():
-					ui_bop = float(event_parameters[1])
-				
-				ui.bump(Vector2.ONE * ui_bop)
-		
-		&"psych_camera_zoom":
-			basic_event(time, "camera_zoom", [event_parameters[0], ""])
-		
-		&"camera_zoom":
-			if camera:
-				var new_zoom = Vector2(float(event_parameters[0]), float(event_parameters[0]))
-				var zoom_time = NoahTools.string_to_time(event_parameters[1])
-				var _ease: String = "CLASSIC"
-				
-				var ease_string = event_parameters.get(2)
-				if ease_string:
-					_ease = ease_string
-				
-				if _ease.to_lower() == "classic":
-					camera.target_zoom = new_zoom
-				else:
-					camera.tween_zoom(new_zoom, zoom_time / song_speed, _ease)
-		
-		&"bop_strength":
-			camera_bop_strength = Vector2.ONE * float(event_parameters[0])
-			ui_bop_strength = Vector2.ONE * float(event_parameters[1])
-		
-		&"set_smoothing", &'lerping':
-			var smoothing: bool = event_parameters[0] == "true"
-			
-			if camera:
-				camera.zoom_smoothing = smoothing
-			
-			if ui:
-				ui.zoom_smoothing = smoothing
-		
-		&"scroll_speed":
-			var tween_time: float = NoahTools.string_to_time(event_parameters[1])
-			
-			var new_speed = float(event_parameters[0]) * SettingsManager.data.scroll_speed_scale
-			
-			create_tween().tween_property(self, ^"scroll_speed", new_speed, tween_time / song_speed)
-		
-		&"camera_shake":
-			if camera:
-				camera.shake(int(event_parameters[0]), NoahTools.string_to_time(event_parameters[1]) / song_speed)
-	
-	Signals.new_event.emit(time, event_name, event_parameters)
+	pass
+	#match event_name:
+		#&"camera_bop":
+			#if camera:
+				#var camera_bop: float = camera_bop_strength.x
+				#if not event_parameters[0].is_empty():
+					#camera_bop = float(event_parameters[0])
+				#
+				#camera.bump(camera_bop)
+			#
+			#if ui:
+				#var ui_bop: float = ui_bop_strength.x
+				#if not event_parameters[1].is_empty():
+					#ui_bop = float(event_parameters[1])
+				#
+				#ui.bump(Vector2.ONE * ui_bop)
+		#
+		#&"psych_camera_zoom":
+			#basic_event(time, "camera_zoom", [event_parameters[0], ""])
+		#
+		#&"camera_zoom":
+			#if camera:
+				#var new_zoom = Vector2(float(event_parameters[0]), float(event_parameters[0]))
+				#var zoom_time = NoahTools.string_to_time(event_parameters[1])
+				#var _ease: String = "CLASSIC"
+				#
+				#var ease_string = event_parameters.get(2)
+				#if ease_string:
+					#_ease = ease_string
+				#
+				#if _ease.to_lower() == "classic":
+					#camera.target_zoom = new_zoom
+				#else:
+					#camera.tween_zoom(new_zoom, zoom_time / song_speed, _ease)
+		#
+		#&"bop_strength":
+			#camera_bop_strength = Vector2.ONE * float(event_parameters[0])
+			#ui_bop_strength = Vector2.ONE * float(event_parameters[1])
+		#
+		#&"set_smoothing", &'lerping':
+			#var smoothing: bool = event_parameters[0] == "true"
+			#
+			#if camera:
+				#camera.zoom_smoothing = smoothing
+			#
+			#if ui:
+				#ui.zoom_smoothing = smoothing
+		#
+		#&"scroll_speed":
+			#var tween_time: float = NoahTools.string_to_time(event_parameters[1])
+			#
+			#var new_speed = float(event_parameters[0]) * SettingsManager.data.scroll_speed_scale
+			#
+			#create_tween().tween_property(self, ^"scroll_speed", new_speed, tween_time / song_speed)
+		#
+		#&"camera_shake":
+			#if camera:
+				#camera.shake(int(event_parameters[0]), NoahTools.string_to_time(event_parameters[1]) / song_speed)
+
 
 ## Called when the song is finished. Saves scoring and changes scene to [member next_scene]
 func finished_song() -> void:

@@ -172,54 +172,34 @@ func get_direction(direction: int) -> StringName:
 	return SING_DIRECTIONS[direction % SING_DIRECTIONS.size()]
 
 func _on_new_event(time: float, event_name: String, event_parameters: Array) -> void:
-	match event_name:
-		&"camera_position":
-			if camera_positions.is_empty():
-				printerr('(Song): no camera_positions exist')
-				return
-			
-			if camera:
-				var index: int = int(event_parameters[0])
-				
-				if camera_positions.size() < index:
-					printerr("(Song): Marker does not exist at index: ", index)
-					return
-					
-				var marker: Node = camera_positions[index]
-				var easing: String = 'classic'
-				if event_parameters.size() > 2:
-					easing = event_parameters[2]
-					
-				if easing.is_empty():
-					easing = "classic"
-				
-				if easing.to_lower() == "classic":
-					camera.go_to_marker(marker)
-				else:
-					var rate: float = 1.0
-					if playstate:
-						rate = playstate.song_speed
-					camera.tween_to_marker(marker,
-						NoahTools.string_to_time(event_parameters.get(1)) / rate, event_parameters.get(2))
-		&"play_animation":
-			var duration: float = -1
-			if event_parameters.get(2) and !event_parameters[2].is_empty():
-				duration = NoahTools.string_to_time(event_parameters[2])
-			
-			var context: Character.AnimContext = Character.AnimContext.SPECIAL
-			
-			if event_parameters.size() > 3 and not event_parameters[3].is_empty():
-				context = Character.anim_context_from_string(event_parameters[3])
-			
-			get_tree().call_group(event_parameters[0], &"play_animation",
-			event_parameters[1], context, true, duration)
-		&"set_prefix":
-			get_tree().set_group(event_parameters[0], &"animation_prefix",
-			event_parameters[1])
-		&"set_bop_offset":
-			bop_rate_offset = int(event_parameters[0])
-		&"bop_rate", &"bop_delay":
-			bop_rate = int(event_parameters[0])
+	#match event_name:
+		#&"play_animation":
+			#var duration: float = -1
+			#if event_parameters.get(2) and !event_parameters[2].is_empty():
+				#duration = NoahTools.string_to_time(event_parameters[2])
+			#
+			#var context: Character.AnimContext = Character.AnimContext.SPECIAL
+			#
+			#if event_parameters.size() > 3 and not event_parameters[3].is_empty():
+				#context = Character.anim_context_from_string(event_parameters[3])
+			#
+			#get_tree().call_group(event_parameters[0], &"play_animation",
+			#event_parameters[1], context, true, duration)
+		#&"set_prefix":
+			#get_tree().set_group(event_parameters[0], &"animation_prefix",
+			#event_parameters[1])
+		#&"set_bop_offset":
+			#bop_rate_offset = int(event_parameters[0])
+		#&"bop_rate", &"bop_delay":
+			#bop_rate = int(event_parameters[0])
+	var event: Event = Constants.find_event(event_name)
+	if event:
+		var i: int = 0
+		for parameter_data in event.get_property_list():
+			event.set(parameter_data.name, event_parameters[i])
+			i += 1
+		
+		event.do(self)
 
 
 func _on_combo_break() -> void:
