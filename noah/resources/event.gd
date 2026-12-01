@@ -26,7 +26,7 @@ func seek(seek_time: float, scene: Node) -> void:
 ## Returns the list of properties for the event and its parents.
 ## [br][b]Note:[/b] Default properties [member id], [member time], and [member icon] are blacklisted.
 func get_parameter_list() -> Array[Dictionary]:
-	var output: Array = []
+	var output: Array[Dictionary] = []
 	for property in get_script().get_script_property_list():
 		if !BLACKLIST.has(property.name) and property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
 			output.append(property)

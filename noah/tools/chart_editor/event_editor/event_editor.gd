@@ -938,6 +938,7 @@ func display_parameters(i: int = -1) -> void:
 	sep.add_to_group(&"parameters")
 	
 	var property_list: Array[Dictionary] = event.get_parameter_list()
+	print(property_list)
 	# Paramerter displays
 	var j: int = 0
 	for parameter_data in property_list:
@@ -963,17 +964,10 @@ func display_parameters(i: int = -1) -> void:
 		var input_control: Control
 		var type: Variant.Type = parameter_data.type
 		match type:
-			TYPE_STRING, TYPE_STRING_NAME:
-				input_control = CodeEdit.new()
-				if input_control is CodeEdit:
-					input_control.syntax_highlighter = highlighter
-					input_control.text = str('\"', value, '\"')
-					input_control.gui_input.connect(parameter_text_submitted.bind(input_control))
-			
 			TYPE_FLOAT:
 				input_control = SpinBox.new()
 				if input_control is SpinBox:
-					input_control.value = value
+					input_control.value = float(value)
 					input_control.allow_greater = true
 					input_control.allow_lesser = true
 					input_control.step = 0.001
@@ -985,15 +979,22 @@ func display_parameters(i: int = -1) -> void:
 			TYPE_INT:
 				input_control = SpinBox.new()
 				if input_control is SpinBox:
-					input_control.value = value
+					input_control.value = int(value)
 					input_control.allow_greater = true
 					input_control.allow_lesser = true
 					input_control.step = 1
 					input_control.rounded = true
 					var change_value: Callable = func(new: float, node: SpinBox) -> void:
-						song_events[i][2][j] = new
+						song_events[i][2][j] = int(new)
 					
 					input_control.value_changed.connect(change_value.bind(input_control))
+			
+			_:
+				input_control = CodeEdit.new()
+				if input_control is CodeEdit:
+					input_control.syntax_highlighter = highlighter
+					input_control.text = str('\"', value, '\"')
+					input_control.gui_input.connect(parameter_text_submitted.bind(input_control))
 		
 		input_control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		input_control.set_meta(&"event", i)
