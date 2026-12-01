@@ -315,16 +315,13 @@ func snap_to(_position: Variant, _rotation: float) -> void:
 		_position_tween.kill()
 		_reapply_smoothing_settings()
 	
-	_last_position_smoothing = position_smoothing
-	_last_rotation_smoothing = rotation_smoothing
-	
-	position_smoothing = false
-	rotation_smoothing = false
-	
 	position = _position
 	rotation = _rotation
+	if parent_2d:
+		parent_2d.reset_smoothing()
 	
-	call_deferred(&"_reapply_smoothing_settings")
+	if parent_3d:
+		parent_3d.position = _position_3d
 
 func tween_to(_position: Variant, _rotation: float, duration: float, ease_type: String = '') -> void:
 	if not _position is Vector2 and not _position is Vector3:

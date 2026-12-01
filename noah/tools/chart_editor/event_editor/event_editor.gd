@@ -1048,6 +1048,28 @@ func display_parameters(i: int = -1) -> void:
 					
 					input_control.get_popup().add_to_group(&"windows")
 					input_control.item_selected.connect(change_value.bind(input_control))
+				elif parameter_data.name == "anim_context":
+					input_control = OptionButton.new()
+					var idx: int = 0
+					var found: bool = false
+					var options: PackedStringArray = ["sing", "dance", "special", "locked"]
+					for tween_type in options:
+						input_control.add_item(tween_type.capitalize())
+						input_control.set_item_metadata(input_control.item_count - 1, tween_type)
+						if tween_type != value.to_lower():
+							if !found:
+								idx += 1
+						else:
+							found = true
+					
+					input_control.select(idx)
+					var change_value: Callable = func(item_idx: int, node: OptionButton) -> void:
+						var context: String = node.get_item_metadata(item_idx)
+						song_events[i][2][j] = context
+						auto_save()
+					
+					input_control.get_popup().add_to_group(&"windows")
+					input_control.item_selected.connect(change_value.bind(input_control))
 				else:
 					input_control = CodeEdit.new()
 					if input_control is CodeEdit:

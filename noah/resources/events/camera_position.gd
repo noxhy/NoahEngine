@@ -61,8 +61,9 @@ func seek(seek_time: float, scene: Node) -> void:
 			elif delta < dur:
 				if scene.camera.is_valid_marker(marker):
 					var tween_packet: Array = NoahTools._tween_options[easing]
-					Tween.interpolate_value(scene.camera.get_position(), marker.global_position, delta, dur, tween_packet[0], tween_packet[1])
-					Tween.interpolate_value(scene.camera.get_rotation(), marker.global_rotation, delta, dur, tween_packet[0], tween_packet[1])
+					var position = Tween.interpolate_value(scene.camera.get_position(), marker.global_position, delta, dur, tween_packet[0], tween_packet[1])
+					var rotation = Tween.interpolate_value(scene.camera.get_rotation(), marker.global_rotation, delta, dur, tween_packet[0], tween_packet[1])
+					scene.camera.snap_to(position, rotation)
 			# After Event
 			else:
 				scene.camera.snap_to_marker(marker)

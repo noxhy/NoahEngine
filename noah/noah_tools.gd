@@ -3,7 +3,6 @@ class_name NoahTools
 
 static var _tween_options: Dictionary[StringName, Array] = {
 	&"classic": [Tween.TRANS_LINEAR, Tween.EASE_IN],
-	&"linear": [Tween.TRANS_LINEAR, Tween.EASE_IN],
 	&"backin": [Tween.TRANS_BACK, Tween.EASE_IN],
 	&"backout": [Tween.TRANS_BACK, Tween.EASE_OUT],
 	&"backinout": [Tween.TRANS_BACK, Tween.EASE_IN_OUT],
@@ -28,6 +27,7 @@ static var _tween_options: Dictionary[StringName, Array] = {
 	&"expoout": [Tween.TRANS_EXPO, Tween.EASE_OUT],
 	&"expoinout": [Tween.TRANS_EXPO, Tween.EASE_IN_OUT],
 	&"expooutin": [Tween.TRANS_EXPO, Tween.EASE_OUT_IN],
+	&"linear": [Tween.TRANS_LINEAR, Tween.EASE_IN],
 	&"quadin": [Tween.TRANS_QUAD, Tween.EASE_IN],
 	&"quadout": [Tween.TRANS_QUAD, Tween.EASE_OUT],
 	&"quadinout": [Tween.TRANS_QUAD, Tween.EASE_IN_OUT],
