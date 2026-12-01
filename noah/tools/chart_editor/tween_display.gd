@@ -23,10 +23,6 @@ class_name TweenDisplayContainer
 
 var tween: Tween = create_tween()
 
-func _ready() -> void:
-	transition = transition
-	easing = easing
-
 ## Generates a curve based off [member transition] and [member easing].
 func generate_curve() -> Curve:
 	var curve: Curve = Curve.new()

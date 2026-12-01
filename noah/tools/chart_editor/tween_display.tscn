@@ -2,17 +2,14 @@
 
 [ext_resource type="Script" uid="uid://dja3rpcwodjk4" path="res://noah/tools/chart_editor/tween_display.gd" id="1_66jjy"]
 [ext_resource type="Script" uid="uid://dwvecwnvy2ak4" path="res://noah/curve_rect.gd" id="1_hmywi"]
-[ext_resource type="Theme" uid="uid://b1gv0wfdmojbx" path="res://noah/tools/themes/tool.res" id="1_n4ff1"]
 
 [node name="Tween Display" type="PanelContainer" unique_id=885778673]
-anchors_preset = 15
+anchors_preset = 1
+anchor_left = 1.0
 anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = -1112.0
-offset_bottom = -509.0
-grow_horizontal = 2
-grow_vertical = 2
-theme = ExtResource("1_n4ff1")
+offset_left = -36.0
+offset_bottom = 64.0
+grow_horizontal = 0
 script = ExtResource("1_66jjy")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1230772767]

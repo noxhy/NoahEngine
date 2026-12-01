@@ -10,6 +10,8 @@ func get_snapped_position() -> Vector2i:
 
 var highlighter: CodeHighlighter = CodeHighlighter.new()
 
+var TWEEN_DISPLAY_PRELOAD: PackedScene = load("uid://bekwkae6mmr6i")
+
 @onready var parameter_editor: PanelContainer = $"UI/Parameter Window/Parameter Editor"
 @onready var parameter_vbox: VBoxContainer = $"UI/Parameter Window/Parameter Editor/ScrollContainer/VBoxContainer"
 @onready var add_event_tree: Tree = %add_event_tree
@@ -1006,14 +1008,31 @@ func display_parameters(i: int = -1) -> void:
 				if parameter_data.name == "easing":
 					input_control = OptionButton.new()
 					var idx: int = 0
+					var found: bool = false
 					for tween_type in NoahTools._tween_options:
 						input_control.add_item(tween_type)
 						if tween_type != value.to_lower():
-							idx += 1
+							if !found:
+								idx += 1
+						else:
+							found = true
 					
 					input_control.select(idx)
+					var tween_display: TweenDisplayContainer = TWEEN_DISPLAY_PRELOAD.instantiate()
+					tween_display.custom_minimum_size.y = 128
+					tween_display.custom_maximum_size.x = 96
+					var tween_packet: Array = NoahTools._tween_options[StringName(value.to_lower())]
+					parameter_vbox.add_child(tween_display)
+					tween_display.add_to_group(&"parameters")
+					tween_display.transition = tween_packet[0]
+					tween_display.easing = tween_packet[1]
+					
 					var change_value: Callable = func(item_idx: int, node: OptionButton) -> void:
-						song_events[i][2][j] = node.get_item_text(item_idx)
+						var easing: String = node.get_item_text(item_idx)
+						song_events[i][2][j] = easing
+						var new_tween_packet: Array = NoahTools._tween_options[StringName(easing)]
+						tween_display.transition = new_tween_packet[0]
+						tween_display.easing = new_tween_packet[1]
 						auto_save()
 					
 					input_control.get_popup().add_to_group(&"windows")
