@@ -20,24 +20,21 @@ func do(scene: Node) -> void:
 			printerr('(%s): no scene camera_positions exist' % scene.name)
 			return
 		
-		var rate: float = 1.0
-		var dur: float = NoahTools.string_to_time(duration) / rate
-		if !should_do(dur):
-			seek(GameManager.song_position, scene)
-			return
-		
-		if scene.camera:
-			var index: int = marker_index
+		if scene.playstate and scene.camera:
+			var rate: float = 1.0
+			rate = scene.playstate.song_speed
+			var dur: float = NoahTools.string_to_time(duration) / rate
 			
+			if !should_do(max(dur, GameManager.conductor.seconds_per_step)):
+				seek(GameManager.song_position, scene)
+				return
+			
+			var index: int = marker_index
 			if scene.camera_positions.size() < index:
 				printerr("(Song): Marker does not exist at index: ", index)
 				return
 			
 			var marker: Node = scene.camera_positions[index]
-			
-			if easing.is_empty():
-				easing = "classic"
-			
 			if easing.to_lower() == "classic":
 				scene.camera.go_to_marker(marker)
 			else:

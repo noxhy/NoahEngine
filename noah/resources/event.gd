@@ -20,9 +20,9 @@ var icon: Texture: get = get_icon
 func do(scene: Node) -> void:
 	pass
 
-## Boolean for whether an event should be done with [func do] or not.
+## Boolean for whether an event should be done with [func do] or not. This function will check if [member GameManager.song_position] is within an `epsilon' range from the [member time].
 func should_do(epsilon: float = GameManager.conductor.seconds_per_step) -> bool:
-	return (GameManager.song_position < (time + epsilon))
+	return (GameManager.song_position > (time - epsilon) and GameManager.song_position < (time + epsilon))
 
 ## Predicts what the event will do at the given time. Meant for use in chart/event editor.
 func seek(seek_time: float, scene: Node) -> void:
@@ -38,6 +38,7 @@ func get_parameter_list() -> Array[Dictionary]:
 	
 	return output
 
+## Returns if a parameter exists in the event or its parents.
 func has_parameter(name: String) -> bool:
 	var parameter_list: Array[Dictionary] = get_parameter_list()
 	if parameter_list.is_empty():
