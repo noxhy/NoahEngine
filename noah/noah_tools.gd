@@ -42,7 +42,7 @@ static var _tween_options: Dictionary[StringName, Array] = {
 	&"sineinout": [Tween.TRANS_SINE, Tween.EASE_IN_OUT],
 	&"sineout": [Tween.TRANS_SINE, Tween.EASE_OUT],
 	&"sineoutin": [Tween.TRANS_SINE, Tween.EASE_OUT_IN],
-	&"classic": [Tween.TRANS_CUBIC, Tween.EASE_IN_OUT],
+	&"classic": [Tween.TRANS_CUBIC, Tween.EASE_OUT],
 	&"linear": [Tween.TRANS_LINEAR, Tween.EASE_IN],
 	# we are gonna fake these
 	&"smoothstepin": [Tween.TRANS_SINE, Tween.EASE_IN],
