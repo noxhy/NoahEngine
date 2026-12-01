@@ -386,7 +386,9 @@ func finished_song() -> void:
 			if GameManager.week_songs.size() != GameManager.current_week_song:
 				scene_to_enter = GameManager.week_songs[GameManager.current_week_song].scene
 		GameManager.PLAY_MODE.CHARTING:
-			scene_to_enter = Constants.CHART_EDITOR_SCENE
+			# This is entirely so the editor preview wont break
+			return
+			#scene_to_enter = Constants.CHART_EDITOR_SCENE
 	
 	if not ResourceLoader.exists(scene_to_enter):
 		printerr("(PlayState): next_scene at \"%s\" was not found. falling back to ChartEditor." % scene_to_enter)

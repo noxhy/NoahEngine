@@ -34,7 +34,8 @@ var bop_rate_offset: int = 0
 var pause_preload: PackedScene = null
 
 var can_pause: bool = true
-
+## If the scene is being used as a preview in the editor or not.
+var is_preview: bool = false
 var can_show_combo: bool = true
 
 # Called when the node enters the scene tree for the first time.
@@ -89,11 +90,12 @@ func start_song() -> void:
 	Signals.song_ready_to_start.emit()
 
 func _process(delta: float) -> void:
-	if can_pause and Input.is_action_just_pressed(&"pause"):
-		pause()
-	
-	if playstate and Input.is_action_just_pressed(&"kill"):
-		playstate.health = 0
+	if !is_preview:
+		if can_pause and Input.is_action_just_pressed(&"pause"):
+			pause()
+		
+		if playstate and Input.is_action_just_pressed(&"kill"):
+			playstate.health = 0
 
 # Conductor Util
 func _on_conductor_new_beat(current_beat: int, measure_relative: int):
