@@ -11,7 +11,7 @@ const MINIMUM_WINDOW_SIZE: Vector2i = Vector2i(1280, 720)
 ## Minimum repeat times for the grid parallax.
 const MINIMUM_PARALLAX_REPEAT: int = 3
 ## NoteSkin of the notes in the editor, by default loads [member Constants.DEFAULT_NOTE_SKIN]
-static var note_skin: NoteSkin = load(Constants.DEFAULT_NOTE_SKIN): 
+static var note_skin: NoteSkin:
 	get():
 		if !note_skin:
 			note_skin = load(Constants.DEFAULT_NOTE_SKIN)

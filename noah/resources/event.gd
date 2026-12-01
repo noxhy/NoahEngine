@@ -5,6 +5,7 @@ class_name Event
 
 const DEFAULT_TEXTURE: Texture = preload("res://addons/at-icons/node/help.svg")
 const BLACKLIST: PackedStringArray = ["id", "description", "time", "icon"]
+const EPSLION: float = 0.0001
 
 ## ID of the event.
 var id: StringName: get = get_id
@@ -18,6 +19,10 @@ var icon: Texture: get = get_icon
 ## Meant to be called for when the in game.
 func do(scene: Node) -> void:
 	pass
+
+## Boolean for whether an event should be done with [func do] or not.
+func should_do() -> bool:
+	return (GameManager.song_position < (time + GameManager.conductor.seconds_per_step))
 
 ## Predicts what the event will do at the given time. Meant for use in chart/event editor.
 func seek(seek_time: float, scene: Node) -> void:

@@ -194,6 +194,7 @@ func _on_new_event(time: float, event_name: String, event_parameters: Array) -> 
 			#bop_rate = int(event_parameters[0])
 	var event: Event = Constants.find_event(event_name)
 	if event:
+		event.time = time
 		var i: int = 0
 		for parameter_data in event.get_parameter_list():
 			event.set(parameter_data.name, event_parameters[i])
