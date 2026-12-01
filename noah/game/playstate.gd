@@ -283,7 +283,11 @@ func start_song(time: float = 0.0, skip_countdown: bool = false) -> void:
 			ui.add_child(countdown_instance)
 			countdown_instance.seek(time)
 	
-	current_note = NoahTools.bsearch_note_data_left_range(chart.notes, time)
+	if !chart.notes.is_empty() and chart.notes.back()[0] < time:
+		current_note = chart.notes.back()
+	else:
+		current_note = NoahTools.bsearch_note_data_left_range(chart.notes, time)
+	
 	current_event = 0
 
 func play(time: float = 0.0) -> void:
