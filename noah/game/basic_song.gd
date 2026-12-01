@@ -195,7 +195,7 @@ func _on_new_event(time: float, event_name: String, event_parameters: Array) -> 
 	var event: Event = Constants.find_event(event_name)
 	if event:
 		var i: int = 0
-		for parameter_data in event.get_property_list():
+		for parameter_data in event.get_parameter_list():
 			event.set(parameter_data.name, event_parameters[i])
 			i += 1
 		
