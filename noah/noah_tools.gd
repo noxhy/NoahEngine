@@ -228,6 +228,7 @@ static func get_resource_files(resource_type: GDScript, path: String = "res://")
 		return _resource_cache[key]
 	
 	var results: PackedStringArray = []
+	@warning_ignore("unused_variable")
 	var did_find_resource: bool = false
 	
 	var dir: DirAccess = DirAccess.open(path)

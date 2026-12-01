@@ -55,4 +55,4 @@ func _draw() -> void:
 			
 			points.append(point)
 		
-		draw_polyline(points, line_color, line_thickness / viewport_scaling)
+		draw_polyline(points, line_color, line_thickness / viewport_scaling, true)

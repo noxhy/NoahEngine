@@ -1,6 +1,8 @@
 extends Node
 ## Singleton that holds global references to a bunch of common data for easy access and readability.
 
+const EVENT_SCRIPT: GDScript = preload("uid://br8pv42t7u7jf")
+
 var DEFAULT_STRUMLINES: Array[Strumline] = [
 	Strumline.new(&"Player", 0, 4, 0),
 	Strumline.new(&"Enemy", 4, 4, 1)
@@ -13,6 +15,7 @@ var START_MENU_SCENE: String = "uid://cmn3noo2keqes"
 var OPTIONS_MENU_SCENE: String = "uid://clg58h4buylla"
 
 #region Event Data
+var EVENT_NAMES: PackedStringArray = []
 var EVENT_DATA: Dictionary = {
 	"camera_position": {
 		"parameters": ["Marker Index", "Duration = 0", "Easing = CLASSIC"],
@@ -120,15 +123,4 @@ var NOTE_TYPES: Dictionary[String, String] = {
 #endregion
 
 func _init() -> void:
-	validate_events()
-
-func validate_events() -> void:
-	for event in EVENT_DATA:
-		if EVENT_DATA[event].has("parameters"):
-			var i: int = 0
-			for parameter in EVENT_DATA[event]["parameters"]:
-				if parameter.to_lower().contains("duration"):
-					EVENT_DATA[event]["has_duration"] = i
-					break
-				
-				i += 1
+	EVENT_NAMES.append_array(NoahTools.get_resource_files(EVENT_SCRIPT, "res://noah/resources/events/"))

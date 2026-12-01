@@ -5,7 +5,6 @@ extends Node
 @onready var volume_display: VolumeDisplay = $"Volume Display"
 
 var loading_screen: PackedScene = load("uid://ld5hyjhtx8wg")
-
 var current_controller: int = -1
 
 var manual_pause: bool = false

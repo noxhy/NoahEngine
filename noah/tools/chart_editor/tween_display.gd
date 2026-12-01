@@ -1,5 +1,6 @@
 @icon("res://addons/at-icons/control/movie_reel.svg")
 extends PanelContainer
+class_name TweenDisplayContainer
 
 @export var transition: Tween.TransitionType:
 	set(v):
@@ -17,10 +18,14 @@ extends PanelContainer
 		update_tween()
 
 @onready var curve_rect: CurveRect = $VBoxContainer/MarginContainer/CurveRect
-@onready var progress_bar: HSlider = $VBoxContainer/MarginContainer2/ProgressBar
+@onready var progress_bar: ProgressBar = $VBoxContainer/MarginContainer2/ProgressBar
 @onready var timer: Timer = $Timer
 
 var tween: Tween = create_tween()
+
+func _ready() -> void:
+	transition = transition
+	easing = easing
 
 ## Generates a curve based off [member transition] and [member easing].
 func generate_curve() -> Curve:
@@ -33,11 +38,16 @@ func generate_curve() -> Curve:
 	return curve
 
 func update_tween() -> void:
-	if !timer or !tween:
+	if !timer:
 		return
 	
-	tween.stop()
+	if tween:
+		tween.stop()
+	
+	timer.start()
+	tween = create_tween()
 	progress_bar.value = 0
 	tween.set_trans(transition)
 	tween.set_ease(easing)
-	tween.tween_property(progress_bar, "value", 100, timer.wait_time - 2)
+	tween.tween_property(progress_bar, "value", 100.0, timer.wait_time - 1)
+	tween.set_loops()
