@@ -926,19 +926,30 @@ func display_parameters(i: int = -1) -> void:
 	var event: Event = Constants.find_event(event_name)
 	
 	if !event:
+		var error_label: Label = Label.new()
+		error_label.text = "There is no script found for this event."
+		error_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		parameter_vbox.add_child(error_label)
+		error_label.add_to_group(&"parameters")
 		return
 	
+	# event name label
 	var event_label: Label = Label.new()
 	event_label.text = event_name.capitalize()
 	parameter_vbox.add_child(event_label)
 	event_label.add_to_group(&"parameters")
+	# event description label
+	var description_label: Label = Label.new()
+	description_label.text = event.description
+	description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parameter_vbox.add_child(description_label)
+	description_label.add_to_group(&"parameters")
 	# Separator
 	var sep: HSeparator = HSeparator.new()
 	parameter_vbox.add_child(sep)
 	sep.add_to_group(&"parameters")
 	
 	var property_list: Array[Dictionary] = event.get_parameter_list()
-	print(property_list)
 	# Paramerter displays
 	var j: int = 0
 	for parameter_data in property_list:
@@ -973,6 +984,7 @@ func display_parameters(i: int = -1) -> void:
 					input_control.step = 0.001
 					var change_value: Callable = func(new: float, node: SpinBox) -> void:
 						song_events[i][2][j] = new
+						auto_save()
 					
 					input_control.value_changed.connect(change_value.bind(input_control))
 			
@@ -986,15 +998,32 @@ func display_parameters(i: int = -1) -> void:
 					input_control.rounded = true
 					var change_value: Callable = func(new: float, node: SpinBox) -> void:
 						song_events[i][2][j] = int(new)
+						auto_save()
 					
 					input_control.value_changed.connect(change_value.bind(input_control))
 			
 			_:
-				input_control = CodeEdit.new()
-				if input_control is CodeEdit:
-					input_control.syntax_highlighter = highlighter
-					input_control.text = str('\"', value, '\"')
-					input_control.gui_input.connect(parameter_text_submitted.bind(input_control))
+				if parameter_data.name == "easing":
+					input_control = OptionButton.new()
+					var idx: int = 0
+					for tween_type in NoahTools._tween_options:
+						input_control.add_item(tween_type)
+						if tween_type != value.to_lower():
+							idx += 1
+					
+					input_control.select(idx)
+					var change_value: Callable = func(item_idx: int, node: OptionButton) -> void:
+						song_events[i][2][j] = node.get_item_text(item_idx)
+						auto_save()
+					
+					input_control.get_popup().add_to_group(&"windows")
+					input_control.item_selected.connect(change_value.bind(input_control))
+				else:
+					input_control = CodeEdit.new()
+					if input_control is CodeEdit:
+						input_control.syntax_highlighter = highlighter
+						input_control.text = str('\"', value, '\"')
+						input_control.gui_input.connect(parameter_text_submitted.bind(input_control))
 		
 		input_control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		input_control.set_meta(&"event", i)

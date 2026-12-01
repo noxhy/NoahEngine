@@ -2,7 +2,7 @@ extends Event
 class_name CameraPositionEvent
 
 var marker_index: int
-var duration: String = ""
+var duration: String = "0"
 var easing: String = "CLASSIC"
 
 func get_id() -> StringName:
