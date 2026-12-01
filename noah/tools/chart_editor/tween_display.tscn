@@ -3,6 +3,20 @@
 [ext_resource type="Script" uid="uid://dja3rpcwodjk4" path="res://noah/tools/chart_editor/tween_display.gd" id="1_66jjy"]
 [ext_resource type="Script" uid="uid://dwvecwnvy2ak4" path="res://noah/curve_rect.gd" id="1_hmywi"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_66jjy"]
+content_margin_left = 6.0
+content_margin_top = 5.0
+content_margin_right = 6.0
+content_margin_bottom = 5.0
+bg_color = Color(0.14509805, 0.16862746, 0.20392157, 1)
+border_color = Color(0.115499996, 0.132, 0.15949999, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 3
+anti_aliasing = false
+
 [node name="Tween Display" type="PanelContainer" unique_id=885778673]
 anchors_preset = 1
 anchor_left = 1.0
@@ -10,6 +24,7 @@ anchor_right = 1.0
 offset_left = -36.0
 offset_bottom = 64.0
 grow_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_66jjy")
 script = ExtResource("1_66jjy")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1230772767]
