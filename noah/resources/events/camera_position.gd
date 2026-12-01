@@ -22,8 +22,7 @@ func do(scene: Node) -> void:
 		
 		var rate: float = 1.0
 		var dur: float = NoahTools.string_to_time(duration) / rate
-		if !should_do():
-			print("send to seek")
+		if !should_do(dur):
 			seek(GameManager.song_position, scene)
 			return
 		

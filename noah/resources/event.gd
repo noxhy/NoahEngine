@@ -21,8 +21,8 @@ func do(scene: Node) -> void:
 	pass
 
 ## Boolean for whether an event should be done with [func do] or not.
-func should_do() -> bool:
-	return (GameManager.song_position < (time + GameManager.conductor.seconds_per_step))
+func should_do(epsilon: float = GameManager.conductor.seconds_per_step) -> bool:
+	return (GameManager.song_position < (time + epsilon))
 
 ## Predicts what the event will do at the given time. Meant for use in chart/event editor.
 func seek(seek_time: float, scene: Node) -> void:
