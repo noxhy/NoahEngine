@@ -132,7 +132,8 @@ func find_event(id: String) -> Event:
 	
 	for path in EVENT_NAMES:
 		if path.ends_with(str(id, ".gd")) or path.ends_with(str(id, ".gdc")):
-			return load(path)
+			var script: GDScript = load(path)
+			return script.new()
 	
 	return null
 

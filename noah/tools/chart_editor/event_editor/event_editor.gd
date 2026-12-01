@@ -12,6 +12,7 @@ var highlighter: CodeHighlighter = CodeHighlighter.new()
 
 @onready var parameter_editor: PanelContainer = $"UI/Parameter Window/Parameter Editor"
 @onready var parameter_vbox: VBoxContainer = $"UI/Parameter Window/Parameter Editor/ScrollContainer/VBoxContainer"
+@onready var add_event_tree: Tree = %add_event_tree
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -629,24 +630,21 @@ func _on_add_track_pressed() -> void:
 
 func _on_create_event_about_to_popup() -> void:
 	can_chart = false
-	var events: Array = Constants.EVENT_DATA.keys()
+	var events: PackedStringArray = Constants.EVENT_NAMES
 	
-	%add_event_tree.clear()
-	%add_event_tree.create_item()
+	add_event_tree.clear()
+	add_event_tree.create_item()
 	
 	for event in events:
-		var item: TreeItem = %add_event_tree.create_item()
-		item.set_text(0, event.capitalize())
-		item.set_metadata(0, event)
-		var desc = Constants.EVENT_DATA.get(event,{}).get("description", "")
-		if not desc.is_empty():
-			item.set_tooltip_text(0, desc)
-		
+		var script: GDScript = load(event)
+		var resource: Event = script.new()
+		var item: TreeItem = add_event_tree.create_item()
+		item.set_text(0, resource.id.capitalize())
+		item.set_metadata(0, resource.id)
+		item.set_tooltip_text(0, resource.description)
 		item.set_custom_font_size(0, 12)
-		var icon: String = Constants.EVENT_DATA.get(event, {}).get("texture", "res://addons/at-icons/node/help.svg")
-		if ResourceLoader.exists(icon):
-			item.set_icon(0, load(icon))
-			item.set_icon_max_width(0, 16)
+		item.set_icon(0, resource.icon)
+		item.set_icon_max_width(0, 16)
 
 func update_desc(_str: String) -> void:
 	%"Desc Label".text = _str
@@ -695,7 +693,7 @@ func is_mouse_over_any_ui() -> bool:
 
 # add a event track now
 func tree_event_activated() -> void:
-	var item: TreeItem = %add_event_tree.get_selected()
+	var item: TreeItem = add_event_tree.get_selected()
 	var current_event: String = item.get_metadata(0)
 	var parameters: Array = Constants.EVENT_DATA[current_event].get("parameters", [])
 	var pararr: Array = []
@@ -924,6 +922,12 @@ func display_parameters(i: int = -1) -> void:
 	# Event label
 	var event_name: String = song_events[i][1]
 	var event_parameters: Array = song_events[i][2]
+	
+	var event: Event = Constants.find_event(event_name)
+	
+	if !event:
+		return
+	
 	var event_label: Label = Label.new()
 	event_label.text = event_name.capitalize()
 	parameter_vbox.add_child(event_label)
@@ -933,9 +937,10 @@ func display_parameters(i: int = -1) -> void:
 	parameter_vbox.add_child(sep)
 	sep.add_to_group(&"parameters")
 	
+	var property_list: Array[Dictionary] = event.get_parameter_list()
 	# Paramerter displays
 	var j: int = 0
-	for parameter in event_parameters:
+	for parameter_data in property_list:
 		var h_box: HBoxContainer = HBoxContainer.new()
 		h_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h_box.custom_minimum_size.y = 32
@@ -944,25 +949,57 @@ func display_parameters(i: int = -1) -> void:
 		
 		# Label for parameter description
 		var sub_label: Label = Label.new()
-		sub_label.text = Constants.EVENT_DATA[event_name]["parameters"][j]
+		sub_label.text = parameter_data.name.capitalize()
 		sub_label.size_flags_horizontal = Control.SIZE_EXPAND
 		sub_label.add_to_group(&"parameters")
 		h_box.add_child(sub_label)
 		
-		# Code Edit for parameter editing
-		var code_edit: CodeEdit = CodeEdit.new()
-		if parameter is String:
-			code_edit.text = str('\"', parameter, '\"')
-		else:
-			code_edit.text = str(parameter)
+		# Input Control
+		var value = NoahTools.array_get(event_parameters, j, "")
+		# Default value handling
+		if value is String and value.is_empty():
+			value = event.get(parameter_data.name)
 		
-		code_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		code_edit.syntax_highlighter = highlighter
-		code_edit.gui_input.connect(parameter_text_submitted.bind(code_edit))
-		code_edit.set_meta(&"event", i)
-		code_edit.set_meta(&"index", j)
-		h_box.add_child(code_edit)
-		code_edit.add_to_group(&"parameters")
+		var input_control: Control
+		var type: Variant.Type = parameter_data.type
+		match type:
+			TYPE_STRING, TYPE_STRING_NAME:
+				input_control = CodeEdit.new()
+				if input_control is CodeEdit:
+					input_control.syntax_highlighter = highlighter
+					input_control.text = str('\"', value, '\"')
+					input_control.gui_input.connect(parameter_text_submitted.bind(input_control))
+			
+			TYPE_FLOAT:
+				input_control = SpinBox.new()
+				if input_control is SpinBox:
+					input_control.value = value
+					input_control.allow_greater = true
+					input_control.allow_lesser = true
+					input_control.step = 0.001
+					var change_value: Callable = func(new: float, node: SpinBox) -> void:
+						song_events[i][2][j] = new
+					
+					input_control.value_changed.connect(change_value.bind(input_control))
+			
+			TYPE_INT:
+				input_control = SpinBox.new()
+				if input_control is SpinBox:
+					input_control.value = value
+					input_control.allow_greater = true
+					input_control.allow_lesser = true
+					input_control.step = 1
+					input_control.rounded = true
+					var change_value: Callable = func(new: float, node: SpinBox) -> void:
+						song_events[i][2][j] = new
+					
+					input_control.value_changed.connect(change_value.bind(input_control))
+		
+		input_control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		input_control.set_meta(&"event", i)
+		input_control.set_meta(&"index", j)
+		h_box.add_child(input_control)
+		input_control.add_to_group(&"parameters")
 		j += 1
 
 func parameter_text_submitted(input: InputEvent, node: CodeEdit) -> void:

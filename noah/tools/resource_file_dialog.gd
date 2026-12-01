@@ -7,7 +7,6 @@ signal file_selected(path: String)
 static var RESOURCE_PATH_TO_ICON: Dictionary[String, String] = _get_icon_dict()
 static func _get_icon_dict() -> Dictionary:
 	var list = ProjectSettings.get_global_class_list()
-
 	var ret: Dictionary[String, String]
 	for cl in list:
 		if cl['icon'].is_empty():

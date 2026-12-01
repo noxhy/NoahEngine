@@ -4,9 +4,12 @@ class_name Event
 ## Base class for event resources.
 
 const DEFAULT_TEXTURE: Texture = preload("res://addons/at-icons/node/help.svg")
+const BLACKLIST: PackedStringArray = ["id", "description", "time", "icon"]
 
 ## ID of the event.
-var id: StringName
+var id: StringName: get = get_id
+## Description of the event.
+var description: StringName: get = get_description
 ## The time the event played.
 var time: float
 ## Display icon for the event.
@@ -25,14 +28,33 @@ func seek(seek_time: float, scene: Node) -> void:
 func get_parameter_list() -> Array[Dictionary]:
 	var output: Array = []
 	for property in get_script().get_script_property_list():
-		if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
-			output.append(property.name)
+		if !BLACKLIST.has(property.name) and property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			output.append(property)
 	
-	output.erase("id")
-	output.erase("time")
-	output.erase("icon")
 	return output
 
+func has_parameter(name: String) -> bool:
+	var parameter_list: Array[Dictionary] = get_parameter_list()
+	if parameter_list.is_empty():
+		return false
+	
+	for data in parameter_list:
+		if data.name == name:
+			return true
+	
+	return false
 
+## The [StringName] ID of the event
+func get_id() -> StringName:
+	return &"event"
+
+## The [StringName] of the event.
+func get_description() -> StringName:
+	return &"No description."
+
+## Returns the icon of the event
 func get_icon() -> Texture:
 	return DEFAULT_TEXTURE
+
+func _to_string() -> String:
+	return str("Event(%s, %s)" % [id, get_parameter_list()])
