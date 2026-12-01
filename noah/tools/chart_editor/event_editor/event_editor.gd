@@ -1010,7 +1010,18 @@ func display_parameters(i: int = -1) -> void:
 					var idx: int = 0
 					var found: bool = false
 					for tween_type in NoahTools._tween_options:
-						input_control.add_item(tween_type)
+						var display: String = tween_type.capitalize()
+						if display.ends_with('inout'):
+							display = str(display.trim_suffix('inout'), " In-Out")
+						elif display.ends_with('outin'):
+							display = str(display.trim_suffix('outin'), " Out-In")
+						elif display.ends_with('in'):
+							display = str(display.trim_suffix('in'), " In")
+						elif display.ends_with('out'):
+							display = str(display.trim_suffix('out'), " Out")
+						
+						input_control.add_item(display)
+						input_control.set_item_metadata(input_control.item_count - 1, tween_type)
 						if tween_type != value.to_lower():
 							if !found:
 								idx += 1
@@ -1028,7 +1039,7 @@ func display_parameters(i: int = -1) -> void:
 					tween_display.easing = tween_packet[1]
 					
 					var change_value: Callable = func(item_idx: int, node: OptionButton) -> void:
-						var easing: String = node.get_item_text(item_idx)
+						var easing: String = node.get_item_metadata(item_idx)
 						song_events[i][2][j] = easing
 						var new_tween_packet: Array = NoahTools._tween_options[StringName(easing)]
 						tween_display.transition = new_tween_packet[0]
