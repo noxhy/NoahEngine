@@ -1,5 +1,4 @@
 extends Event
-class_name CameraPositionEvent
 
 var marker_index: int
 var duration: String = "4s"
@@ -24,8 +23,7 @@ func do(scene: Node) -> void:
 			return
 		
 		if scene.playstate and scene.camera:
-			var rate: float = 1.0
-			rate = scene.playstate.song_speed
+			var rate: float = scene.playstate.song_speed
 			var dur: float = NoahTools.string_to_time(duration) / rate
 			
 			if !should_do(max(dur, GameManager.conductor.seconds_per_step)):

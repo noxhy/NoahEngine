@@ -2,9 +2,10 @@
 extends Resource
 class_name Event
 ## Base class for event resources.
+## Parameters are used and set in the natural order of declaration.
 
 const DEFAULT_TEXTURE: Texture = preload("res://addons/at-icons/node/help.svg")
-const BLACKLIST: PackedStringArray = ["id", "description", "time", "icon"]
+const BLACKLIST: PackedStringArray = ["id", "description", "time", "icon", "category"]
 const EPSLION: float = 0.0001
 
 ## ID of the event.

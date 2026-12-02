@@ -311,8 +311,8 @@ func go_to(_position: Variant, _rotation: Variant) -> void:
 	rotation = _rotation
 
 ## Snaps [member camera]'s position and rotation.
-func snap_to(_position: Variant, _rotation: float) -> void:
-	if _position_tween:
+func snap_to(_position: Variant, _rotation: float, kill: bool = true) -> void:
+	if _position_tween and kill:
 		_position_tween.kill()
 	
 	position = _position
@@ -345,9 +345,9 @@ func tween_to(_position: Variant, _rotation: float, duration: float, ease_type: 
 	
 	var ease_info: Array = NoahTools.string_to_ease(ease_type)
 	_position_tween = create_tween().set_trans(ease_info[0]).set_ease(ease_info[1]).set_parallel()
-	_position_tween.step_finished.connect(func(idx: int) -> void: snap_to(position, rotation))
 	_position_tween.tween_property(self, ^'position', _position, duration)
 	_position_tween.tween_property(self, ^'rotation', _rotation, duration)
+	_position_tween.tween_method(func(_t: float) -> void: snap_to(position, rotation, false), 0.0, 1.0, duration)
 
 var _zoom_tween: Tween = null
 ## Tweens the camera's [member zoom] to [code]new_zoom[/code] in the span of [code]duration[/code]

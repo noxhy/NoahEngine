@@ -17,11 +17,6 @@ var OPTIONS_MENU_SCENE: String = "uid://clg58h4buylla"
 #region Event Data
 var EVENT_PATHS: PackedStringArray = []
 var EVENT_DATA: Dictionary = {
-	"play_animation": {
-		"parameters": ["Group Name", "Animation ID", "Duration = Duration of Animation", "Anim Context = SPECIAL"],
-		"texture": "res://addons/at-icons/animation/film.svg",
-		"description": "Makes all characters in a group play an animation."
-	},
 	"camera_bop": {
 		"parameters": ["Camera Bop Amount = Current Amount", "UI Bop Amount = Current Amount"],
 		"texture": "res://addons/at-icons/animation/photo_camera.svg",

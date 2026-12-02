@@ -638,6 +638,7 @@ func _on_create_event_about_to_popup() -> void:
 	add_event_tree.create_item()
 	
 	var category_items: Dictionary[StringName, TreeItem] = {&"Unsorted": add_event_tree.get_root()}
+	var unsorted_items: Array[TreeItem] = []
 	for event in events:
 		var script: GDScript = load(event)
 		var resource: Event = script.new()
@@ -658,6 +659,11 @@ func _on_create_event_about_to_popup() -> void:
 		item.set_custom_font_size(0, 12)
 		item.set_icon(0, resource.icon)
 		item.set_icon_max_width(0, 16)
+		if resource.category == &"Unsorted":
+			unsorted_items.append(item)
+	
+	for item in unsorted_items:
+		item.move_after(category_items[category_items.keys().back()])
 
 func _on_export_external_popup_canceled() -> void:
 	pass # Replace with function body.
