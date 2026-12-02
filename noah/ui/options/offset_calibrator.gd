@@ -15,7 +15,7 @@ var can_hit: bool = true
 var max_range: float = 1
 var max_length: float = 850
 
-@onready var stream_player: Conductor = $Audio/Base
+@onready var stream_player: AudioStreamPlayer = $Audio/Base
 @onready var conductor: Conductor = $Conductor
 
 # Called when the node enters the scene tree for the first time.

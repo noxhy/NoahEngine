@@ -35,11 +35,6 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if EditorResources.chart and chart_editor.music and chart_editor.music.stream:
 		var _range: float = chart_editor.get_visible_time()
-		if chart_editor.name == &"Event Editor":
-			_range /= chart_editor.grid.zoom.x
-		else:
-			_range /= chart_editor.grid.zoom.y
-		
 		var point_a: Vector2i = map_to_image_position(Vector2(0, chart_editor.song_position))
 		var point_b: Vector2i = map_to_image_position(Vector2(0,
 		chart_editor.song_position + _range))
