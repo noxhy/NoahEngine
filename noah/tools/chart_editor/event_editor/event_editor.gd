@@ -992,7 +992,7 @@ func display_parameters(i: int = -1) -> void:
 			TYPE_BOOL:
 				input_control = CheckButton.new()
 				if input_control is CheckButton:
-					input_control.pressed = bool(value)
+					input_control.button_pressed = bool(value)
 					var change_value: Callable = func(toggled_on: bool, node: SpinBox) -> void:
 						song_events[i][2][j] = toggled_on
 						auto_save()
