@@ -402,6 +402,7 @@ func select_track(node) -> void:
 		i += 1
 	
 	SoundManager.tool_mouse_click.play()
+	load_section()
 
 func remove_track(node) -> void:
 	var track: int = node.track
