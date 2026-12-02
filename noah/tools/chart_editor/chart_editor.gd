@@ -1996,7 +1996,7 @@ func scrub_minimap() -> void:
 	minimap.global_position.y, minimap.global_position.y + minimap.size.y,
 	start_offset, music.stream.get_sync_stream(0).get_length() - start_offset)
 	
-	song_position = clamp(song_position, start_offset, music.stream.get_sync_stream(0).get_length() - start_offset)
+	song_position = clamp(song_position, start_offset, music.stream.get_sync_stream(0).get_length() - get_visible_time())
 	update_camera_song_position(true)
 	
 	song_slider.value = song_position
