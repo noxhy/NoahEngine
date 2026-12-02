@@ -184,6 +184,10 @@ func is_mouse_over_grid() -> bool:
 ## Loads all the notes and waveforms for the next two waveforms.
 func load_section(time: float = song_position, reset: bool = true) -> void:
 	if not EditorResources.chart or song_events.is_empty():
+		current_visible_events_L = -1
+		current_visible_events_R = -1
+		event_renderer.data.clear()
+		event_renderer.refresh()
 		return
 	
 	if reset:
@@ -480,8 +484,11 @@ func remove_note(_name, time: float = -1, lane: int = -1) -> void:
 			minimap.unmap_event_from_image(ev[0])
 	
 	song_events.remove_at(i)
+	if hovered_event == i:
+		hovered_event = -1
+	
 	display_parameters()
-	load_section(song_position)
+	load_section()
 	auto_save()
 
 
@@ -572,8 +579,9 @@ func delete() -> void:
 			var event = song_events[i]
 			temp.append([event[0], event[1], event[2]])
 		
-		undo_redo.add_do_method(remove_notes.bind(selected_notes))
+		var temp_idx: Array = selected_notes.duplicate()
 		undo_redo.add_do_property(self, &"selected_notes", [])
+		undo_redo.add_do_method(remove_notes.bind(temp_idx))
 		undo_redo.add_do_method(SoundManager.tool_note_remove.play)
 		undo_redo.add_undo_method(place_notes.bind(temp))
 		undo_redo.add_undo_property(self, &"selected_notes", selected_notes)

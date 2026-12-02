@@ -55,7 +55,7 @@ func has_parameter(name: String) -> bool:
 
 ## The [StringName] ID of the event
 func get_id() -> StringName:
-	return &"event"
+	return id
 
 ## The [StringName] description of the event.
 func get_description() -> StringName:

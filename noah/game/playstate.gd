@@ -160,6 +160,9 @@ func _ready() -> void:
 	music.set_bus(&"Music")
 	add_child(music)
 	
+	GameManager.conductor.stream_player = music
+	GameManager.conductor.time_changes = song.time_changes
+	GameManager.conductor.offset = chart.offset + SettingsManager.data.offset
 	music.stream = AudioStreamSynchronized.new()
 	music.stream.stream_count = song.vocals.size() + 1
 	music.stream.set_sync_stream(0, SoundManager.get_stream(song.instrumental))
@@ -266,10 +269,6 @@ func start_song(time: float = 0.0, skip_countdown: bool = false) -> void:
 	song_started = false
 	
 	GameManager.last_song_stats.reset()
-	GameManager.conductor.stream_player = music
-	GameManager.conductor.time_changes = song.time_changes
-	GameManager.conductor.offset = chart.offset + SettingsManager.data.offset
-	
 	song_start_time = time + chart.offset
 	song_start_offset = song_start_time - (GameManager.conductor.seconds_per_beat * 5)
 	

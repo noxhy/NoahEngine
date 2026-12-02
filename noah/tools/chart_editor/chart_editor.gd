@@ -18,7 +18,10 @@ static var note_skin: NoteSkin:
 		
 		return note_skin
 ## Current position of the song
-static var song_position: float = 0.0
+static var song_position: float = 0.0:
+	set(v):
+		song_position = v
+		GameManager.song_position = v
 ## Play offset of the song.
 static var start_offset: float = 0.0
 ## Flag for whether the vocal waveforms should be visible
@@ -766,6 +769,15 @@ func get_visible_time() -> float:
 ## [br]The [code]forced[/code] parameter will determine if all visible notes on screen should be cleared and replaced.
 func load_section(time: float = song_position, reset: bool = true) -> void:
 	if not EditorResources.chart or EditorResources.chart.notes.is_empty():
+		current_visible_notes_L = -1
+		current_visible_notes_R = -1
+		note_renderer.data.clear()
+		note_renderer.refresh()
+		
+		current_visible_events_L = -1
+		current_visible_events_R = -1
+		event_renderer.data.clear()
+		event_renderer.refresh()
 		return
 	
 	if reset:
@@ -1019,7 +1031,11 @@ func remove_note(lane, time: float = -1):
 		minimap.unmap_from_image(EditorResources.chart.notes[i])
 	
 	EditorResources.chart.notes.remove_at(i)
+	if hovered_note == i:
+		hovered_note = -1
+	
 	load_section(song_position)
+	auto_save()
 
 ## Removes the notes in the given indices
 func remove_notes(indices: Array):
@@ -1778,8 +1794,9 @@ func delete() -> void:
 			var note = EditorResources.chart.notes[i]
 			temp.append([note[0], note[1], note[2], note[3]])
 		
-		undo_redo.add_do_method(remove_notes.bind(selected_notes))
+		var temp_idx: Array = selected_notes.duplicate()
 		undo_redo.add_do_property(self, &"selected_notes", [])
+		undo_redo.add_do_method(remove_notes.bind(temp_idx))
 		undo_redo.add_do_method(SoundManager.tool_note_remove.play)
 		undo_redo.add_undo_method(place_notes.bind(temp))
 		undo_redo.add_undo_property(self, &"selected_notes", selected_notes)
@@ -1803,11 +1820,13 @@ func paste() -> void:
 	undo_redo.add_do_property(self, &"selected_notes", place_notes(clipboard))
 	undo_redo.add_do_method(move_selection.bind(offset, 0))
 	undo_redo.add_do_method(SoundManager.tool_note_place.play)
+	undo_redo.add_do_method(auto_save)
 	undo_redo.add_undo_property(EditorResources.chart, &"notes", EditorResources.chart.notes.duplicate(true))
 	undo_redo.add_undo_property(self, &"song_events", song_events.duplicate(true))
 	undo_redo.add_undo_property(self, &"selected_notes", selected_notes.duplicate())
 	undo_redo.add_undo_method(load_section.bind(song_position, true))
 	undo_redo.add_undo_method(SoundManager.tool_note_remove.play)
+	undo_redo.add_undo_method(auto_save)
 	undo_redo.commit_action()
 
 

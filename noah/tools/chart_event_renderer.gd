@@ -60,6 +60,9 @@ func draw_event(packet: Array) -> void:
 
 ## Draws multiple event packets and adds them to [member drawn]. The size of 'tracks' and 'packets' need to be equal.
 func draw_events(packets: Array) -> void:
+	if packets.is_empty():
+		return
+	
 	for packet in packets:
 		draw_event(packet)
 

@@ -17,11 +17,6 @@ var OPTIONS_MENU_SCENE: String = "uid://clg58h4buylla"
 #region Event Data
 var EVENT_PATHS: PackedStringArray = []
 var EVENT_DATA: Dictionary = {
-	"camera_bop": {
-		"parameters": ["Camera Bop Amount = Current Amount", "UI Bop Amount = Current Amount"],
-		"texture": "res://addons/at-icons/animation/photo_camera.svg",
-		"description": "Bumps the camera."
-	},
 	"camera_zoom": {
 		"parameters": ["Zoom", "Duration = 0", "Easing = CLASSIC"],
 		"texture": "res://addons/at-icons/animation/security_camera.svg",

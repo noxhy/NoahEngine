@@ -21,5 +21,25 @@ func do(scene: Node) -> void:
 	if scene is BasicSong:
 		var rate: float = scene.playstate.song_speed
 		var dur: float = NoahTools.string_to_time(duration) / rate
+		var delta: float = GameManager.song_position - time
+		if delta < dur:
+			dur -= delta
+		
+		var context: Character.AnimContext = Character.anim_context_from_string(anim_context)
+		scene.get_tree().call_group(group_name, &"play_animation", animation_id, context, true, dur)
+
+func seek(seek_time: float, scene: Node) -> void:
+	# TODO - Add proper seeking functionality to [Character] for this.
+	if scene is BasicSong:
+		var rate: float = scene.playstate.song_speed
+		var dur: float = NoahTools.string_to_time(duration) / rate
+		var delta: float = GameManager.song_position - time
+		if delta < 0:
+			return
+		elif delta < dur:
+			dur -= delta
+		else:
+			dur = EPSLION
+		
 		var context: Character.AnimContext = Character.anim_context_from_string(anim_context)
 		scene.get_tree().call_group(group_name, &"play_animation", animation_id, context, true, dur)

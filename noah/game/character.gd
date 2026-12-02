@@ -158,13 +158,11 @@ func play_animation(anim_id: StringName = &"", context: AnimContext = AnimContex
 	
 #region AnimationPlayer Anim playback
 	if animation_player is AnimationPlayer: #for anim players we have to ignore a few things
-			
 		animation_player.play(anim_id)
 		if restart:
 			animation_player.seek(0, true)
 		
-		var current_anim = animation_player.get_animation(anim_id)
-		
+		var current_anim: Animation = animation_player.get_animation(anim_id)
 		set_sing_timer(current_anim.length)
 		return
 #endregion

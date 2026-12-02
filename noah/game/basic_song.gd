@@ -17,7 +17,7 @@ var SING_DIRECTIONS: Array[StringName] = [&"left", &"down", &"up", &"right"]
 
 @onready var camera_positions: Array[Node] = NoahTools.sort_array_by_id(get_tree().get_nodes_in_group(&"camera_positions"))
 
-@onready var camera: CameraController  = get_tree().get_first_node_in_group(&"cameras")
+@onready var camera: CameraController = get_tree().get_first_node_in_group(&"cameras")
 
 @onready var ui: BasicUI = get_tree().get_first_node_in_group(&"ui")
 
@@ -87,9 +87,9 @@ func _ready() -> void:
 	
 	start_song()
 
-
 func start_song() -> void:
-	Signals.song_ready_to_start.emit()
+	if !is_preview:
+		Signals.song_ready_to_start.emit()
 
 func _process(delta: float) -> void:
 	if !is_preview:
