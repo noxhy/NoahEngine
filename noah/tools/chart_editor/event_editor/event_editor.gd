@@ -710,8 +710,9 @@ func tree_event_activated() -> void:
 	var item: TreeItem = add_event_tree.get_selected()
 	var current_event: String = item.get_metadata(0)
 	var pararr: Array = []
-	for i in Constants.find_event(current_event).get_parameter_list().size():
-		pararr.append("")
+	var event: Event = Constants.find_event(current_event)
+	for data in event.get_parameter_list():
+		pararr.append(event.get(data.name))
 	
 	SoundManager.tool_note_place.play()
 	undo_redo.create_action("Placed Event")
