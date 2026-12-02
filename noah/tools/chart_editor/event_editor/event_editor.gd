@@ -534,7 +534,7 @@ func move_selection(time_distance: float, lane_distance: float) -> void:
 func place_notes(events: Array) -> Array:
 	var indices: Array = []
 	for event in events:
-		place_event(event[0], event[1], event[2], NoahTools.array_get(event, 3, 0), true)
+		place_event(event[0], event[1], event[2].duplicate(true), NoahTools.array_get(event, 3, 0), true)
 	
 	# Surely there's a cleaner way to do this
 	for event in events:
