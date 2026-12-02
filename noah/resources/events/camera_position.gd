@@ -3,7 +3,7 @@ class_name CameraPositionEvent
 
 var marker_index: int
 var duration: String = "0"
-var easing: String = "CLASSIC"
+var easing: String = "classic"
 
 func get_id() -> StringName:
 	return &"camera_position"
@@ -13,6 +13,9 @@ func get_icon() -> Texture:
 
 func get_description() -> StringName:
 	return &"Moves a camera towards a marker, copying its positon and rotation."
+
+func get_category() -> StringName:
+	return &'Camera'
 
 func do(scene: Node) -> void:
 	if scene is BasicSong:
@@ -25,7 +28,7 @@ func do(scene: Node) -> void:
 			rate = scene.playstate.song_speed
 			var dur: float = NoahTools.string_to_time(duration) / rate
 			
-			if !should_do(dur):
+			if !should_do(max(dur, GameManager.conductor.seconds_per_step)):
 				seek(GameManager.song_position, scene)
 				return
 			

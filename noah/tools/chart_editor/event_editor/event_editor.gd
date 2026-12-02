@@ -632,27 +632,32 @@ func _on_add_track_pressed() -> void:
 
 func _on_create_event_about_to_popup() -> void:
 	can_chart = false
-	var events: PackedStringArray = Constants.EVENT_NAMES
+	var events: PackedStringArray = Constants.EVENT_PATHS
 	
 	add_event_tree.clear()
 	add_event_tree.create_item()
 	
+	var category_items: Dictionary[StringName, TreeItem] = {&"Unsorted": add_event_tree.get_root()}
 	for event in events:
 		var script: GDScript = load(event)
 		var resource: Event = script.new()
-		var item: TreeItem = add_event_tree.create_item()
+		var parent: TreeItem
+		if category_items.has(resource.category):
+			parent = category_items[resource.category]
+		else:
+			parent = add_event_tree.create_item()
+			parent.set_text(0, resource.category.capitalize())
+			parent.set_tooltip_text(0, resource.category)
+			parent.set_custom_font_size(0, 12)
+			category_items[resource.category] = parent
+		
+		var item: TreeItem = add_event_tree.create_item(parent)
 		item.set_text(0, resource.id.capitalize())
 		item.set_metadata(0, resource.id)
 		item.set_tooltip_text(0, resource.description)
 		item.set_custom_font_size(0, 12)
 		item.set_icon(0, resource.icon)
 		item.set_icon_max_width(0, 16)
-
-func update_desc(_str: String) -> void:
-	%"Desc Label".text = _str
-	
-	#%"Desc Label".visible = !_str.is_empty()
-	#%"Event Desc Label".visible = !_str.is_empty()
 
 func _on_export_external_popup_canceled() -> void:
 	pass # Replace with function body.
@@ -673,13 +678,6 @@ func get_corrected_mouse_position() -> Vector2:
 func brush_note_type() -> void:
 	return
 
-
-func _on_event_option_item_selected(index: int) -> void:
-	var event: String = %"Event Option".get_item_text(%"Event Option".get_selected_id())
-	var desc = Constants.EVENT_DATA[event].get('description', "")
-	update_desc(desc)
-
-
 func is_mouse_over_any_ui() -> bool:
 	var ret = super()
 	
@@ -697,9 +695,8 @@ func is_mouse_over_any_ui() -> bool:
 func tree_event_activated() -> void:
 	var item: TreeItem = add_event_tree.get_selected()
 	var current_event: String = item.get_metadata(0)
-	var parameters: Array = Constants.EVENT_DATA[current_event].get("parameters", [])
 	var pararr: Array = []
-	for i in parameters.size():
+	for i in Constants.find_event(current_event).get_parameter_list().size():
 		pararr.append("")
 	
 	SoundManager.tool_note_place.play()
@@ -1052,7 +1049,7 @@ func display_parameters(i: int = -1) -> void:
 					input_control = OptionButton.new()
 					var idx: int = 0
 					var found: bool = false
-					var options: PackedStringArray = ["sing", "dance", "special", "locked"]
+					var options: PackedStringArray = ["sing", "dance", "special", "locked", "none"]
 					for tween_type in options:
 						input_control.add_item(tween_type.capitalize())
 						input_control.set_item_metadata(input_control.item_count - 1, tween_type)

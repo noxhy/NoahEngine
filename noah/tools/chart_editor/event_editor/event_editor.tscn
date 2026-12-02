@@ -119,7 +119,7 @@ transparent_bg = true
 oversampling_override = 1.0
 title = "Event Creator"
 position = Vector2i(608, 296)
-size = Vector2i(144, 144)
+size = Vector2i(160, 176)
 transparent = true
 theme = ExtResource("15_ue8jl")
 

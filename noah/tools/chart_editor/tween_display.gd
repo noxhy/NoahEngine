@@ -38,7 +38,7 @@ func update_tween() -> void:
 		return
 	
 	if tween:
-		tween.stop()
+		tween.kill()
 	
 	timer.start()
 	tween = create_tween()

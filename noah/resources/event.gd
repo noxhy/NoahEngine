@@ -15,6 +15,8 @@ var description: StringName: get = get_description
 var time: float
 ## Display icon for the event.
 var icon: Texture: get = get_icon
+## Category for the event
+var category: StringName: get = get_category
 
 ## Meant to be called for when the in game.
 func do(scene: Node) -> void:
@@ -54,7 +56,7 @@ func has_parameter(name: String) -> bool:
 func get_id() -> StringName:
 	return &"event"
 
-## The [StringName] of the event.
+## The [StringName] description of the event.
 func get_description() -> StringName:
 	return &"No description."
 
@@ -64,3 +66,7 @@ func get_icon() -> Texture:
 
 func _to_string() -> String:
 	return str("Event(%s, %s)" % [id, get_parameter_list()])
+
+## The [StringName] category of the event.
+func get_category() -> StringName:
+	return &"Unsorted"

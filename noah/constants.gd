@@ -15,13 +15,8 @@ var START_MENU_SCENE: String = "uid://cmn3noo2keqes"
 var OPTIONS_MENU_SCENE: String = "uid://clg58h4buylla"
 
 #region Event Data
-var EVENT_NAMES: PackedStringArray = []
+var EVENT_PATHS: PackedStringArray = []
 var EVENT_DATA: Dictionary = {
-	"camera_position": {
-		"parameters": ["Marker Index", "Duration = 0", "Easing = CLASSIC"],
-		"texture": "res://addons/at-icons/animation/film_camera.svg",
-		"description": "Moves a camera towards a marker, copying its positon and rotation."
-	},
 	"play_animation": {
 		"parameters": ["Group Name", "Animation ID", "Duration = Duration of Animation", "Anim Context = SPECIAL"],
 		"texture": "res://addons/at-icons/animation/film.svg",
@@ -123,20 +118,20 @@ var NOTE_TYPES: Dictionary[String, String] = {
 #endregion
 
 func _init() -> void:
-	EVENT_NAMES.append_array(NoahTools.get_script_files(EVENT_SCRIPT, "res://noah/resources/events/"))
+	EVENT_PATHS.append_array(NoahTools.get_script_files(EVENT_SCRIPT, "res://noah/resources/events/"))
 
-## Returns the index of an event 'id' in [member EVENT_NAMES]
+## Returns the index of an event 'id' in [member EVENT_PATHS]
 func find_event(id: String) -> Event:
-	if EVENT_NAMES.is_empty():
+	if EVENT_PATHS.is_empty():
 		return null
 	
-	for path in EVENT_NAMES:
+	for path in EVENT_PATHS:
 		if path.ends_with(str(id, ".gd")) or path.ends_with(str(id, ".gdc")):
 			var script: GDScript = load(path)
 			return script.new()
 	
 	return null
 
-## Checks if an event 'id' is in [member EVENT_NAMES]
+## Checks if an event 'id' is in [member EVENT_PATHS]
 func has_event(id: String) -> bool:
 	return find_event(id) != null

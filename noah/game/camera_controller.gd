@@ -302,18 +302,18 @@ func snap_to_marker(marker: Variant) -> void:
 	
 	snap_to(marker.global_position, marker.global_rotation)
 
+## Sets [member camera]'s target position and rotation.
 func go_to(_position: Variant, _rotation: Variant) -> void:
 	if _position_tween:
 		_position_tween.kill()
-		_reapply_smoothing_settings()
 	
 	position = _position
 	rotation = _rotation
 
+## Snaps [member camera]'s position and rotation.
 func snap_to(_position: Variant, _rotation: float) -> void:
 	if _position_tween:
 		_position_tween.kill()
-		_reapply_smoothing_settings()
 	
 	position = _position
 	rotation = _rotation
@@ -323,6 +323,7 @@ func snap_to(_position: Variant, _rotation: float) -> void:
 	if parent_3d:
 		parent_3d.position = _position_3d
 
+## Tweens [member camera]'s target position and rotation.
 func tween_to(_position: Variant, _rotation: float, duration: float, ease_type: String = '') -> void:
 	if not _position is Vector2 and not _position is Vector3:
 		printerr("(CameraController): method (tween_to) was not provided a Vector2/Vector3. Aborting func")
@@ -341,21 +342,12 @@ func tween_to(_position: Variant, _rotation: float, duration: float, ease_type: 
 	
 	if _position_tween:
 		_position_tween.kill()
-		_reapply_smoothing_settings()
-	
-	_last_position_smoothing = position_smoothing
-	_last_rotation_smoothing = rotation_smoothing
-	
-	position_smoothing = false
-	rotation_smoothing = false
 	
 	var ease_info: Array = NoahTools.string_to_ease(ease_type)
-	
 	_position_tween = create_tween().set_trans(ease_info[0]).set_ease(ease_info[1]).set_parallel()
-	
+	_position_tween.step_finished.connect(func(idx: int) -> void: snap_to(position, rotation))
 	_position_tween.tween_property(self, ^'position', _position, duration)
 	_position_tween.tween_property(self, ^'rotation', _rotation, duration)
-	_position_tween.finished.connect(_reapply_smoothing_settings)
 
 var _zoom_tween: Tween = null
 ## Tweens the camera's [member zoom] to [code]new_zoom[/code] in the span of [code]duration[/code]
