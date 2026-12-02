@@ -189,13 +189,6 @@ func _on_new_event(time: float, event_name: String, event_parameters: Array) -> 
 			#
 			#get_tree().call_group(event_parameters[0], &"play_animation",
 			#event_parameters[1], context, true, duration)
-		#&"set_prefix":
-			#get_tree().set_group(event_parameters[0], &"animation_prefix",
-			#event_parameters[1])
-		#&"set_bop_offset":
-			#bop_rate_offset = int(event_parameters[0])
-		#&"bop_rate", &"bop_delay":
-			#bop_rate = int(event_parameters[0])
 	var event: Event = Constants.find_event(event_name)
 	if event:
 		event.time = time

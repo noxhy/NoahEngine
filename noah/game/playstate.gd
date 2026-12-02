@@ -322,44 +322,6 @@ func score_note(hit_time: float) -> void:
 func basic_event(time: float, event_name: String, event_parameters: Array) -> void:
 	pass
 	#match event_name:
-		#&"psych_camera_zoom":
-			#basic_event(time, "camera_zoom", [event_parameters[0], ""])
-		#
-		#&"camera_zoom":
-			#if camera:
-				#var new_zoom = Vector2(float(event_parameters[0]), float(event_parameters[0]))
-				#var zoom_time = NoahTools.string_to_time(event_parameters[1])
-				#var _ease: String = "CLASSIC"
-				#
-				#var ease_string = event_parameters.get(2)
-				#if ease_string:
-					#_ease = ease_string
-				#
-				#if _ease.to_lower() == "classic":
-					#camera.target_zoom = new_zoom
-				#else:
-					#camera.tween_zoom(new_zoom, zoom_time / song_speed, _ease)
-		#
-		#&"bop_strength":
-			#camera_bop_strength = Vector2.ONE * float(event_parameters[0])
-			#ui_bop_strength = Vector2.ONE * float(event_parameters[1])
-		#
-		#&"set_smoothing", &'lerping':
-			#var smoothing: bool = event_parameters[0] == "true"
-			#
-			#if camera:
-				#camera.zoom_smoothing = smoothing
-			#
-			#if ui:
-				#ui.zoom_smoothing = smoothing
-		#
-		#&"scroll_speed":
-			#var tween_time: float = NoahTools.string_to_time(event_parameters[1])
-			#
-			#var new_speed = float(event_parameters[0]) * SettingsManager.data.scroll_speed_scale
-			#
-			#create_tween().tween_property(self, ^"scroll_speed", new_speed, tween_time / song_speed)
-		#
 		#&"camera_shake":
 			#if camera:
 				#camera.shake(int(event_parameters[0]), NoahTools.string_to_time(event_parameters[1]) / song_speed)

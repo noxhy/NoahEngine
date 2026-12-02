@@ -989,6 +989,17 @@ func display_parameters(i: int = -1) -> void:
 		var input_control: Control
 		var type: Variant.Type = parameter_data.type
 		match type:
+			TYPE_BOOL:
+				input_control = CheckButton.new()
+				if input_control is CheckButton:
+					input_control.pressed = bool(value)
+					var change_value: Callable = func(toggled_on: bool, node: SpinBox) -> void:
+						song_events[i][2][j] = toggled_on
+						auto_save()
+						SoundManager.tool_mouse_click.play()
+					
+					input_control.toggled.connect(change_value.bind(input_control))
+			
 			TYPE_FLOAT:
 				input_control = SpinBox.new()
 				if input_control is SpinBox:
@@ -999,6 +1010,7 @@ func display_parameters(i: int = -1) -> void:
 					var change_value: Callable = func(new: float, node: SpinBox) -> void:
 						song_events[i][2][j] = new
 						auto_save()
+						SoundManager.tool_mouse_click.play()
 					
 					input_control.value_changed.connect(change_value.bind(input_control))
 			
@@ -1013,6 +1025,7 @@ func display_parameters(i: int = -1) -> void:
 					var change_value: Callable = func(new: float, node: SpinBox) -> void:
 						song_events[i][2][j] = int(new)
 						auto_save()
+						SoundManager.tool_mouse_click.play()
 					
 					input_control.value_changed.connect(change_value.bind(input_control))
 			
@@ -1057,6 +1070,7 @@ func display_parameters(i: int = -1) -> void:
 						tween_display.transition = new_tween_packet[0]
 						tween_display.easing = new_tween_packet[1]
 						auto_save()
+						SoundManager.tool_mouse_click.play()
 					
 					input_control.get_popup().add_to_group(&"windows")
 					input_control.item_selected.connect(change_value.bind(input_control))
@@ -1079,6 +1093,7 @@ func display_parameters(i: int = -1) -> void:
 						var context: String = node.get_item_metadata(item_idx)
 						song_events[i][2][j] = context
 						auto_save()
+						SoundManager.tool_mouse_click.play()
 					
 					input_control.get_popup().add_to_group(&"windows")
 					input_control.item_selected.connect(change_value.bind(input_control))

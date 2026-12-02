@@ -17,37 +17,11 @@ var OPTIONS_MENU_SCENE: String = "uid://clg58h4buylla"
 #region Event Data
 var EVENT_PATHS: PackedStringArray = []
 var EVENT_DATA: Dictionary = {
-	"bop_rate": {
-		"parameters": ["Step Rate"],
-		"description": "How often (in steps) the camera should bump."
-	},
-	"bop_strength": {
-		"parameters": ["Camera Amount", "UI Amount"],
-		"description": "Strength of the camera bump."
-	},
-	"set_smoothing": {
-		"parameters": ["Toggled"],
-		"description": "Toggles the zoom smoothing of the camera and ui."
-	},
-	"scroll_speed": {
-		"parameters": ["Amount", "Duration"],
-		"texture": "res://addons/at-icons/node/fast_forward.svg",
-		"description": "Tweens the scroll speed of all strums."
-	},
 	"camera_shake": {
 		"parameters": ["Amount", "Duration"],
 		"texture": "res://addons/at-icons/animation/video_camera.svg",
 		"description": "Shakes the camera."
 	},
-	"set_prefix": {
-		"parameters": ["Group Name", "Prefix"],
-		"description": "Sets the animation prefix of a character group."
-	},
-	"comment": {
-		"parameters": ["Comment"],
-		"texture": "res://addons/at-icons/node/speech_bubble_ellipsis.svg",
-		"description": "Doesnt do anything. Useful for simple custom events."
-	}
 }
 #endregion
 
