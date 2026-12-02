@@ -44,9 +44,7 @@ func do(scene: Node) -> void:
 			if easing.to_lower() == "classic":
 				scene.camera.go_to_marker(marker)
 			else:
-				if scene.playstate:
-					rate = scene.playstate.song_speed
-					scene.camera.tween_to_marker(marker, dur, easing)
+				scene.camera.tween_to_marker(marker, dur, easing)
 
 func seek(seek_time: float, scene: Node) -> void:
 	if scene is BasicSong:

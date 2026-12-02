@@ -322,21 +322,6 @@ func score_note(hit_time: float) -> void:
 func basic_event(time: float, event_name: String, event_parameters: Array) -> void:
 	pass
 	#match event_name:
-		#&"camera_bop":
-			#if camera:
-				#var camera_bop: float = camera_bop_strength.x
-				#if not event_parameters[0].is_empty():
-					#camera_bop = float(event_parameters[0])
-				#
-				#camera.bump(camera_bop)
-			#
-			#if ui:
-				#var ui_bop: float = ui_bop_strength.x
-				#if not event_parameters[1].is_empty():
-					#ui_bop = float(event_parameters[1])
-				#
-				#ui.bump(Vector2.ONE * ui_bop)
-		#
 		#&"psych_camera_zoom":
 			#basic_event(time, "camera_zoom", [event_parameters[0], ""])
 		#

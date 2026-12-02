@@ -128,7 +128,7 @@ func release_left_click() -> void:
 			selected_notes.clear()
 			return
 		
-		L = clampi(L, 0, EditorResources.chart.notes.size() - 1)
+		L = clampi(L, 0, song_events.size() - 1)
 		add_action("Selected Area", select_area.bind(L, R, lane_a, lane_b),
 		self.set.bind(&"selected_notes", selected_notes.duplicate(true)))
 	

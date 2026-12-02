@@ -10,7 +10,7 @@ func get_description() -> StringName:
 	return &"Bumps the camera and UI."
 
 func get_icon() -> Texture:
-	return load("res://addons/at-icons/animation/photo_camera.svg")
+	return load("res://addons/at-icons/node/photo_camera.svg")
 
 func get_category() -> StringName:
 	return &"Camera"

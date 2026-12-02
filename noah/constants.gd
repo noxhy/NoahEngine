@@ -17,11 +17,6 @@ var OPTIONS_MENU_SCENE: String = "uid://clg58h4buylla"
 #region Event Data
 var EVENT_PATHS: PackedStringArray = []
 var EVENT_DATA: Dictionary = {
-	"camera_zoom": {
-		"parameters": ["Zoom", "Duration = 0", "Easing = CLASSIC"],
-		"texture": "res://addons/at-icons/animation/security_camera.svg",
-		"description": "Sets or eases the camera's zoom."
-	},
 	"bop_rate": {
 		"parameters": ["Step Rate"],
 		"description": "How often (in steps) the camera should bump."
