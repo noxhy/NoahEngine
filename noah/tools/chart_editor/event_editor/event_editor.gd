@@ -1101,7 +1101,11 @@ func display_parameters(i: int = -1) -> void:
 					input_control = CodeEdit.new()
 					if input_control is CodeEdit:
 						input_control.syntax_highlighter = highlighter
-						input_control.text = str('\"', value, '\"')
+						if type == TYPE_STRING or type == TYPE_STRING_NAME or type == TYPE_NODE_PATH:
+							input_control.text = str('\"', value, '\"')
+						else:
+							input_control.text = str(value)
+						
 						input_control.gui_input.connect(parameter_text_submitted.bind(input_control))
 		
 		input_control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
