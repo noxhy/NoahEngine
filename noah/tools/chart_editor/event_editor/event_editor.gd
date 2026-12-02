@@ -992,13 +992,14 @@ func display_parameters(i: int = -1) -> void:
 			TYPE_BOOL:
 				input_control = CheckButton.new()
 				if input_control is CheckButton:
+					input_control.toggle_mode = true
 					input_control.button_pressed = bool(value)
-					var change_value: Callable = func(toggled_on: bool, node: SpinBox) -> void:
+					var change_value: Callable = func(toggled_on: bool) -> void:
 						song_events[i][2][j] = toggled_on
 						auto_save()
 						SoundManager.tool_mouse_click.play()
 					
-					input_control.toggled.connect(change_value.bind(input_control))
+					input_control.toggled.connect(change_value)
 			
 			TYPE_FLOAT:
 				input_control = SpinBox.new()
@@ -1007,12 +1008,12 @@ func display_parameters(i: int = -1) -> void:
 					input_control.allow_greater = true
 					input_control.allow_lesser = true
 					input_control.step = 0.001
-					var change_value: Callable = func(new: float, node: SpinBox) -> void:
+					var change_value: Callable = func(new: float) -> void:
 						song_events[i][2][j] = new
 						auto_save()
 						SoundManager.tool_mouse_click.play()
 					
-					input_control.value_changed.connect(change_value.bind(input_control))
+					input_control.value_changed.connect(change_value)
 			
 			TYPE_INT:
 				input_control = SpinBox.new()
@@ -1022,12 +1023,12 @@ func display_parameters(i: int = -1) -> void:
 					input_control.allow_lesser = true
 					input_control.step = 1
 					input_control.rounded = true
-					var change_value: Callable = func(new: float, node: SpinBox) -> void:
-						song_events[i][2][j] = int(new)
+					var change_value: Callable = func(new: int) -> void:
+						song_events[i][2][j] = new
 						auto_save()
 						SoundManager.tool_mouse_click.play()
 					
-					input_control.value_changed.connect(change_value.bind(input_control))
+					input_control.value_changed.connect(change_value)
 			
 			_:
 				if parameter_data.name == "easing":
