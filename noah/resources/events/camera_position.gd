@@ -1,7 +1,7 @@
 extends Event
 
 var marker_index: int
-var duration: String = "1s"
+var duration: String = "4s"
 var easing: String = "classic"
 
 func get_id() -> StringName:

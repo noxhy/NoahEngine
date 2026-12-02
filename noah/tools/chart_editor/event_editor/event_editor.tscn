@@ -38,8 +38,8 @@ position = Vector2(640, 360)
 
 [node name="Grid Layer" type="CanvasLayer" parent="." unique_id=35060227]
 layer = -2
-offset = Vector2(192, 360)
-transform = Transform2D(1, 0, 0, 1, 192, 360)
+offset = Vector2(256, 360)
+transform = Transform2D(1, 0, 0, 1, 256, 360)
 
 [node name="Parallax2D" type="Parallax2D" parent="Grid Layer" unique_id=1621966626]
 repeat_times = 11
@@ -55,8 +55,8 @@ position_column_color = Color(0.20784314, 0.23529412, 0.28235295, 0.26666668)
 
 [node name="Waveform Layer" type="CanvasLayer" parent="." unique_id=1474105227]
 layer = 2
-offset = Vector2(192, 360)
-transform = Transform2D(1, 0, 0, 1, 192, 360)
+offset = Vector2(256, 360)
+transform = Transform2D(1, 0, 0, 1, 256, 360)
 follow_viewport_enabled = true
 
 [node name="Notes Layer" type="CanvasLayer" parent="." unique_id=2024624303]
@@ -99,7 +99,7 @@ anchor_top = -0.411
 anchor_right = -0.35000002
 anchor_bottom = 0.38900003
 offset_top = 295.92
-offset_right = 3.0517578e-05
+offset_right = 64.00003
 offset_bottom = -247.08002
 theme = ExtResource("15_ue8jl")
 theme_override_constants/separation = 0

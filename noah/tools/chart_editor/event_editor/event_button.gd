@@ -1,17 +1,18 @@
-extends HBoxContainer
+extends PanelContainer
 
+signal selected
 signal removed
 
 var color: Color:
 	set(v):
-		$ColorPickerButton.color = v
+		$HBoxContainer/ColorPickerButton.color = v
 		color = v
 var track: int:
 	set(v):
 		track = v
-		%"Track Name".editable = track == 0
-		$ColorPickerButton.disabled = track == 0
-		$"Remove Track".disabled = track == 0
+		%"Track Name".editable = track != 0
+		$HBoxContainer/ColorPickerButton.disabled = track == 0
+		$"HBoxContainer/Remove Track".disabled = track == 0
 var label: String:
 	set(v):
 		%"Track Name".text = v
@@ -20,7 +21,7 @@ var label: String:
 		label = v
 
 func _ready() -> void:
-	$ColorPickerButton.get_popup().add_to_group(&"windows")
+	$HBoxContainer/ColorPickerButton.get_popup().add_to_group(&"windows")
 	%"Track Name".get_menu().add_to_group(&"windows")
 
 func _on_remove_track_pressed() -> void:
@@ -66,3 +67,7 @@ func _on_color_picker_button_color_changed(picked: Color) -> void:
 
 func _on_track_name_text_submitted(new_text: String) -> void:
 	EditorResources.event_tracks[track].name = new_text
+
+
+func _on_select_track_pressed() -> void:
+	emit_signal(&"selected")

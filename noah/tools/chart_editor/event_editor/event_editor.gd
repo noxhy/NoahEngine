@@ -178,7 +178,7 @@ func update_camera_song_position(instant: bool = false):
 
 func is_mouse_over_grid() -> bool:
 	var screen_mouse_pos = get_global_mouse_position() - Vector2(camera_2d.position.x, 0)
-	return screen_mouse_pos.x > -512 and screen_mouse_pos.x < 640
+	return screen_mouse_pos.x > -384 and screen_mouse_pos.x < 640
 
 ## Loads all the notes and waveforms for the next two waveforms.
 func load_section(time: float = song_position, reset: bool = true) -> void:
@@ -351,7 +351,8 @@ func update_grid() -> void:
 		%"Event Tracks".add_child(track_instance)
 		
 		track_instance.add_to_group(&"tracks")
-		track_instance.connect(&"removed", self.remove_track.bind(track_instance))
+		track_instance.connect(&"selected", select_track.bind(track_instance))
+		track_instance.connect(&"removed", remove_track.bind(track_instance))
 		i += 1
 	
 	await Engine.get_main_loop().process_frame
@@ -391,6 +392,16 @@ func update_waveforms(time: float = song_position) -> void:
 		waveform.size.y = grid.get_gridspace_size().y
 		
 		waveform.position.x += time_to_y_position(L)
+
+func select_track(node) -> void:
+	var track: int = node.track
+	selected_notes = []
+	var i: int = 0
+	for packet in song_events:
+		if (NoahTools.array_get(packet, 3, 0) == track): selected_notes.append(i)
+		i += 1
+	
+	SoundManager.tool_mouse_click.play()
 
 func remove_track(node) -> void:
 	var track: int = node.track
@@ -764,7 +775,7 @@ func adjust_grid_zoom(delta: float) -> void:
 
 ## Returns the time equivalent of the visible gridspace on screen.
 func get_visible_time() -> float:
-	var visible_space: float = 1080 / grid.get_gridspace_size().x 
+	var visible_space: float = 1024 / grid.get_gridspace_size().x
 	return visible_space * conductor.seconds_per_step
 
 func highlight_note(i: int) -> void:
