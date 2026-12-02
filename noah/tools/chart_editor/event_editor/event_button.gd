@@ -6,17 +6,16 @@ var color: Color:
 	set(v):
 		$ColorPickerButton.color = v
 		color = v
-		
-		if track == 0:
-			$ColorPickerButton.disabled = true
-var track: int
+var track: int:
+	set(v):
+		track = v
+		%"Track Name".editable = track == 0
+		$ColorPickerButton.disabled = track == 0
+		$"Remove Track".disabled = track == 0
 var label: String:
 	set(v):
 		%"Track Name".text = v
 		%"Track Name".tooltip_text = v
-		
-		if track == 0:
-			%"Track Name".editable = false
 		
 		label = v
 

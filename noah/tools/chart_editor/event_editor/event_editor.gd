@@ -1,6 +1,7 @@
 extends ChartEditor
 
 var TRACK_BUTTON = load("uid://dguo6hi3l0pxv")
+var TWEEN_DISPLAY_PRELOAD: PackedScene = load("uid://bekwkae6mmr6i")
 
 var current_event_time: float
 var current_event_lane: int
@@ -9,8 +10,6 @@ func get_snapped_position() -> Vector2i:
 	return Vector2i(grid.get_grid_position(mouse_position, grid.grid_size * Vector2(conductor.numerator * conductor.denominator / chart_snap, 1)).floor())
 
 var highlighter: CodeHighlighter = CodeHighlighter.new()
-
-var TWEEN_DISPLAY_PRELOAD: PackedScene = load("uid://bekwkae6mmr6i")
 
 @onready var parameter_editor: PanelContainer = $"UI/Parameter Window/Parameter Editor"
 @onready var parameter_vbox: VBoxContainer = $"UI/Parameter Window/Parameter Editor/ScrollContainer/VBoxContainer"

@@ -999,7 +999,7 @@ func place_event(time: float, event: String, parameters: Array, track: int = 0, 
 		current_visible_events_L = max(min(L, current_visible_events_L), 0)
 		current_visible_events_R += 1
 	
-	load_section(song_position)
+	load_section()
 	return output
 
 # Returns the indexes of the new notes
