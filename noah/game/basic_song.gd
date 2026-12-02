@@ -176,19 +176,6 @@ func get_direction(direction: int) -> StringName:
 	return SING_DIRECTIONS[direction % SING_DIRECTIONS.size()]
 
 func _on_new_event(time: float, event_name: String, event_parameters: Array) -> void:
-	#match event_name:
-		#&"play_animation":
-			#var duration: float = -1
-			#if event_parameters.get(2) and !event_parameters[2].is_empty():
-				#duration = NoahTools.string_to_time(event_parameters[2])
-			#
-			#var context: Character.AnimContext = Character.AnimContext.SPECIAL
-			#
-			#if event_parameters.size() > 3 and not event_parameters[3].is_empty():
-				#context = Character.anim_context_from_string(event_parameters[3])
-			#
-			#get_tree().call_group(event_parameters[0], &"play_animation",
-			#event_parameters[1], context, true, duration)
 	var event: Event = Constants.find_event(event_name)
 	if event:
 		event.time = time

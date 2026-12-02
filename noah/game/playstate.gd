@@ -318,15 +318,6 @@ func score_note(hit_time: float) -> void:
 	song_stats.score += add
 	Signals.stats_changed.emit(song_stats)
 
-## Triggers built in event behavior and dispatches [member Signals.new_event]
-func basic_event(time: float, event_name: String, event_parameters: Array) -> void:
-	pass
-	#match event_name:
-		#&"camera_shake":
-			#if camera:
-				#camera.shake(int(event_parameters[0]), NoahTools.string_to_time(event_parameters[1]) / song_speed)
-
-
 ## Called when the song is finished. Saves scoring and changes scene to [member next_scene]
 func finished_song() -> void:
 	Signals.song_finished.emit()

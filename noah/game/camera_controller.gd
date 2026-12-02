@@ -229,7 +229,7 @@ func shake(amount: float, time: float) -> void:
 	noise.frequency = 2
 	
 	shake_time = time
-	shake_decay_rate = 1 / amount
+	shake_decay_rate = 1 / time
 	shake_strength = amount
 	shaking = true
 

@@ -14,16 +14,7 @@ var EVENT_EDITOR_SCENE: String = "uid://cq6xqods6w7lw"
 var START_MENU_SCENE: String = "uid://cmn3noo2keqes"
 var OPTIONS_MENU_SCENE: String = "uid://clg58h4buylla"
 
-#region Event Data
 var EVENT_PATHS: PackedStringArray = []
-var EVENT_DATA: Dictionary = {
-	"camera_shake": {
-		"parameters": ["Amount", "Duration"],
-		"texture": "res://addons/at-icons/animation/video_camera.svg",
-		"description": "Shakes the camera."
-	},
-}
-#endregion
 
 #region Transitions
 var DEFAULT_TRANSITION = &"down"
