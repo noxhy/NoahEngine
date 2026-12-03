@@ -18,7 +18,7 @@ func get_category() -> StringName:
 func do(scene: Node) -> void:
 	if scene is BasicSong:
 		var dur: float = NoahTools.string_to_time(duration) / scene.playstate.song_speed
-		if scene.camera and scene.playstate and should_do(dur):
+		if scene.camera and scene.playstate and should_do():
 			scene.camera.shake(amount, dur)
 
 func seek(seek_time: float, scene: Node) -> void:
