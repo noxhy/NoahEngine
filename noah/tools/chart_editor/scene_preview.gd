@@ -19,6 +19,7 @@ func load_scene(path: String):
 		current_scene.is_preview = true
 		sub_viewport.add_child(current_scene)
 		current_scene.playstate.is_preview = true
+		current_scene.playstate.current_note = EditorResources.chart.notes.size()
 	else:
 		if current_scene:
 			current_scene.queue_free()

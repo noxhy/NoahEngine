@@ -39,7 +39,8 @@ func seek(seek_time: float, scene: Node) -> void:
 			elif delta < dur:
 				var easing_packet: Array = NoahTools._tween_options[easing.to_lower()]
 				var cur_zoom: float = scene.camera.get_zoom() if scene.camera.get_direct() is Camera3D else scene.camera.get_zoom().x
-				var new_zoom: Vector2 = Vector2.ONE * Tween.interpolate_value(cur_zoom, zoom - cur_zoom, delta, dur, easing_packet[0], easing_packet[1])
+				var new_zoom: Vector2 = Vector2.ONE * Tween.interpolate_value(
+					cur_zoom, zoom - cur_zoom, delta, dur, easing_packet[0], easing_packet[1])
 				scene.camera.target_zoom = new_zoom
 				scene.camera.set_zoom(new_zoom)
 			else:
