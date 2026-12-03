@@ -1724,6 +1724,7 @@ func _on_metadata_window_updated_scroll_speed(speed: float) -> void:
 func _on_metadata_window_selected_time_change(time: float) -> void:
 	song_position = time
 	start_offset = 0
+	SoundManager.tool_mouse_click.play()
 	toggle_audios(true)
 
 func _on_metadata_window_add_time_change() -> void:
@@ -1734,6 +1735,7 @@ func _on_metadata_window_add_time_change() -> void:
 	
 	undo_redo.create_action("Created Time Change")
 	undo_redo.add_do_method(set_time_change.bind(song_position + start_offset, Vector3(conductor.tempo, conductor.numerator, conductor.denominator)))
+	undo_redo.add_do_method(SoundManager.tool_mouse_click.play)
 	undo_redo.add_undo_method(erase_callabe.bind(song_position + start_offset))
 	undo_redo.commit_action()
 	auto_save()
@@ -1746,6 +1748,7 @@ func _on_metadata_window_remove_time_change(time: float) -> void:
 	
 	undo_redo.create_action("Removed Time Change")
 	undo_redo.add_do_method(erase_callabe.bind(time))
+	undo_redo.add_do_method(SoundManager.tool_mouse_click.play)
 	undo_redo.add_undo_method(set_time_change.bind(time, conductor.time_changes[time]))
 	undo_redo.commit_action()
 	auto_save()
@@ -2090,6 +2093,7 @@ func set_time_change(time: float, time_change: Vector3) -> void:
 	upper_ui.time_change_window.update_stats()
 	var i: int = conductor.time_changes.keys().find(time)
 	upper_ui.time_change_window.option_button.select(i)
+	upper_ui.time_change_window._on_time_changes_item_selected(i, false)
 	upper_ui.time_change_window.current_time_change = i
 	
 	SoundManager.tool_note_place.play()

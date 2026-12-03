@@ -15,7 +15,7 @@ func update_stats() -> void:
 		%"Time Changes".add_item(format_time_change(i))
 		i += 1
 	
-	_on_time_changes_item_selected(0, false)
+	_on_time_changes_item_selected(wrapi(current_time_change, 0, EditorResources.song.time_changes.size()), false)
 
 func _on_time_changes_item_selected(index: int, emit: bool = true) -> void:
 	%"Remove Time Change".disabled = (index == 0)
