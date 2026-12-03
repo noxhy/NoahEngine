@@ -104,6 +104,8 @@ var paused: bool = false : set = set_paused
 
 var events_list: Array
 
+var is_preview: bool = false
+
 #region setters
 func set_paused(v: bool) -> void:
 	music.stream_paused = v
@@ -214,22 +216,23 @@ func _process(delta: float) -> void:
 				play(song_start_time)
 				song_starting = false
 		else:
-			GameManager.song_position = music.get_playback_position() + \
-					AudioServer.get_time_since_last_mix() - output_latency
-			
-			GameManager.conductor.offset = chart.offset
-			
-			# Idk how exactly this works I stole this code from sqirradotdev
-			position_delta = abs(position_lerp - GameManager.song_position)
-			position_lerp += delta * song_speed
-			
-			if delta > LAG_DELTA_COMPENSATION or sync_timer <= 0.0 or position_delta >= DELTA_LENIENCY * song_speed:
-				if position_delta >= 0.025 * song_speed:
-					position_lerp = GameManager.song_position
-				sync_timer = 0.5
-			
-			GameManager.song_position = position_lerp
-			sync_timer -= delta
+			if !is_preview:
+				GameManager.song_position = music.get_playback_position() + \
+						AudioServer.get_time_since_last_mix() - output_latency
+				
+				GameManager.conductor.offset = chart.offset
+				
+				# Idk how exactly this works I stole this code from sqirradotdev
+				position_delta = abs(position_lerp - GameManager.song_position)
+				position_lerp += delta * song_speed
+				
+				if delta > LAG_DELTA_COMPENSATION or sync_timer <= 0.0 or position_delta >= DELTA_LENIENCY * song_speed:
+					if position_delta >= 0.025 * song_speed:
+						position_lerp = GameManager.song_position
+					sync_timer = 0.5
+				
+				GameManager.song_position = position_lerp
+				sync_timer -= delta
 	
 	# Instead of before where I would do a linear search per section, a faster method
 	# would just be to iterate through as the song is playing, making it faster
@@ -247,7 +250,6 @@ func _process(delta: float) -> void:
 			var length: float = note[2]
 			var type: Variant = note[3]
 			
-			
 			Signals.note_creation_requested.emit(time, lane, length, type, GameManager.conductor.tempo)
 			current_note += 1
 	
@@ -258,7 +260,9 @@ func _process(delta: float) -> void:
 			var event_name: String = event[1]
 			var event_parameters: Array = event[2]
 			
-			print("(PlayState): Song Event: \"", event_name, "\" ", str(event_parameters))
+			if !is_preview:
+				print("(PlayState): Song Event: \"", event_name, "\" ", str(event_parameters))
+			
 			Signals.new_event.emit(time, event_name, event_parameters)
 			current_event += 1
 

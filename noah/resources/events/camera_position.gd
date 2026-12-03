@@ -26,7 +26,7 @@ func do(scene: Node) -> void:
 			var rate: float = scene.playstate.song_speed
 			var dur: float = NoahTools.string_to_time(duration) / rate
 			
-			if !should_do(max(dur, GameManager.conductor.seconds_per_step)):
+			if !should_do():
 				seek(GameManager.song_position, scene)
 				return
 			
@@ -64,9 +64,9 @@ func seek(seek_time: float, scene: Node) -> void:
 			# During event duration
 			elif delta < dur:
 				if scene.camera.is_valid_marker(marker):
-					var tween_packet: Array = NoahTools._tween_options[easing]
-					var position = Tween.interpolate_value(scene.camera.get_position(), marker.global_position, delta, dur, tween_packet[0], tween_packet[1])
-					var rotation = Tween.interpolate_value(scene.camera.get_rotation(), marker.global_rotation, delta, dur, tween_packet[0], tween_packet[1])
+					var tween_packet: Array = NoahTools._tween_options[easing.to_lower()]
+					var position = Tween.interpolate_value(scene.camera.get_position(), marker.global_position - scene.camera.get_position(), delta, dur, tween_packet[0], tween_packet[1])
+					var rotation = Tween.interpolate_value(scene.camera.get_rotation(), marker.global_rotation - scene.camera.get_rotation(), delta, dur, tween_packet[0], tween_packet[1])
 					scene.camera.snap_to(position, rotation)
 			# After Event
 			else:

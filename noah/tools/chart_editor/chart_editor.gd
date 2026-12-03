@@ -21,9 +21,12 @@ static var note_skin: NoteSkin:
 static var song_position: float = 0.0:
 	set(v):
 		song_position = v
-		GameManager.song_position = v
+		GameManager.song_position = v + start_offset
 ## Play offset of the song.
-static var start_offset: float = 0.0
+static var start_offset: float = 0.0:
+	set(v):
+		start_offset = v
+		GameManager.song_position = song_position + v
 ## Flag for whether the vocal waveforms should be visible
 static var vocal_waveforms: bool = false
 ## Flag for whether the instrumental waveform should be visible

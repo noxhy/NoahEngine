@@ -847,15 +847,12 @@ func hovering_check() -> void:
 # goes through the notes to and plays a hit sound when passed
 func note_hits() -> void:
 	var notes_list: Array = song_events
-	if notes_list.size() > 0:
+	if notes_list.size() > 0 and SettingsManager.data.chart_hit_sounds:
 		while (current_note < notes_list.size() and (notes_list[current_note][0] <= (song_position + start_offset))):
 			var note: Array = notes_list[current_note]
 			var song_time: float = song_position + start_offset
 			if song_time + conductor.seconds_per_step >= note[0] and song_time - conductor.seconds_per_step <= note[0]:
-				if SettingsManager.data.chart_hit_sounds:
-					SoundManager.tool_hit.play()
-				
-				Signals.emit_signal(&"new_event", note[0], note[1], note[2])
+				SoundManager.tool_hit.play()
 			
 			current_note += 1
 
