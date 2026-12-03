@@ -182,3 +182,4 @@ class EventRender extends Node:
 	func erase() -> void:
 		RenderingServer.free_rid(symbol_rid)
 		RenderingServer.free_rid(label_rid)
+		free()
