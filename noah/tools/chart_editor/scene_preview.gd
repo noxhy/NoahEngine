@@ -33,6 +33,7 @@ func _process(delta: float) -> void:
 
 func _on_about_to_popup() -> void:
 	load_scene(EditorResources.song.scene)
+	SoundManager.tool_open_window.play()
 
 
 func _on_close_requested() -> void:

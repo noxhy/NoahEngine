@@ -665,7 +665,7 @@ func load_song(song: Song, difficulty: Variant = null):
 	$"UI/LoadedSong error".visible = false
 	if !ResourceLoader.exists(song.events):
 		var path: String = song.resource_path.get_base_dir().path_join('events.tres')
-		print("doesn't exist, saving at ", path)
+		print("(%s) events file doesn't exist, saving at " % name, path)
 		NoahTools.save_resource(ChartEvents.new(), path)
 		song.events = path
 	

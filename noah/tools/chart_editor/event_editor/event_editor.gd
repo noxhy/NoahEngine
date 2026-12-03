@@ -994,10 +994,6 @@ func display_parameters(i: int = -1) -> void:
 		
 		# Input Control
 		var value = NoahTools.array_get(event_parameters, j, "")
-		# Default value handling
-		if value is String and value.is_empty():
-			value = event.get(parameter_data.name)
-		
 		var input_control: Control
 		var type: Variant.Type = parameter_data.type
 		match type:
