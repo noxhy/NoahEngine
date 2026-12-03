@@ -27,7 +27,6 @@ offset_bottom = 40.0
 mouse_target = true
 
 [node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=321597297]
-disable_3d = true
 own_world_3d = true
 handle_input_locally = false
 oversampling = false

@@ -555,6 +555,11 @@ func place_notes(events: Array) -> Array:
 			indices.append(i)
 	
 	indices.sort()
+	if indices.size() == 1:
+		display_parameters(indices.back())
+	else:
+		display_parameters()
+	
 	return indices
 
 func remove_notes(events: Array) -> void:

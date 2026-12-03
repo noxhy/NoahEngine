@@ -483,7 +483,7 @@ func update_conductor():
 ## Sets the offset of the play marker.
 @warning_ignore("shadowed_variable")
 func set_start_offset(grid_position: Vector2):
-	var time: float = grid_position_to_time(grid_position)
+	var time: float = grid_position_to_time(grid_position, true)
 	time += conductor.get_change_time_at(song_position + start_offset)
 	time += conductor.offset
 	start_offset = time - song_position
