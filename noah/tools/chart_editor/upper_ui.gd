@@ -20,6 +20,7 @@ class_name ChartEditorUpperUI
 @onready var history_window: Window = %"History Window"
 @onready var song_name_label: Label = $"HBoxContainer/Song Name Label"
 @onready var time_change_window: Window = %"Time Change Editor"
+@onready var scene_preview_window: Window = %"Scene Preview"
 
 
 # Called when the node enters the scene tree for the first time.
@@ -75,6 +76,11 @@ func _ready() -> void:
 	
 	time_change_window.close_requested.connect(func():
 		window_button.get_popup().set_item_checked(4, false)
+		SoundManager.tool_close_window.play()
+	)
+	
+	scene_preview_window.close_requested.connect(func():
+		window_button.get_popup().set_item_checked(5, false)
 		SoundManager.tool_close_window.play()
 	)
 	
@@ -502,6 +508,7 @@ func file_button_item_pressed(id):
 		
 		_:
 			print("id: ", id)
+
 
 func open_open_file_window():
 	chart_editor.can_chart = false

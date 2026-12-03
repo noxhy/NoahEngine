@@ -159,6 +159,7 @@ func _ready() -> void:
 	note_renderer.chart_editor = self
 	event_renderer.chart_editor = self
 	$"UI/LoadedSong error".visible = not EditorResources.song
+	upper_ui.scene_preview_window.chart_editor = self
 	
 	if EditorResources.song:
 		load_song(EditorResources.song, EditorResources.difficulty)
@@ -1273,6 +1274,8 @@ func _on_conductor_new_beat(current_beat: int, measure_relative: int) -> void:
 		update_waveforms(song_position)
 		
 		lower_ui.beat_label.text = str("Beat: ", current_beat + 1)
+	
+	Signals.emit_signal(&"conductor_beat_hit", current_beat, measure_relative)
 
 
 func _on_conductor_new_step(current_step: int, measure_relative: int) -> void:
@@ -1281,6 +1284,8 @@ func _on_conductor_new_step(current_step: int, measure_relative: int) -> void:
 	
 	if EditorResources.chart:
 		lower_ui.step_label.text = str("Step: ", current_step + 1)
+	
+	Signals.emit_signal(&"conductor_step_hit", current_step, measure_relative)
 
 
 func _on_conductor_new_tempo(_tempo: float) -> void:
@@ -1412,6 +1417,7 @@ func window_button_item_pressed(id) -> void:
 		2: upper_ui.window_button.get_popup().set_item_checked(id, toggle_window_visibility(upper_ui.note_type_window))
 		3: upper_ui.window_button.get_popup().set_item_checked(id, toggle_window_visibility(upper_ui.audios_window))
 		4: upper_ui.window_button.get_popup().set_item_checked(id, toggle_window_visibility(upper_ui.time_change_window))
+		5: upper_ui.window_button.get_popup().set_item_checked(id, toggle_window_visibility(upper_ui.scene_preview_window))
 
 func toggle_window_visibility(window: Window) -> bool:
 	

@@ -25,6 +25,7 @@ func _ready() -> void:
 	upper_ui.edit_button.get_popup().set_item_disabled(upper_ui.edit_button.get_popup().get_item_index(14), true)
 	
 	upper_ui.window_button.get_popup().set_item_disabled(2, true)
+	upper_ui.window_button.get_popup().set_item_disabled(4, true)
 	
 	# Syntax Highlighting
 	highlighter.number_color = Color("#a1ffe0")
@@ -846,12 +847,15 @@ func hovering_check() -> void:
 # goes through the notes to and plays a hit sound when passed
 func note_hits() -> void:
 	var notes_list: Array = song_events
-	if notes_list.size() > 0 and SettingsManager.data.chart_hit_sounds:
+	if notes_list.size() > 0:
 		while (current_note < notes_list.size() and (notes_list[current_note][0] <= (song_position + start_offset))):
 			var note: Array = notes_list[current_note]
 			var song_time: float = song_position + start_offset
 			if song_time + conductor.seconds_per_step >= note[0] and song_time - conductor.seconds_per_step <= note[0]:
-				SoundManager.tool_hit.play()
+				if SettingsManager.data.chart_hit_sounds:
+					SoundManager.tool_hit.play()
+				
+				Signals.emit_signal(&"new_event", note[0], note[1], note[2])
 			
 			current_note += 1
 
