@@ -18,7 +18,9 @@ func get_category() -> StringName:
 
 func do(scene: Node) -> void:
 	if scene:
-		scene.get_node(node_path).set(property, value)
+		var node = scene.get_node(node_path)
+		if property in node:
+			node.set(property, value)
 
 func seek(seek_time: float, scene: Node) -> void:
 	do(scene)
