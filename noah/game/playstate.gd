@@ -251,17 +251,16 @@ func _process(delta: float) -> void:
 			Signals.note_creation_requested.emit(time, lane, length, type, GameManager.conductor.tempo)
 			current_note += 1
 	
-	if music.playing:
-		if !events_list.is_empty():
-			while current_event < events_list.size() and events_list[current_event][0] <= GameManager.song_position:
-				var event = events_list[current_event]
-				var time: float = event[0]
-				var event_name: String = event[1]
-				var event_parameters: Array = event[2]
-				
-				print("(PlayState): Song Event: \"", event_name, "\" ", str(event_parameters))
-				Signals.new_event.emit(time, event_name, event_parameters)
-				current_event += 1
+	if !events_list.is_empty():
+		while current_event < events_list.size() and events_list[current_event][0] <= GameManager.song_position:
+			var event = events_list[current_event]
+			var time: float = event[0]
+			var event_name: String = event[1]
+			var event_parameters: Array = event[2]
+			
+			print("(PlayState): Song Event: \"", event_name, "\" ", str(event_parameters))
+			Signals.new_event.emit(time, event_name, event_parameters)
+			current_event += 1
 
 ## Starts the song at a given time.
 func start_song(time: float = 0.0, skip_countdown: bool = false) -> void:

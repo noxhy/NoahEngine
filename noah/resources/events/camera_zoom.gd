@@ -21,7 +21,7 @@ func do(scene: Node) -> void:
 		if scene.camera:
 			var new_zoom: Vector2 = Vector2.ONE * zoom
 			var zoom_time: float = NoahTools.string_to_time(duration) / scene.playstate.song_speed
-			if !should_do(zoom_time):
+			if !should_do():
 				seek(GameManager.song_position, scene)
 			
 			if easing.to_lower() == "classic":

@@ -25,7 +25,7 @@ func _ready() -> void:
 	upper_ui.edit_button.get_popup().set_item_disabled(upper_ui.edit_button.get_popup().get_item_index(14), true)
 	
 	upper_ui.window_button.get_popup().set_item_disabled(2, true)
-	upper_ui.window_button.get_popup().set_item_disabled(4, true)
+	upper_ui.window_button.get_popup().set_item_disabled(5, false)
 	
 	# Syntax Highlighting
 	highlighter.number_color = Color("#a1ffe0")

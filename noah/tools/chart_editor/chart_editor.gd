@@ -1275,7 +1275,8 @@ func _on_conductor_new_beat(current_beat: int, measure_relative: int) -> void:
 		
 		lower_ui.beat_label.text = str("Beat: ", current_beat + 1)
 	
-	Signals.emit_signal(&"conductor_beat_hit", current_beat, measure_relative)
+	if music.playing:
+		Signals.emit_signal(&"conductor_beat_hit", current_beat, measure_relative)
 
 
 func _on_conductor_new_step(current_step: int, measure_relative: int) -> void:
@@ -1285,7 +1286,8 @@ func _on_conductor_new_step(current_step: int, measure_relative: int) -> void:
 	if EditorResources.chart:
 		lower_ui.step_label.text = str("Step: ", current_step + 1)
 	
-	Signals.emit_signal(&"conductor_step_hit", current_step, measure_relative)
+	if music.playing:
+		Signals.emit_signal(&"conductor_step_hit", current_step, measure_relative)
 
 
 func _on_conductor_new_tempo(_tempo: float) -> void:

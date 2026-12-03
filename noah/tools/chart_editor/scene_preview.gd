@@ -21,7 +21,9 @@ func load_scene(path: String):
 
 func _process(delta: float) -> void:
 	if visible and current_scene and current_scene.get_viewport():
-		current_scene.playstate.current_event = chart_editor.current_note - 1
+		if !chart_editor.music.playing:
+			current_scene.playstate.current_event = chart_editor.current_note - 1
+		
 		texture_rect.texture = current_scene.get_viewport().get_texture()
 
 func _on_about_to_popup() -> void:
