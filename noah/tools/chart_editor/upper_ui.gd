@@ -211,6 +211,10 @@ func setup_shortcuts():
 	shortcut = shortcut_from_keys([KEY_T])
 	shortcut.events[0].alt_pressed = true
 	set_popup_shortcut(window_button, 4, shortcut)
+	
+	shortcut = shortcut_from_keys([KEY_S])
+	shortcut.events[0].alt_pressed = true
+	set_popup_shortcut(window_button, 5, shortcut)
 	#endregion
 	
 	#region test button

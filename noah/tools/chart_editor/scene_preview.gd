@@ -32,8 +32,8 @@ func _process(delta: float) -> void:
 		texture_rect.texture = current_scene.get_viewport().get_texture()
 
 func _on_about_to_popup() -> void:
-	load_scene(EditorResources.song.scene)
 	SoundManager.tool_open_window.play()
+	load_scene(EditorResources.song.scene)
 
 
 func _on_close_requested() -> void:
