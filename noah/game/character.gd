@@ -131,7 +131,7 @@ func _on_animation_finished():
 
 ## Plays an animation with the given [enum AnimContext]. Setting [param restart] to [code]true[/code] will replay the animation from the beginning.
 ## Setting a [param time] will make the animation play within the given time.
-func play_animation(anim_id: StringName = &"", context: AnimContext = AnimContext.NONE, restart: bool = true, time: float = -1.0):
+func play_animation(anim_id: StringName = &"", context: AnimContext = AnimContext.NONE, restart: bool = true, time: float = 0):
 	if process_mode == Node.PROCESS_MODE_DISABLED or current_context == AnimContext.LOCKED or !animation_player:
 		return
 	
@@ -160,10 +160,10 @@ func play_animation(anim_id: StringName = &"", context: AnimContext = AnimContex
 	if animation_player is AnimationPlayer: #for anim players we have to ignore a few things
 		animation_player.play(anim_id)
 		if restart:
-			animation_player.seek(0, true)
+			animation_player.seek(time, true)
 		
 		var current_anim: Animation = animation_player.get_animation(anim_id)
-		set_sing_timer(current_anim.length)
+		set_sing_timer(current_anim.length - time)
 		return
 #endregion
 	
@@ -184,7 +184,12 @@ func play_animation(anim_id: StringName = &"", context: AnimContext = AnimContex
 		if not raw_atlas:
 			return
 		
-		set_sing_timer(animation_player.get_symbol_length() / raw_atlas.get_framerate())
+		if restart:
+			var t: float = time * raw_atlas.get_framerate()
+			animation_player.frame = floori(t)
+			animation_player.frame_progress = fmod(t, 1.0)
+		
+		set_sing_timer(animation_player.get_symbol_length() / raw_atlas.get_framerate() - time)
 		return
 #endregion
 	
@@ -193,16 +198,12 @@ func play_animation(anim_id: StringName = &"", context: AnimContext = AnimContex
 	var frame_count: int = animation_player.sprite_frames.get_frame_count(animation_name)
 	holding = false
 	
-	if time >= 0:
-		# Calculates the speed it would need to go at the time requested
-		animation_player.play(animation_name, animation_speed / (frame_count * time))
-		set_sing_timer(time)
-	else:
-		animation_player.play(animation_name, 1)
-		set_sing_timer(frame_count / animation_speed)
-	
+	animation_player.play(animation_name, 1)
 	if restart:
-		animation_player.set_frame_and_progress(0, 0)
+		var t: float = time * animation_speed
+		animation_player.set_frame_and_progress(floori(t), fmod(t, 1.0))
+	
+	set_sing_timer(frame_count / animation_speed - time)
 	
 	if offsets.has(animation_name):
 		var offsets_to_use = offsets[animation_name]
@@ -214,7 +215,6 @@ func play_animation(anim_id: StringName = &"", context: AnimContext = AnimContex
 			animation_player.position.x = offsets_to_use.x
 			animation_player.position.y = offsets_to_use.y
 #endregion
-
 
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
