@@ -90,7 +90,7 @@ static func write_snd_to_zip(zip: ZIPPacker, file_name: String, snd_path: String
 static func write_resource_to_zip(zip: ZIPPacker, file_name: String, resource: Resource):
 	if file_name.get_extension().is_empty():
 		file_name = file_name + '.res'
-
+	
 	ResourceSaver.save(resource, TEMP_RESOURCE)
 	
 	zip.start_file(file_name)

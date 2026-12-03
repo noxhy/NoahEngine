@@ -286,7 +286,6 @@ func file_button_item_pressed(id):
 					file.close()
 					temp_song.instrumental = inst_path
 				
-				
 				var vocal_paths: Array[String] = []
 				var idx: int = 0
 				for key: String in misc_data.get('vocal_keys', []):
@@ -313,7 +312,16 @@ func file_button_item_pressed(id):
 				
 				temp_song.artist = misc_data.get('artist', 'unknown')
 				temp_song.charter = misc_data.get('charter', 'unknown')
-				temp_song.tempo = misc_data.get('tempo', 60)
+				var time_changes: Dictionary[float, Vector3] = {}
+				var temp: Dictionary = misc_data.get('time_changes', {})
+				for key in temp:
+					var fake_vector: String = temp[key]
+					fake_vector = fake_vector.trim_prefix('(').trim_suffix(')')
+					var split: PackedFloat64Array = fake_vector.split_floats(',')
+					time_changes[float(key)] = Vector3(split[0], split[1], split[2])
+				
+				temp_song.time_changes = time_changes
+				temp_song.strumlines = misc_data.get('strumlines', {})
 				temp_song.title = misc_data.get('title', 'unknown')
 				
 				reader.close()
@@ -357,7 +365,7 @@ func file_button_item_pressed(id):
 						inst_path = ResourceUID.uid_to_path(inst_path)
 					
 					var _key = inst_path.get_extension() if OS.has_feature("editor") else 'res'
-					
+					inst_key = _key
 					ZipTools.write_snd_to_zip(zip, 'Inst.' + inst_key, inst_path)
 				
 				var idx: int = 0
@@ -377,11 +385,15 @@ func file_button_item_pressed(id):
 						chart_keys.append(diff)
 						ZipTools.write_resource_to_zip(zip, 'charts/' + diff, Chart.load(chart, EditorResources.song))
 				
-				
 				misc_data.set('artist', EditorResources.song.artist)
 				misc_data.set('charter', EditorResources.song.charter)
 				misc_data.set('title', EditorResources.song.title)
-				misc_data.set('tempo', EditorResources.song.tempo)
+				misc_data.set('time_changes', EditorResources.song.time_changes)
+				var strumlines: Array = []
+				for strumline in EditorResources.strumlines:
+					strumlines.append(strumline.to_dict())
+				
+				misc_data.set('strumlines', strumlines)
 				misc_data.set('vocal_keys', vocal_keys)
 				misc_data.set('chart_keys', chart_keys)
 				misc_data.set('inst_key', inst_key)
