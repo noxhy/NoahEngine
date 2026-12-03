@@ -2046,6 +2046,7 @@ func time_marker_gui_input(input: InputEvent, time_change_i: int, rect: ColorRec
 				var time: float = conductor.time_changes.keys()[time_change_i]
 				var i: int = conductor.time_changes.keys().find(time)
 				upper_ui.time_change_window.option_button.select(i)
+				upper_ui.time_change_window._on_time_changes_item_selected(i, false)
 				upper_ui.time_change_window.current_time_change = i
 				open_popup()
 	
