@@ -1012,10 +1012,10 @@ func display_parameters(i: int = -1) -> void:
 			TYPE_FLOAT:
 				input_control = SpinBox.new()
 				if input_control is SpinBox:
-					input_control.value = float(value)
 					input_control.allow_greater = true
 					input_control.allow_lesser = true
 					input_control.step = 0.001
+					input_control.value = float(value)
 					var change_value: Callable = func(new: float) -> void:
 						song_events[i][2][j] = new
 						auto_save()
@@ -1026,10 +1026,10 @@ func display_parameters(i: int = -1) -> void:
 			TYPE_INT:
 				input_control = SpinBox.new()
 				if input_control is SpinBox:
-					input_control.value = int(value)
 					input_control.allow_greater = true
 					input_control.allow_lesser = true
 					input_control.step = 1
+					input_control.value = int(value)
 					input_control.rounded = true
 					var change_value: Callable = func(new: int) -> void:
 						song_events[i][2][j] = new
