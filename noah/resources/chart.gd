@@ -302,6 +302,8 @@ static func convert_psych(data:Dictionary, song: Song, _events:Array = [], v1:bo
 					
 					j[1] = char_group
 					j[2] = anim
+					j[3] = "0s"
+					j[4] = "special"
 				"Set Property":
 					if j[1] == 'defaultCamZoom':
 						j[0] = 'psych_camera_zoom'
@@ -433,7 +435,7 @@ static func convert_vslice(data:Dictionary, song: Song, meta: Dictionary, diff: 
 				_:
 					char_group = 'enemy'
 			
-			parameters = [char_group, i.v.anim]
+			parameters = [char_group, i.v.anim, "0s", "special"]
 		
 		event_data.append([time, event_name, parameters])
 	
