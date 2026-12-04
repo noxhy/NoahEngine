@@ -3,9 +3,8 @@ extends Node
 class_name PlayState
 ## Core Node that handles creating the Music and handling gameplay elements.
 
-const LAG_DELTA_COMPENSATION: float = 1.0 / 30.0
 const RESYNC_WEIGHT: float = 42
-const DELTA_LENIENCY: float = 0.01
+const DELTA_LENIENCY: float = 0.04
 
 ## The skin that decides the [b]Countdown, Pause Menu, and Combo Sprites[/b]
 ## [br][br]If [code]null[/code], dev skin will be used.
@@ -169,6 +168,7 @@ func _ready() -> void:
 	music.stream = AudioStreamSynchronized.new()
 	music.stream.stream_count = song.vocals.size() + 1
 	music.stream.set_sync_stream(0, SoundManager.get_stream(song.instrumental))
+	song_speed = SettingsManager.data.song_speed
 	
 	var idx: int = 1
 	for stream in song.vocals:
@@ -227,8 +227,12 @@ func _process(delta: float) -> void:
 				position_delta = abs(position_lerp - GameManager.song_position)
 				position_lerp += delta * song_speed
 				
-				if delta > LAG_DELTA_COMPENSATION or sync_timer <= 0.0 or position_delta >= DELTA_LENIENCY * song_speed:
+				if sync_timer <= 0.0 or position_delta >= DELTA_LENIENCY:
+					if position_delta > 0:
+						print("(%s) Resyncing song position: %d" % [name, position_delta])
+					
 					position_lerp = NoahTools.fps_lerp(position_lerp, GameManager.song_position, RESYNC_WEIGHT, delta)
+					#position_lerp = GameManager.song_position
 					sync_timer = 0.5
 				
 				GameManager.song_position = position_lerp
@@ -300,6 +304,7 @@ func play(time: float = 0.0) -> void:
 	music.play(time)
 	if not song_started:
 		Signals.song_start.emit()
+	
 	song_started = true
 
 func seek(time: float) -> void:
@@ -311,7 +316,6 @@ func seek(time: float) -> void:
 	GameManager.song_position = time
 	current_note = NoahTools.bsearch_note_data_left_range(chart.notes, time)
 	current_event = NoahTools.bsearch_note_data_left_range(events_list, time)
-	
 
 ## Handles adding score based off the time the player hit a note
 func score_note(hit_time: float) -> void:
