@@ -179,4 +179,3 @@ class NoteRender extends Node:
 		RenderingServer.free_rid(symbol_rid)
 		RenderingServer.free_rid(tail_rid)
 		RenderingServer.free_rid(label_rid)
-		free()
