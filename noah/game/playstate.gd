@@ -75,9 +75,6 @@ var position_delta: float = 0.0
 ## The song position by accumulated deltatime
 var position_lerp: float = 0.0
 
-## A timer that checks every [code]0.5[/code] if [member position_lerp] has desynced and to resync.
-var sync_timer: float = 0.0
-
 ## Is true when the song is starting and playing the [b]Countdown[b]
 var song_starting:bool = false
 
@@ -227,16 +224,14 @@ func _process(delta: float) -> void:
 				position_delta = abs(position_lerp - GameManager.song_position)
 				position_lerp += delta * song_speed
 				
-				if sync_timer <= 0.0 or position_delta >= DELTA_LENIENCY:
+				if position_delta >= DELTA_LENIENCY:
 					if position_delta > 0:
-						print("(%s) Resyncing song position: %d" % [name, position_delta])
+						print("(%s) Resyncing song position: %d" % [name, position_delta * 1000])
 					
 					position_lerp = NoahTools.fps_lerp(position_lerp, GameManager.song_position, RESYNC_WEIGHT, delta)
 					#position_lerp = GameManager.song_position
-					sync_timer = 0.5
 				
 				GameManager.song_position = position_lerp
-				sync_timer -= delta
 	
 	# Instead of before where I would do a linear search per section, a faster method
 	# would just be to iterate through as the song is playing, making it faster
