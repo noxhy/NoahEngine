@@ -4,6 +4,7 @@ class_name PlayState
 ## Core Node that handles creating the Music and handling gameplay elements.
 
 const LAG_DELTA_COMPENSATION: float = 1.0 / 30.0
+const RESYNC_WEIGHT: float = 42
 const DELTA_LENIENCY: float = 0.01
 
 ## The skin that decides the [b]Countdown, Pause Menu, and Combo Sprites[/b]
@@ -227,8 +228,7 @@ func _process(delta: float) -> void:
 				position_lerp += delta * song_speed
 				
 				if delta > LAG_DELTA_COMPENSATION or sync_timer <= 0.0 or position_delta >= DELTA_LENIENCY * song_speed:
-					if position_delta >= 0.025 * song_speed:
-						position_lerp = GameManager.song_position
+					position_lerp = NoahTools.fps_lerp(position_lerp, GameManager.song_position, RESYNC_WEIGHT, delta)
 					sync_timer = 0.5
 				
 				GameManager.song_position = position_lerp
