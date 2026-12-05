@@ -9,6 +9,8 @@ var current_controller: int = -1
 
 var manual_pause: bool = false
 func _notification(what: int) -> void:
+	if not is_inside_tree():
+		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		if !get_tree().paused:
 			if OS.is_debug_build():
