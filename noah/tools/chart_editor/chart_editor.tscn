@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://ocjrud8madj7" path="res://noah/tools/chart_editor/chart_editor.gd" id="1_ugmsy"]
 [ext_resource type="Script" uid="uid://b1blhjns06ilt" path="res://noah/conductor.gd" id="2_dontb"]
 [ext_resource type="PackedScene" uid="uid://dmjgk2qf3nl2i" path="res://noah/tools/chart_editor/grid.tscn" id="2_i6pv1"]
+[ext_resource type="Script" uid="uid://bhmt3ud8q0te1" path="res://noah/tools/chart_editor/chart_note_renderer.gd" id="3_5be8r"]
+[ext_resource type="Script" uid="uid://cvv38kf7dqxs0" path="res://noah/tools/chart_event_renderer.gd" id="5_vkl47"]
 [ext_resource type="PackedScene" uid="uid://s3uvtxiv1wo4" path="res://noah/tools/chart_editor/minimap.tscn" id="10_kpohl"]
 [ext_resource type="Theme" uid="uid://b1gv0wfdmojbx" path="res://noah/tools/themes/tool.res" id="17_75w6f"]
 [ext_resource type="PackedScene" uid="uid://bx3kdd0dt1kkw" path="res://noah/tools/chart_editor/lower_ui.tscn" id="17_sxrev"]
@@ -10,11 +12,9 @@
 [ext_resource type="Texture2D" uid="uid://o8cl6odqirwp" path="res://noah/assets/genericBG.png" id="19_2ab3f"]
 [ext_resource type="Material" uid="uid://b87ibevalpejo" path="res://noah/shaders/generic_big_mat.tres" id="19_almg3"]
 [ext_resource type="Script" uid="uid://mrj70uiannhy" path="res://noah/tools/chart_editor/tool_tip.gd" id="19_ym35o"]
-[ext_resource type="FontFile" uid="uid://ede277aql5vu" path="res://noah/assets/fonts/primary_font.ttf" id="20_4y0c1"]
 [ext_resource type="Script" uid="uid://dn04gjsh1koqp" path="res://noah/tools/chart_editor/loaded_song_error.gd" id="21_et4bh"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_8qav3"]
-font = ExtResource("20_4y0c1")
 font_size = 24
 font_color = Color(0.7806942, 4.548356e-06, 4.813075e-07, 1)
 outline_size = 2
@@ -45,7 +45,7 @@ follow_viewport = false
 
 [node name="Grid" parent="Grid Layer/Parallax2D" unique_id=101824295 instance=ExtResource("2_i6pv1")]
 unique_name_in_owner = true
-grid_size = Vector2(36, 36)
+grid_size = Vector2(24, 24)
 columns = 10
 grid_color = Color(0.114, 0.133, 0.161, 1)
 event_column_color = Color(0.2071459, 0.23626423, 0.2815594, 0.26666668)
@@ -59,6 +59,14 @@ follow_viewport_enabled = true
 [node name="Notes Layer" type="CanvasLayer" parent="." unique_id=1790758764]
 layer = 2
 follow_viewport_enabled = true
+
+[node name="ChartNoteRenderer" type="Node2D" parent="Notes Layer" unique_id=588743046]
+script = ExtResource("3_5be8r")
+metadata/_custom_type_script = "uid://bhmt3ud8q0te1"
+
+[node name="ChartEventRenderer" type="Node2D" parent="Notes Layer" unique_id=2067042263]
+script = ExtResource("5_vkl47")
+metadata/_custom_type_script = "uid://cvv38kf7dqxs0"
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=876802818]
 layer = 10

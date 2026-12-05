@@ -2,9 +2,11 @@ extends Window
 
 signal selected_time_change(time: float)
 signal add_time_change
-signal remove_time_change
+signal remove_time_change(time: float)
 
 var current_time_change: int = -1
+
+@onready var option_button = %"Time Changes"
 
 func update_stats() -> void:
 	%"Time Changes".clear()
@@ -13,7 +15,7 @@ func update_stats() -> void:
 		%"Time Changes".add_item(format_time_change(i))
 		i += 1
 	
-	_on_time_changes_item_selected(0, false)
+	_on_time_changes_item_selected(wrapi(current_time_change, 0, EditorResources.song.time_changes.size()), false)
 
 func _on_time_changes_item_selected(index: int, emit: bool = true) -> void:
 	%"Remove Time Change".disabled = (index == 0)
@@ -35,19 +37,18 @@ func _on_remove_time_change_pressed() -> void:
 	var time_changes: Dictionary = EditorResources.song.time_changes
 	var time: float = time_changes.keys()[current_time_change]
 	
-	EditorResources.song.time_changes.erase(time)
 	%"Time Changes".remove_item(current_time_change)
 	%"Time Changes".select(current_time_change - 1)
 	_on_time_changes_item_selected(current_time_change - 1)
 	
-	emit_signal(&"remove_time_change")
+	emit_signal(&"remove_time_change", time)
 
 ## Formats the time changes into a readable format
 func format_time_change(index: int) -> String:
 	var time_changes: Dictionary[float, Vector3] = EditorResources.song.time_changes
 	var time: float = time_changes.keys()[index]
 	var time_change: Vector3 = time_changes[time]
-	return str(NoahTools.format_time(time), " - BPM: ", time_change.x, " in ", int(time_change.y), "/", int(time_change.z))
+	return str(NoahTools.format_time(time), " - BPM: ", snappedf(time_change.x, 0.001), " in ", int(time_change.y), "/", int(time_change.z))
 
 func _on_tempo_value_changed(value: float) -> void:
 	var time: float = EditorResources.song.time_changes.keys()[current_time_change]

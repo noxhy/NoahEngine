@@ -57,7 +57,6 @@ func display() -> void:
 	add_custom_root.set_text(0, "Add new type")
 
 func get_note_texture(type: String) -> Texture2D:
-	
 	var anim = str(Constants.NOTE_TYPES.get(type, ""), "right")
 	if noteskin.notes_texture.has_animation(anim):
 		return noteskin.notes_texture.get_frame_texture(anim, 0)
@@ -135,7 +134,8 @@ func item_editted() -> void:
 
 func button_clicked(item: TreeItem, column: int, id: int, mouse_button: int) -> void:
 	item.free()
-	SoundManager.tool_close_window.play()
+	SoundManager.play_sound_once("uid://pf0s6po5fbhh") #todo make proper handler
+	#SoundManager.tool_close_window.play()
 
 func item_selected() -> void:
 	var ret = tree.get_selected().get_text(0)

@@ -2,35 +2,61 @@
 
 [ext_resource type="Theme" uid="uid://b1gv0wfdmojbx" path="res://noah/tools/themes/tool.res" id="1_mysbr"]
 [ext_resource type="Script" uid="uid://bjk501es4qmnv" path="res://noah/tools/chart_editor/event_editor/event_button.gd" id="2_tjtdw"]
+[ext_resource type="Texture2D" uid="uid://bnux82mhypuo8" path="res://addons/at-icons/node/selection_square.svg" id="3_fh5dq"]
 [ext_resource type="Texture2D" uid="uid://bgaokgo4ivbwr" path="res://addons/at-icons/node/trash_can.svg" id="3_hdi5e"]
 
-[node name="Event Button" type="HBoxContainer" unique_id=1905633154]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hdi5e"]
+content_margin_left = 2.0
+content_margin_right = 2.0
+bg_color = Color(0.18753737, 0.21605718, 0.25883693, 1)
+border_color = Color(0.115499996, 0.132, 0.15949999, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 3
+anti_aliasing = false
+
+[node name="Event Button" type="PanelContainer" unique_id=825718357]
 offset_right = 256.0
-offset_bottom = 43.0
+offset_bottom = 38.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
-focus_behavior_recursive = 1
 theme = ExtResource("1_mysbr")
-theme_override_constants/separation = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hdi5e")
 script = ExtResource("2_tjtdw")
 
-[node name="Track Name" type="LineEdit" parent="." unique_id=566164500]
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=845707692]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="ColorPickerButton" type="ColorPickerButton" parent="HBoxContainer" unique_id=1599802536]
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+text = " "
+edit_alpha = false
+edit_intensity = false
+
+[node name="Track Name" type="LineEdit" parent="HBoxContainer" unique_id=566164500]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
 placeholder_text = "Track Name"
-editable = false
-context_menu_enabled = false
-emoji_menu_enabled = false
-shortcut_keys_enabled = false
-middle_mouse_paste_enabled = false
-selecting_enabled = false
-deselect_on_focus_loss_enabled = false
-drag_and_drop_selection_enabled = false
 icon_expand_mode = 1
 
-[node name="Remove Track" type="Button" parent="." unique_id=630049615]
-custom_minimum_size = Vector2(12, 36)
+[node name="Select Track" type="Button" parent="HBoxContainer" unique_id=393267155]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+tooltip_text = "Selects all events within this track."
+text = "  "
+icon = ExtResource("3_fh5dq")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Remove Track" type="Button" parent="HBoxContainer" unique_id=630049615]
+custom_minimum_size = Vector2(8, 0)
 layout_mode = 2
 size_flags_horizontal = 8
 tooltip_text = "Deletes this event track from the chart
@@ -40,4 +66,7 @@ icon = ExtResource("3_hdi5e")
 icon_alignment = 1
 expand_icon = true
 
-[connection signal="pressed" from="Remove Track" to="." method="_on_remove_track_pressed"]
+[connection signal="color_changed" from="HBoxContainer/ColorPickerButton" to="." method="_on_color_picker_button_color_changed"]
+[connection signal="text_submitted" from="HBoxContainer/Track Name" to="." method="_on_track_name_text_submitted"]
+[connection signal="pressed" from="HBoxContainer/Select Track" to="." method="_on_select_track_pressed"]
+[connection signal="pressed" from="HBoxContainer/Remove Track" to="." method="_on_remove_track_pressed"]

@@ -268,7 +268,10 @@ static func convert_psych(data:Dictionary, song: Song, _events:Array = [], v1:bo
 					_:
 						note.append(j[3])
 			else:
-				note.append("")
+				if i.get("altAnim", false):
+					note.append('alt_prefix')
+				else:
+					note.append("")
 			
 			note_data.append(note)
 		
@@ -299,6 +302,8 @@ static func convert_psych(data:Dictionary, song: Song, _events:Array = [], v1:bo
 					
 					j[1] = char_group
 					j[2] = anim
+					j[3] = "0s"
+					j[4] = "special"
 				"Set Property":
 					if j[1] == 'defaultCamZoom':
 						j[0] = 'psych_camera_zoom'
@@ -308,8 +313,8 @@ static func convert_psych(data:Dictionary, song: Song, _events:Array = [], v1:bo
 					var new_speed = float(j[1]) * chart.scroll_speed
 					j[1] = str(new_speed)
 					
-			if EVENT_NAMES.has(j[0]):
-				j[0] = EVENT_NAMES.get(j[0])
+			if EVENT_PATHS.has(j[0]):
+				j[0] = EVENT_PATHS.get(j[0])
 			
 			# Creates the event
 			# j[0] is the event name, j[1]/j[2] is the event parameters
@@ -406,8 +411,8 @@ static func convert_vslice(data:Dictionary, song: Song, meta: Dictionary, diff: 
 		var parameters = []
 		
 		var event_name = event
-		if EVENT_NAMES.has(event):
-			event_name = EVENT_NAMES.get(event)
+		if EVENT_PATHS.has(event):
+			event_name = EVENT_PATHS.get(event)
 		
 		if i.v is Dictionary:
 			parameters.append_array(i.v.values())
@@ -430,7 +435,7 @@ static func convert_vslice(data:Dictionary, song: Song, meta: Dictionary, diff: 
 				_:
 					char_group = 'enemy'
 			
-			parameters = [char_group, i.v.anim]
+			parameters = [char_group, i.v.anim, "0s", "special"]
 		
 		event_data.append([time, event_name, parameters])
 	
@@ -484,8 +489,8 @@ static func convert_cne(data:Dictionary, song: Song, meta:Dictionary, _events:Ar
 				event_packet.params[0] = 1
 			
 			event = [event_packet.time / 1000.0, 'camera_position', event_packet.params]
-		elif EVENT_NAMES.has(event_packet.name):
-			event = [event_packet.time / 1000.0, EVENT_NAMES[event_packet.name], event_packet.params]
+		elif EVENT_PATHS.has(event_packet.name):
+			event = [event_packet.time / 1000.0, EVENT_PATHS[event_packet.name], event_packet.params]
 		elif event_packet.name == "BPM Change":
 			time_changes[event_packet.time / 1000.0] = Vector3(event_packet.params[0], 4, 4)
 			current_bpm = event_packet.params[0]
@@ -538,7 +543,7 @@ static func convert_cne(data:Dictionary, song: Song, meta:Dictionary, _events:Ar
 	return chart
 
 # Event names for easy conversion to noah engine
-const EVENT_NAMES = {
+const EVENT_PATHS = {
 	# Psych Engine Names
 	"Add Camera Zoom": "camera_bop",
 	"Screen Shake": "psych_camera_shake",

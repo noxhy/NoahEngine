@@ -3,8 +3,8 @@ extends Node
 class_name PlayState
 ## Core Node that handles creating the Music and handling gameplay elements.
 
-const LAG_DELTA_COMPENSATION: float = 1.0 / 30.0
-const DELTA_LENIENCY: float = 0.01
+const RESYNC_WEIGHT: float = 42
+const DELTA_LENIENCY: float = 0.04
 
 ## The skin that decides the [b]Countdown, Pause Menu, and Combo Sprites[/b]
 ## [br][br]If [code]null[/code], dev skin will be used.
@@ -75,9 +75,6 @@ var position_delta: float = 0.0
 ## The song position by accumulated deltatime
 var position_lerp: float = 0.0
 
-## A timer that checks every [code]0.5[/code] if [member position_lerp] has desynced and to resync.
-var sync_timer: float = 0.0
-
 ## Is true when the song is starting and playing the [b]Countdown[b]
 var song_starting:bool = false
 
@@ -103,6 +100,8 @@ var misses: int :
 var paused: bool = false : set = set_paused
 
 var events_list: Array
+
+var is_preview: bool = false
 
 #region setters
 func set_paused(v: bool) -> void:
@@ -147,18 +146,26 @@ func _ready() -> void:
 	
 	GameManager.reset_conductor()
 	GameManager.song_scene = LoadingScreen.scene
-	
 	chart = Chart.load(song.difficulties[GameManager.difficulty].chart, song)
 	
-	Global.set_window_title("Playing: " + song.title)
+	match GameManager.play_mode:
+		GameManager.PLAY_MODE.CHARTING:
+			Global.set_window_title("Charting: " + song.title)
+		
+		_:
+			Global.set_window_title("Playing: " + song.title)
 	
 	music = AudioStreamPlayer.new()
 	music.set_bus(&"Music")
 	add_child(music)
 	
+	GameManager.conductor.stream_player = music
+	GameManager.conductor.time_changes = song.time_changes
+	GameManager.conductor.offset = chart.offset + SettingsManager.data.offset
 	music.stream = AudioStreamSynchronized.new()
 	music.stream.stream_count = song.vocals.size() + 1
 	music.stream.set_sync_stream(0, SoundManager.get_stream(song.instrumental))
+	song_speed = SettingsManager.data.song_speed
 	
 	var idx: int = 1
 	for stream in song.vocals:
@@ -207,22 +214,24 @@ func _process(delta: float) -> void:
 				play(song_start_time)
 				song_starting = false
 		else:
-			GameManager.song_position = music.get_playback_position() + \
-					AudioServer.get_time_since_last_mix() - output_latency
-			
-			GameManager.conductor.offset = chart.offset
-			
-			# Idk how exactly this works I stole this code from sqirradotdev
-			position_delta = abs(position_lerp - GameManager.song_position)
-			position_lerp += delta * song_speed
-			
-			if delta > LAG_DELTA_COMPENSATION or sync_timer <= 0.0 or position_delta >= DELTA_LENIENCY * song_speed:
-				if position_delta >= 0.025 * song_speed:
-					position_lerp = GameManager.song_position
-				sync_timer = 0.5
-			
-			GameManager.song_position = position_lerp
-			sync_timer -= delta
+			if !is_preview:
+				GameManager.song_position = music.get_playback_position() + \
+						AudioServer.get_time_since_last_mix() - output_latency
+				
+				GameManager.conductor.offset = chart.offset
+				
+				# Idk how exactly this works I stole this code from sqirradotdev
+				position_delta = abs(position_lerp - GameManager.song_position)
+				position_lerp += delta * song_speed
+				
+				if position_delta >= DELTA_LENIENCY:
+					if position_delta > 0:
+						print("(%s) Resyncing song position: %d" % [name, position_delta * 1000])
+					
+					position_lerp = NoahTools.fps_lerp(position_lerp, GameManager.song_position, RESYNC_WEIGHT, delta)
+					#position_lerp = GameManager.song_position
+				
+				GameManager.song_position = position_lerp
 	
 	# Instead of before where I would do a linear search per section, a faster method
 	# would just be to iterate through as the song is playing, making it faster
@@ -240,21 +249,21 @@ func _process(delta: float) -> void:
 			var length: float = note[2]
 			var type: Variant = note[3]
 			
-			
 			Signals.note_creation_requested.emit(time, lane, length, type, GameManager.conductor.tempo)
 			current_note += 1
 	
-	if music.playing:
-		if !events_list.is_empty():
-			while current_event < events_list.size() and events_list[current_event][0] <= GameManager.song_position:
-				var event = events_list[current_event]
-				var time: float = event[0]
-				var event_name: String = event[1]
-				var event_parameters: Array = event[2]
-				
+	if !events_list.is_empty():
+		while current_event < events_list.size() and events_list[current_event][0] <= GameManager.song_position:
+			var event = events_list[current_event]
+			var time: float = event[0]
+			var event_name: String = event[1]
+			var event_parameters: Array = event[2]
+			
+			if !is_preview:
 				print("(PlayState): Song Event: \"", event_name, "\" ", str(event_parameters))
-				basic_event(time, event_name, event_parameters)
-				current_event += 1
+			
+			Signals.new_event.emit(time, event_name, event_parameters)
+			current_event += 1
 
 ## Starts the song at a given time.
 func start_song(time: float = 0.0, skip_countdown: bool = false) -> void:
@@ -262,10 +271,6 @@ func start_song(time: float = 0.0, skip_countdown: bool = false) -> void:
 	song_started = false
 	
 	GameManager.last_song_stats.reset()
-	GameManager.conductor.stream_player = music
-	GameManager.conductor.time_changes = song.time_changes
-	GameManager.conductor.offset = chart.offset + SettingsManager.data.offset
-	
 	song_start_time = time + chart.offset
 	song_start_offset = song_start_time - (GameManager.conductor.seconds_per_beat * 5)
 	
@@ -283,13 +288,18 @@ func start_song(time: float = 0.0, skip_countdown: bool = false) -> void:
 			ui.add_child(countdown_instance)
 			countdown_instance.seek(time)
 	
-	current_note = NoahTools.bsearch_note_data_left_range(chart.notes, time)
+	if !chart.notes.is_empty() and chart.notes.back()[0] < time:
+		current_note = chart.notes.size()
+	else:
+		current_note = NoahTools.bsearch_note_data_left_range(chart.notes, time)
+	
 	current_event = 0
 
 func play(time: float = 0.0) -> void:
 	music.play(time)
 	if not song_started:
 		Signals.song_start.emit()
+	
 	song_started = true
 
 func seek(time: float) -> void:
@@ -301,7 +311,6 @@ func seek(time: float) -> void:
 	GameManager.song_position = time
 	current_note = NoahTools.bsearch_note_data_left_range(chart.notes, time)
 	current_event = NoahTools.bsearch_note_data_left_range(events_list, time)
-	
 
 ## Handles adding score based off the time the player hit a note
 func score_note(hit_time: float) -> void:
@@ -310,68 +319,6 @@ func score_note(hit_time: float) -> void:
 	add = clamp(add, Constants.MIN_SCORE_GAIN, Constants.MAX_SCORE_GAIN)
 	song_stats.score += add
 	Signals.stats_changed.emit(song_stats)
-
-## Triggers built in event behavior and dispatches [member Signals.new_event]
-func basic_event(time: float, event_name: String, event_parameters: Array) -> void:
-	match event_name:
-		&"camera_bop":
-			if camera:
-				var camera_bop: float = camera_bop_strength.x
-				if not event_parameters[0].is_empty():
-					camera_bop = float(event_parameters[0])
-				
-				camera.bump(camera_bop)
-			
-			if ui:
-				var ui_bop: float = ui_bop_strength.x
-				if not event_parameters[1].is_empty():
-					ui_bop = float(event_parameters[1])
-				
-				ui.bump(Vector2.ONE * ui_bop)
-		
-		&"psych_camera_zoom":
-			basic_event(time, "camera_zoom", [event_parameters[0], ""])
-		
-		&"camera_zoom":
-			if camera:
-				var new_zoom = Vector2(float(event_parameters[0]), float(event_parameters[0]))
-				var zoom_time = NoahTools.string_to_time(event_parameters[1])
-				var _ease: String = "CLASSIC"
-				
-				var ease_string = event_parameters.get(2)
-				if ease_string:
-					_ease = ease_string
-				
-				if _ease.to_lower() == "classic":
-					camera.target_zoom = new_zoom
-				else:
-					camera.tween_zoom(new_zoom, zoom_time / song_speed, _ease)
-		
-		&"bop_strength":
-			camera_bop_strength = Vector2.ONE * float(event_parameters[0])
-			ui_bop_strength = Vector2.ONE * float(event_parameters[1])
-		
-		&"set_smoothing", &'lerping':
-			var smoothing: bool = event_parameters[0] == "true"
-			
-			if camera:
-				camera.zoom_smoothing = smoothing
-			
-			if ui:
-				ui.zoom_smoothing = smoothing
-		
-		&"scroll_speed":
-			var tween_time: float = NoahTools.string_to_time(event_parameters[1])
-			
-			var new_speed = float(event_parameters[0]) * SettingsManager.data.scroll_speed_scale
-			
-			create_tween().tween_property(self, ^"scroll_speed", new_speed, tween_time / song_speed)
-		
-		&"camera_shake":
-			if camera:
-				camera.shake(int(event_parameters[0]), NoahTools.string_to_time(event_parameters[1]) / song_speed)
-	
-	Signals.new_event.emit(time, event_name, event_parameters)
 
 ## Called when the song is finished. Saves scoring and changes scene to [member next_scene]
 func finished_song() -> void:
@@ -386,7 +333,9 @@ func finished_song() -> void:
 			if GameManager.week_songs.size() != GameManager.current_week_song:
 				scene_to_enter = GameManager.week_songs[GameManager.current_week_song].scene
 		GameManager.PLAY_MODE.CHARTING:
-			scene_to_enter = Constants.CHART_EDITOR_SCENE
+			# This is entirely so the editor preview wont break
+			return
+			#scene_to_enter = Constants.CHART_EDITOR_SCENE
 	
 	if not ResourceLoader.exists(scene_to_enter):
 		printerr("(PlayState): next_scene at \"%s\" was not found. falling back to ChartEditor." % scene_to_enter)

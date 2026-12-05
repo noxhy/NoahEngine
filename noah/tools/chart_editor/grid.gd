@@ -1,3 +1,4 @@
+@icon("res://addons/at-icons/node2d/grid_fine.svg")
 extends Node2D
 class_name Grid
 
@@ -102,3 +103,7 @@ func get_grid_position(location: Vector2, snap: Vector2 = grid_size) -> Vector2:
 ## Returns the size of the grid
 func get_size() -> Vector2:
 	return texture_rect.size * texture_rect.scale
+
+## Returns the grid_size with scale.
+func get_gridspace_size() -> Vector2:
+	return grid_size * zoom

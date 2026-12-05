@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://bekwkae6mmr6i"]
+
+[ext_resource type="Script" uid="uid://dja3rpcwodjk4" path="res://noah/tools/chart_editor/tween_display.gd" id="1_66jjy"]
+[ext_resource type="Script" uid="uid://dwvecwnvy2ak4" path="res://noah/curve_rect.gd" id="1_hmywi"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_66jjy"]
+content_margin_left = 6.0
+content_margin_top = 5.0
+content_margin_right = 6.0
+content_margin_bottom = 5.0
+bg_color = Color(0.14509805, 0.16862746, 0.20392157, 1)
+border_color = Color(0.115499996, 0.132, 0.15949999, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 3
+anti_aliasing = false
+
+[node name="Tween Display" type="PanelContainer" unique_id=885778673]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -36.0
+offset_bottom = 64.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_66jjy")
+script = ExtResource("1_66jjy")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1230772767]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer" unique_id=848811992]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CurveRect" type="Container" parent="VBoxContainer/MarginContainer" unique_id=1404945716]
+layout_mode = 2
+script = ExtResource("1_hmywi")
+metadata/_custom_type_script = "uid://dwvecwnvy2ak4"
+
+[node name="HSeparator" type="HSeparator" parent="VBoxContainer" unique_id=624312810]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="MarginContainer2" type="MarginContainer" parent="VBoxContainer" unique_id=1199082519]
+layout_mode = 2
+size_flags_vertical = 8
+
+[node name="ProgressBar" type="ProgressBar" parent="VBoxContainer/MarginContainer2" unique_id=84156292]
+layout_mode = 2
+step = 0.001
+allow_greater = true
+allow_lesser = true
+
+[node name="Timer" type="Timer" parent="." unique_id=563941238]
+wait_time = 5.0
+autostart = true
+
+[connection signal="timeout" from="Timer" to="." method="update_tween"]
