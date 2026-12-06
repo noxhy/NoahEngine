@@ -5,9 +5,9 @@ class_name Strum
 
 const PIXELS_PER_SECOND: float = 450
 
-var NOTE_PRELOAD = preload("uid://krhxbwnjnr7r")
-var MODCHART_NOTE_PRELOAD = preload("uid://bfovtttcq6f32")
-var SPLASH_PRELOAD = preload("uid://c23s1pbajtga2")
+var NOTE_PRELOAD: PackedScene = preload("uid://krhxbwnjnr7r")
+var MODCHART_NOTE_PRELOAD: PackedScene = preload("uid://bfovtttcq6f32")
+var SPLASH_PRELOAD: PackedScene = preload("uid://c23s1pbajtga2")
 
 ## Name of the input in the [InputMap]
 @export var input: String = ""
@@ -178,6 +178,7 @@ func create_note(time: float, length: float, note_type: String, _tempo: float) -
 	note_instance.scroll = scroll
 	note_instance.tempo = _tempo
 	note_instance.lane = lane
+	note_instance.id = get_parent().id
 	
 	note_instance.direction = strum_name
 	note_type = Constants.NOTE_TYPES.get(note_type, "")
@@ -258,7 +259,7 @@ func hold_note() -> void:
 	target_note.length /= spb
 	target_note.note.visible = false
 	Signals.note_held.emit(target_note, lane, temp - max(0, target_note.length), get_parent())
- 	
+	
 	if target_note.length <= 0:
 		pressing = false
 		if can_splash and note_skin and note_skin.hold_covers_texture:

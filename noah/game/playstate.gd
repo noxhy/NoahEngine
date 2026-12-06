@@ -350,9 +350,9 @@ func finished_song() -> void:
 ## Called whenever a notes has been hit. in [PlayState], this updates scoring.
 func note_hit(note: BasicNote, lane: int, hit_time: float, strum_manager: StrumManager) -> void:
 	if music.stream.stream_count < 2:
-		music.stream.set_sync_stream_volume(strum_manager.id + 1, 0.0)
-	elif music.stream.stream_count > strum_manager.id + 1:
-		music.stream.set_sync_stream_volume(strum_manager.id + 1, 0.0)
+		music.stream.set_sync_stream_volume(1, 0.0)
+	elif music.stream.stream_count > note.id + 1:
+		music.stream.set_sync_stream_volume(note.id + 1, 0.0)
 	
 	if !strum_manager.enemy_slot:
 		if SettingsManager.data.hit_sounds:
@@ -396,8 +396,8 @@ func note_hit(note: BasicNote, lane: int, hit_time: float, strum_manager: StrumM
 
 ## Called whenever a notes tail is being held. in [PlayState], this updates scoring.
 func note_held(note: BasicNote, lane: int, hold_delta: float, strum_manager: StrumManager) -> void:
-	if music.stream.stream_count > strum_manager.id + 1:
-		music.stream.set_sync_stream_volume(strum_manager.id + 1,  0.0)
+	if music.stream.stream_count > note.id + 1:
+		music.stream.set_sync_stream_volume(note.id + 1,  0.0)
 	
 	if !strum_manager.enemy_slot:
 		health += get_process_delta_time() * Constants.HOLD_HEALTH_GAIN_PER_SECOND
@@ -408,9 +408,12 @@ func note_held(note: BasicNote, lane: int, hold_delta: float, strum_manager: Str
 
 ## Called whenever a note is missed. in [PlayState], this updates scoring.
 func note_miss(note: BasicNote, lane: int, strum_manager: StrumManager) -> void:
-	if music.stream.stream_count > strum_manager.id + 1:
-		if (note and !note.mine) or !note:
+	if not note:
+		if music.stream.stream_count > strum_manager.id + 1:
 			music.stream.set_sync_stream_volume(strum_manager.id + 1, -INF)
+	elif not note.mine:
+		if music.stream.stream_count > note.id + 1:
+			music.stream.set_sync_stream_volume(note.id + 1, -INF)
 	
 	if !strum_manager.enemy_slot:
 		# Ghost tapping
