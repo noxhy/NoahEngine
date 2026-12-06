@@ -1,6 +1,0 @@
-[gd_resource type="Resource" script_class="Chart" format=3 uid="uid://dohfo18pmh2ty"]
-
-[ext_resource type="Script" path="res://noah/resources/chart.gd" id="1_cs3kt"]
-
-[resource]
-script = ExtResource("1_cs3kt")
