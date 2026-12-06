@@ -197,6 +197,7 @@ title = "Parameter Editor"
 position = Vector2i(1060, 180)
 size = Vector2i(200, 360)
 exclusive = true
+min_size = Vector2i(200, 200)
 theme = ExtResource("15_ue8jl")
 theme_override_icons/close = SubResource("Texture2DRD_qsuaf")
 
