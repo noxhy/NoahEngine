@@ -25,7 +25,6 @@ func new_file(dir: String, notify_editor: bool = true):
 	song_file.vocals = streams
 	
 	var difficulties: Array[String] = []
-	
 	var selected = %"Difficulty Options".get_selected_items()[0]
 	match selected:
 		0:
@@ -40,15 +39,11 @@ func new_file(dir: String, notify_editor: bool = true):
 		_:
 			difficulties = []
 	
-	var difficulty_dict: Dictionary[String, SongDifficultyData] = {}
+	var difficulty_dict: Dictionary[StringName, SongDifficultyData] = {}
 	for difficulty in difficulties:
 		var chart: Chart = Chart.new()
-		
-		# Barebones chart data
 		chart.notes = []
 		chart.events = []
-		chart.tempos = {0.0: song_file.tempo}
-		chart.time_signature_vectors = {0.0: Vector2i(4, 4)}
 		
 		var chart_path: String = str(dir.path_join(song_file.title), "-", difficulty, Chart.DEFAULT_FILE_TYPE)
 		NoahTools.save_resource(chart, chart_path)
@@ -57,7 +52,7 @@ func new_file(dir: String, notify_editor: bool = true):
 		difficulty_dict[difficulty] = difficulty_data
 	
 	song_file.difficulties = difficulty_dict
-	var song_path: String = dir + "/" + song_file.title + Chart.DEFAULT_FILE_TYPE
+	var song_path: String = dir.path_join(str(song_file.title, Chart.DEFAULT_FILE_TYPE))
 	NoahTools.save_resource(song_file, song_path)
 	
 	# Emits signal to return to the chart editor
