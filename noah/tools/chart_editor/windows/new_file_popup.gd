@@ -12,7 +12,7 @@ func new_file(dir: String, notify_editor: bool = true):
 	var song_file = Song.new()
 	song_file.artist = %"Song Credits".text
 	song_file.title = %"Song Title".text
-	song_file.tempo = %"Starting Tempo".value
+	song_file.time_changes[0.0] = Vector3(%"Starting Tempo".value, 4, 4)
 	song_file.strumlines = []
 	for strumline in Constants.DEFAULT_STRUMLINES:
 		song_file.strumlines.append(strumline.to_dict())
