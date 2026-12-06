@@ -127,7 +127,7 @@ offset_top = -23.0
 grow_horizontal = 2
 grow_vertical = 0
 bbcode_enabled = true
-text = "Press [7] to go to the chart editor"
+text = "Press [F7] to go to the chart editor"
 horizontal_alignment = 1
 
 [node name="GenericBg" type="Sprite2D" parent="." unique_id=1802085648]
