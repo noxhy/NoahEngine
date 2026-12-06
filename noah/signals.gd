@@ -54,4 +54,5 @@ signal play_died()
 ## emitted whenever the players stats change i.e misses,score,combo
 signal stats_changed(stats: NoahStats)
 
+## Emitted whenever the settings where loaded.
 signal settings_loaded()

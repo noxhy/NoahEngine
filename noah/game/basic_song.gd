@@ -6,37 +6,40 @@ var DIRECTIONS: int = 4
 
 ## The animations for the characters to play in order of [member Strum.lane]
 var SING_DIRECTIONS: Array[StringName] = [&"left", &"down", &"up", &"right"]
-
+## The "player" node (may be removed)
 @onready var player: Node = get_node_or_null(^"%Player")
-
+## The "enemy" node (may be removed)
 @onready var enemy: Node = get_node_or_null(^"%Enemy")
-
+## The marker position for the combo rating to spawn at
 @onready var rating_marker: Node = get_node_or_null(^"%Rating Marker")
-
+## The marker position for the combo number to spawn at
 @onready var combo_marker: Node = get_node_or_null(^"%Combo Marker")
-
+## Sorted array of all camera position markers
 @onready var camera_positions: Array[Node] = NoahTools.sort_array_by_id(get_tree().get_nodes_in_group(&"camera_positions"))
-
+## Reference to the [CameraController] instance
 @onready var camera: CameraController = get_tree().get_first_node_in_group(&"cameras")
-
+## Reference to the [BasicUI] instance
 @onready var ui: BasicUI = get_tree().get_first_node_in_group(&"ui")
-
+## Reference to the [PlayState] instance
 @onready var playstate: PlayState = get_tree().get_first_node_in_group(&"playstate")
-
+## Reference to all [StrumManager]'s in the strums group
 var strums: Array[StrumManager] = []
-
+## Handles generating combo numbers and ratings
 var rating_factory: RatingFactory
-
 ## How often the camera bops in steps.
 var bop_rate: int = 16
+## A offset applied to the current step when deciding when to bop next
 var bop_rate_offset: int = 0
 ## The scene to use when the Pause input is pressed.
 var pause_preload: PackedScene = null
-
+## Whether the player can pause
 var can_pause: bool = true
+## Whether the player is able to actually die
+var can_die: bool = true
+## Whether to show the combo on hote hit
+var can_show_combo: bool = true
 ## If the scene is being used as a preview in the editor or not.
 var is_preview: bool = false
-var can_show_combo: bool = true
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -63,6 +66,7 @@ func _ready() -> void:
 	Signals.note_hit.connect(note_hit)
 	Signals.note_held.connect(note_holding)
 	Signals.note_miss.connect(note_miss)
+	Signals.song_finished.connect(song_finished)
 	
 	Signals.play_died.connect(died)
 	
@@ -91,13 +95,16 @@ func start_song() -> void:
 	if !is_preview:
 		Signals.song_ready_to_start.emit()
 
+func song_finished() -> void:
+	pass
+
 func _process(delta: float) -> void:
 	if !is_preview:
 		if can_pause and Input.is_action_just_pressed(&"pause"):
 			pause()
 		
-		if playstate and Input.is_action_just_pressed(&"kill"):
-			playstate.health = 0
+		if can_die and Input.is_action_just_pressed(&"kill"):
+			Signals.play_died.emit()
 
 # Conductor Util
 func _on_conductor_new_beat(current_beat: int, measure_relative: int):
@@ -114,8 +121,7 @@ func _on_conductor_new_step(current_step: int, measure_relative: int):
 		
 		if camera:
 			if camera.parent_3d:
-				var bump: float = cam_bop_strength.x * camera.zoom
-				camera.bump(bump)
+				camera.bump(cam_bop_strength.x * camera.zoom)
 			else:
 				camera.bump(cam_bop_strength)
 		
@@ -243,4 +249,6 @@ func pause() -> void:
 
 
 func died() -> void:
+	if not can_die:
+		return
 	pass

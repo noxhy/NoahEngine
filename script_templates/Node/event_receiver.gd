@@ -1,5 +1,8 @@
 extends Node
 
+@onready var playstate: PlayState = get_tree().get_first_node_in_group(&"playstate")
+@onready var ui: PlayState = get_tree().get_first_node_in_group(&"ui")
+
 func _ready() -> void:
 	Signals.conductor_step_hit.connect(conductor_step_hit)
 	Signals.conductor_beat_hit.connect(conductor_beat_hit)

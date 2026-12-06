@@ -268,13 +268,7 @@ func bump(strength: Variant) -> void:
 		else:
 			zoom /= Vector2.ONE - strength
 
-var _last_position_smoothing: bool = true
-var _last_rotation_smoothing: bool = true
 var _position_tween: Tween = null
-
-func _reapply_smoothing_settings():
-	position_smoothing = _last_position_smoothing
-	rotation_smoothing = _last_rotation_smoothing
 
 ## Moves the camera's [member position] and [member rotation] to a [code]Marker2D[/code] or [code]Marker3D[/code]
 ## [br][br]This method abides by the [member position_smoothing] and [member rotation_smoothing] settings.

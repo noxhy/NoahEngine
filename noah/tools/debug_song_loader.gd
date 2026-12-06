@@ -16,7 +16,7 @@ class_name NoahDebugSongLoader
 
 ## The difficulty to load
 @export_storage var difficulty: String = 'hard'
-@export var mode: GameManager.PLAY_MODE = GameManager.PLAY_MODE.CHARTING
+@export var mode: GameManager.PLAY_MODE = GameManager.PLAY_MODE.FREEPLAY
 
 func _enter_tree() -> void:
 	if OS.is_debug_build() and not Engine.is_editor_hint():
@@ -32,6 +32,6 @@ func _get_property_list() -> Array[Dictionary]:
 			"type": TYPE_STRING_NAME, 
 			"usage": PROPERTY_USAGE_DEFAULT, 
 			"hint": PROPERTY_HINT_ENUM,
-			"hint_string": ",".join( song.difficulties.keys())
+			"hint_string": ",".join(song.difficulties.keys())
 		})
 	return props

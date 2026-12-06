@@ -194,7 +194,7 @@ cancel_button_text = "Decline"
 [node name="Parameter Window" type="Window" parent="UI" unique_id=909757447 groups=["windows"]]
 oversampling_override = 1.0
 title = "Parameter Editor"
-position = Vector2i(1080, 180)
+position = Vector2i(1060, 180)
 size = Vector2i(200, 360)
 exclusive = true
 theme = ExtResource("15_ue8jl")

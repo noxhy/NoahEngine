@@ -99,6 +99,10 @@ var misses: int :
 ## [br][br]pauses the music as well.
 var paused: bool = false : set = set_paused
 
+## Toggle to enable botplay easily
+var botplay: bool = false : set = set_botplay
+
+## Array of all Events loaded from the [Song]
 var events_list: Array
 
 var is_preview: bool = false
@@ -122,6 +126,12 @@ func set_song_speed(v: float) -> void:
 	v = maxf(v, 0.00001)
 	music.pitch_scale = v
 	song_speed = v
+
+func set_botplay(v: bool) -> void:
+	botplay = v
+	if not strums.is_empty():
+		strums[0].auto_play = v
+		strums[0].can_press = not v
 #endregion
 
 func _enter_tree() -> void:
@@ -134,9 +144,6 @@ func _ready() -> void:
 	
 	if !ui:
 		printerr("(%s):" % name, " There was no ui within the ui group.")
-	
-	if !camera:
-		printerr("(%s):" % name,' There was no CameraController within the camera group.')
 	
 	if !ui_skin:
 		printerr("(%s):" % name,' There was no UI Skin set. falling back to dev')
@@ -178,13 +185,9 @@ func _ready() -> void:
 		events_list = load(song.events).data
 	
 	if SettingsManager.data.botplay and OS.is_debug_build():
-		get_tree().call_group(&"strums", &"set_auto_play", true)
-		get_tree().call_group(&"strums", &"set_press", false)
+		botplay = true
 	
 	scroll_speed = chart.scroll_speed * SettingsManager.data.scroll_speed_scale
-	
-	if SettingsManager.data.downscroll:
-		get_tree().call_group(&"strums", &"set_scroll", -1)
 	
 	Signals.note_hit.connect(note_hit)
 	Signals.note_held.connect(note_held)
@@ -197,7 +200,7 @@ func _ready() -> void:
 		Signals.song_ready_to_start.connect(start_song)
 
 func _process(delta: float) -> void:
-	if health <= health_min and !died:
+	if not died and health <= health_min:
 		GameManager.deaths += 1
 		
 		GameManager.song_scene = get_tree().current_scene.scene_file_path
@@ -229,7 +232,6 @@ func _process(delta: float) -> void:
 						print("(%s) Resyncing song position: %d" % [name, position_delta * 1000])
 					
 					position_lerp = NoahTools.fps_lerp(position_lerp, GameManager.song_position, RESYNC_WEIGHT, delta)
-					#position_lerp = GameManager.song_position
 				
 				GameManager.song_position = position_lerp
 	
@@ -295,6 +297,7 @@ func start_song(time: float = 0.0, skip_countdown: bool = false) -> void:
 	
 	current_event = 0
 
+## Starts the song at a time.
 func play(time: float = 0.0) -> void:
 	music.play(time)
 	if not song_started:
@@ -302,6 +305,7 @@ func play(time: float = 0.0) -> void:
 	
 	song_started = true
 
+## Seeks the song to a time.
 func seek(time: float) -> void:
 	for strumline in strums:
 		for strum in strumline.strums:
@@ -323,19 +327,17 @@ func score_note(hit_time: float) -> void:
 ## Called when the song is finished. Saves scoring and changes scene to [member next_scene]
 func finished_song() -> void:
 	Signals.song_finished.emit()
+	if is_preview:
+		return
+		
 	var scene_to_enter: String = next_scene
 	
-	match GameManager.play_mode:
-		GameManager.PLAY_MODE.FREEPLAY:
-			GameManager.save_and_refresh_stats(song_stats)
-		GameManager.PLAY_MODE.PLAYLIST:
-			GameManager.save_and_refresh_stats(song_stats)
-			if GameManager.week_songs.size() != GameManager.current_week_song:
-				scene_to_enter = GameManager.week_songs[GameManager.current_week_song].scene
-		GameManager.PLAY_MODE.CHARTING:
-			# This is entirely so the editor preview wont break
-			return
-			#scene_to_enter = Constants.CHART_EDITOR_SCENE
+	if GameManager.play_mode != GameManager.PLAY_MODE.CHARTING:
+		GameManager.save_and_refresh_stats(song_stats)
+	
+	if GameManager.play_mode == GameManager.PLAY_MODE.PLAYLIST:
+		if GameManager.week_songs.size() != GameManager.current_week_song:
+			scene_to_enter = GameManager.week_songs[GameManager.current_week_song].scene
 	
 	if not ResourceLoader.exists(scene_to_enter):
 		printerr("(PlayState): next_scene at \"%s\" was not found. falling back to ChartEditor." % scene_to_enter)

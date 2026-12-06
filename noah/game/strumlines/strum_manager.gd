@@ -38,6 +38,8 @@ func _ready() -> void:
 		for strum in strums:
 			strum.lane = i
 			i += 1
+		if SettingsManager.data.downscroll:
+			set_scroll(-1)
 
 func _refresh_skin():
 	note_skin = note_skin

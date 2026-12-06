@@ -1,3 +1,4 @@
+@icon("res://addons/at-icons/node/tablet.svg")
 extends CanvasLayer
 class_name BasicUI
 ## Custom [CanvasLayer] with ui bumping support and and screen dimming (for [member NoahSettings.underlay_opacity])
@@ -30,6 +31,10 @@ var shaking: bool = false
 var noise = FastNoiseLite.new()
 var rand = RandomNumberGenerator.new()
 var noise_i: float = 0.0
+
+func _enter_tree() -> void:
+	if not is_in_group(&"ui"):
+		add_to_group(&"ui")
 
 func _ready() -> void:
 	if SettingsManager.data.downscroll: ## TODO: this kinda makes no sense to be here anymore
