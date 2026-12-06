@@ -52,7 +52,7 @@ func draw_event(packet: Array) -> void:
 				render.length = 0
 			else:
 				render.length = float(formatted_time) / chart_editor.conductor.seconds_per_beat
-		else:
+		elif formatted_time is float:
 			render.length = formatted_time / chart_editor.conductor.seconds_per_beat
 	
 	drawn.append(render)
