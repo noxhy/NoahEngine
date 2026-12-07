@@ -8,10 +8,6 @@
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hdi5e"]
 bg_color = Color(0.14509805, 0.16862746, 0.20392157, 1)
 border_color = Color(0.115499996, 0.132, 0.15949999, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
 corner_detail = 3
 anti_aliasing = false
 
