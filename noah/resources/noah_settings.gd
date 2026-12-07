@@ -61,10 +61,10 @@ var chart_hit_sounds: bool = true
 
 ## A dictionary of all keybinds used in game.
 var key_binds: Dictionary[String, Array] = {
-	"note_left": [KEY_LEFT, KEY_A],
-	"note_down": [KEY_DOWN, KEY_S],
-	"note_up": [KEY_UP, KEY_W],
-	"note_right": [KEY_RIGHT, KEY_D],
+	"note_left": [KEY_A, KEY_LEFT],
+	"note_down": [KEY_S, KEY_DOWN],
+	"note_up": [KEY_W, KEY_UP],
+	"note_right": [KEY_D, KEY_RIGHT],
 	
 	"pause": [KEY_ENTER, KEY_ESCAPE, KEY_BACKSPACE],
 	"kill": [KEY_R],
