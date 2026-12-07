@@ -17,6 +17,19 @@ corner_radius_bottom_left = 3
 corner_detail = 3
 anti_aliasing = false
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fh5dq"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.14509805, 0.16862746, 0.20392157, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 3
+anti_aliasing = false
+
 [node name="Event Button" type="PanelContainer" unique_id=825718357]
 offset_right = 256.0
 offset_bottom = 38.0
@@ -25,6 +38,10 @@ size_flags_vertical = 3
 theme = ExtResource("1_mysbr")
 theme_override_styles/panel = SubResource("StyleBoxFlat_hdi5e")
 script = ExtResource("2_tjtdw")
+
+[node name="Panel" type="Panel" parent="." unique_id=900816139]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_fh5dq")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=845707692]
 layout_mode = 2
