@@ -41,8 +41,9 @@ func _draw() -> void:
 	if curve and curve.point_count > 1:
 		var points: PackedVector2Array = []
 		for i in curve.bake_resolution:
-			var x: float = i * curve.get_value_range() / (curve.bake_resolution - 1)
-			var point: Vector2 = Vector2(x, curve.sample(x))
+			var x: float = float(i) / (curve.bake_resolution - 1)
+			var point: Vector2 = Vector2(x, (curve.sample(x * curve.get_value_range()) - curve.min_value) / curve.get_value_range())
+			
 			if flip_h:
 				point.x = (1 - point.x) * size.x
 			else:
@@ -56,3 +57,10 @@ func _draw() -> void:
 			points.append(point)
 		
 		draw_polyline(points, line_color, line_thickness / viewport_scaling, true)
+	
+		var start_y = points[0].y
+		var end_y = points[points.size() - 1].y
+		var line_cola = Color.LIME
+		line_cola.a = 0.75
+		draw_dashed_line(Vector2(0, end_y), Vector2(size.x, end_y), line_cola, line_thickness / viewport_scaling, 3.0)
+		draw_dashed_line(Vector2(0.0, start_y), Vector2(size.x, start_y), line_cola, line_thickness / viewport_scaling, 3.0)

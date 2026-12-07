@@ -30,6 +30,8 @@ func generate_curve() -> Curve:
 		var t: float = float(i) / curve.bake_resolution
 		var y: float = Tween.interpolate_value(0.0, 1.0, t, 1.0, transition, easing)
 		curve.add_point(Vector2(t, y))
+		curve.min_value = minf(curve.min_value, y)
+		curve.max_value = maxf(curve.max_value, y)
 	
 	return curve
 
