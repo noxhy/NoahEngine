@@ -6,23 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://bgaokgo4ivbwr" path="res://addons/at-icons/node/trash_can.svg" id="3_hdi5e"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hdi5e"]
-content_margin_left = 2.0
-content_margin_right = 2.0
-bg_color = Color(0.18753737, 0.21605718, 0.25883693, 1)
-border_color = Color(0.115499996, 0.132, 0.15949999, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 3
-anti_aliasing = false
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fh5dq"]
-content_margin_left = 6.0
-content_margin_top = 4.0
-content_margin_right = 6.0
-content_margin_bottom = 4.0
 bg_color = Color(0.14509805, 0.16862746, 0.20392157, 1)
+border_color = Color(0.115499996, 0.132, 0.15949999, 1)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
@@ -38,10 +23,6 @@ size_flags_vertical = 3
 theme = ExtResource("1_mysbr")
 theme_override_styles/panel = SubResource("StyleBoxFlat_hdi5e")
 script = ExtResource("2_tjtdw")
-
-[node name="Panel" type="Panel" parent="." unique_id=900816139]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_fh5dq")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=845707692]
 layout_mode = 2
