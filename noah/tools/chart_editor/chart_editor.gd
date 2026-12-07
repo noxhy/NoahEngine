@@ -2027,7 +2027,8 @@ func create_new_strumline() -> void:
 ## Updates the grid_size of [member grid] based off the viewport size
 func _on_viewport_size_changed() -> void:
 	var viewport_rect: Vector2 = get_viewport_transform().get_scale()
-	viewport_scaling = minf(viewport_rect.x, viewport_rect.y)
+	viewport_scaling = min(viewport_rect.x, viewport_rect.y, 2.0)
+	
 	grid.grid_size = Vector2.ONE * 36 / viewport_scaling
 	$"Grid Layer/Parallax2D".repeat_times = ceili(MINIMUM_PARALLAX_REPEAT * viewport_scaling)
 	update_grid()
