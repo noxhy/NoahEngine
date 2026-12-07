@@ -662,6 +662,12 @@ func load_song(song: Song, difficulty: Variant = null):
 		song_position = 0.0
 		start_offset = 0.0
 	
+	if difficulty == null:
+		difficulty = song.difficulties.keys()[0]
+		
+	var difficulty_data: SongDifficultyData = song.difficulties.get(difficulty)
+	var chart = Chart.load(difficulty_data.chart, song)
+	
 	$"UI/LoadedSong error".visible = false
 	if !ResourceLoader.exists(song.events):
 		var path: String = song.resource_path.get_base_dir().path_join('events.tres')
@@ -684,12 +690,9 @@ func load_song(song: Song, difficulty: Variant = null):
 			EditorResources.strumlines.append(Strumline.from_dict(strumline))
 	
 	EditorResources.song = song
-	if difficulty == null:
-		difficulty = EditorResources.song.difficulties.keys()[0]
-	
-	var difficulty_data: SongDifficultyData = song.difficulties.get(difficulty)
 	EditorResources.difficulty = difficulty
-	EditorResources.chart = Chart.load(difficulty_data.chart, song)
+	EditorResources.chart = chart
+	
 	undo_redo.clear_history()
 	get_tree().call_group(&"history", &"free")
 	# Setting the audios

@@ -238,7 +238,7 @@ static func convert_psych(data:Dictionary, song: Song, _events:Array = [], v1:bo
 			camera_position = 2
 		
 		if camera_position != last_camera_position:
-			event_data.append([section_time, "camera_position", [camera_position]])
+			event_data.append([section_time, "camera_position", [camera_position, '0s', 'classic']])
 			last_camera_position = camera_position
 		
 		for j in i.sectionNotes:
@@ -302,8 +302,8 @@ static func convert_psych(data:Dictionary, song: Song, _events:Array = [], v1:bo
 					
 					j[1] = char_group
 					j[2] = anim
-					j[3] = "0s"
-					j[4] = "special"
+					j.append('0s')
+					j.append('special')
 				"Set Property":
 					if j[1] == 'defaultCamZoom':
 						j[0] = 'psych_camera_zoom'

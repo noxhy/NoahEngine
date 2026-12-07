@@ -65,7 +65,6 @@ func _input(event: InputEvent) -> void:
 			return
 		
 		SoundManager.music.stop()
-		EditorResources.event_editor = false
 		EditorResources.song = NoahTools.load_original_resource(GameManager.current_song)
 		EditorResources.difficulty = GameManager.difficulty
 		Global.change_scene_to(Constants.CHART_EDITOR_SCENE)

@@ -187,7 +187,8 @@ func _on_new_event(time: float, event_name: String, event_parameters: Array) -> 
 		event.time = time
 		var i: int = 0
 		for parameter_data in event.get_parameter_list():
-			event.set(parameter_data.name, event_parameters[i])
+			if event_parameters.size() > i:
+				event.set(parameter_data.name, event_parameters[i])
 			i += 1
 		
 		event.do(self)
