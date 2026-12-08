@@ -231,9 +231,8 @@ func file_button_item_pressed(id):
 	match id:
 		21: # Load ZIP
 			var file_dialog: FileDialog = FileDialog.new()
-			file_dialog.filters = PackedStringArray(["*.zip"])
 			file_dialog.access = FileDialog.ACCESS_FILESYSTEM
-			file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+			file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 			
 			file_dialog.about_to_popup.connect(chart_editor.open_popup)
 			file_dialog.close_requested.connect(chart_editor.close_popup)
