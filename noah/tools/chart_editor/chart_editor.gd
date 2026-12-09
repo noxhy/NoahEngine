@@ -719,7 +719,6 @@ func load_song(song: Song, difficulty: Variant = null):
 	if not same_song:
 		current_snap = conductor.denominator
 		load_waveforms()
-		
 	
 	lower_ui.chart_snap.value = current_snap
 	
