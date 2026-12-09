@@ -266,6 +266,7 @@ func file_button_item_pressed(id):
 						var chart_path: String = data.chart.get_file()
 						data.chart = base_dir.path_join(chart_path)
 					
+					song.events = base_dir.path_join(song.events.get_file())
 					chart_editor.load_song(song, song.difficulties.keys().front())
 			
 			file_dialog.file_selected.connect(load_zip)
