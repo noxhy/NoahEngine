@@ -19,7 +19,6 @@ func update_song_streams() -> void:
 	editor.music.stream.set_sync_stream(0, SoundManager.get_stream(EditorResources.song.instrumental))
 	var idx: int = 1
 	for path in EditorResources.song.vocals:
-		print(path)
 		editor.music.stream.set_sync_stream(idx, SoundManager.get_stream(path))
 		idx += 1
 

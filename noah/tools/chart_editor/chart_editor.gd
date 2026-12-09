@@ -664,7 +664,7 @@ func load_song(song: Song, difficulty: Variant = null):
 	
 	if difficulty == null:
 		difficulty = song.difficulties.keys()[0]
-		
+	
 	var difficulty_data: SongDifficultyData = song.difficulties.get(difficulty)
 	var chart = Chart.load(difficulty_data.chart, song)
 	

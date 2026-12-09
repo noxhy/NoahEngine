@@ -229,10 +229,11 @@ func setup_shortcuts():
 
 func file_button_item_pressed(id):
 	match id:
-		21: # Load ZIP
+		21: # Load song folder
 			var file_dialog: FileDialog = FileDialog.new()
 			file_dialog.access = FileDialog.ACCESS_FILESYSTEM
-			file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_DIR
+			file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+			file_dialog.filters = PackedStringArray(["*.res", "*.tres"])
 			
 			file_dialog.about_to_popup.connect(chart_editor.open_popup)
 			file_dialog.close_requested.connect(chart_editor.close_popup)
@@ -247,98 +248,22 @@ func file_button_item_pressed(id):
 			file_dialog.popup()
 			
 			var load_zip = func(path: String) -> void:
-				const TEMP_PATH: String = 'user://temp_song'
+				if !FileAccess.file_exists(path):
+					return
 				
-				if not DirAccess.dir_exists_absolute(TEMP_PATH):
-					DirAccess.make_dir_absolute(TEMP_PATH)
-				
-				if not DirAccess.dir_exists_absolute(TEMP_PATH.path_join('charts')):
-					DirAccess.make_dir_absolute(TEMP_PATH.path_join('charts'))
-				
-				var reader = ZIPReader.new()
-				reader.open(path)
-				
-				var temp_song = Song.new()
-				
-				var misc_data = ZipTools.read_dict_from_zip(reader, 'misc_data.json')
-				
-				for key: String in misc_data.get('chart_keys', []):
-					var chart = ZipTools.read_resource_from_zip(reader, 'charts/' + key + '.res')
-					if not chart:
-						chart = ZipTools.read_text_resource_from_zip(reader, 'charts/' + key + '.tres')
-					var ch_path = TEMP_PATH.path_join('charts/' + key + '.res')
-					ResourceSaver.save(chart, ch_path)
-					
-					var difficulty_data: SongDifficultyData = SongDifficultyData.new()
-					difficulty_data.chart = ch_path
-					
-					temp_song.difficulties.set(key, difficulty_data)
-				
-				var inst_buffer = reader.read_file('Inst.' + misc_data.get('inst_key', 'ogg'))
-				var inst: AudioStream
-				
-				if misc_data.get('inst_key', 'ogg') == 'res':
-					inst = ZipTools.read_resource_from_zip(reader, 'Inst.res')
-				else:
-					inst = SoundManager.get_stream_from_buffer(inst_buffer, misc_data.get('inst_key', 'ogg'))
-				
-				if inst:
-					var inst_path = TEMP_PATH.path_join('inst.' + misc_data.get('inst_key', 'ogg'))
-					var file = FileAccess.open(inst_path, FileAccess.WRITE)
-					file.store_buffer(inst_buffer)
-					file.close()
-					temp_song.instrumental = inst_path
-				
-				var vocal_paths: Array[String] = []
-				var idx: int = 0
-				for key: String in misc_data.get('vocal_keys', []):
-					var buffer = reader.read_file('Voices' + str(idx) + '.' + key)
-					
-					var stream: AudioStream
-					
-					if key == 'res':
-						stream = ZipTools.read_resource_from_zip(reader, 'Voices' + str(idx) + '.' + key)
-					else:
-						stream = SoundManager.get_stream_from_buffer(buffer, key)
-					
-					if stream:
-						var vocals_path = TEMP_PATH.path_join('Voices' + str(idx) + '.' + key)
-						var file = FileAccess.open(vocals_path, FileAccess.WRITE)
-						file.store_buffer(buffer)
-						file.close()
-						
-						vocal_paths.append(vocals_path)
-					
-					idx += 1
-				
-				temp_song.vocals = vocal_paths
-				
-				temp_song.artist = misc_data.get('artist', 'unknown')
-				temp_song.charter = misc_data.get('charter', 'unknown')
-				var time_changes: Dictionary[float, Vector3] = {}
-				var temp: Dictionary = misc_data.get('time_changes', {})
-				for key in temp:
-					var fake_vector: String = temp[key]
-					fake_vector = fake_vector.trim_prefix('(').trim_suffix(')')
-					var split: PackedFloat64Array = fake_vector.split_floats(',')
-					time_changes[float(key)] = Vector3(split[0], split[1], split[2])
-				
-				temp_song.time_changes = time_changes
-				temp_song.strumlines = misc_data.get('strumlines', {})
-				temp_song.title = misc_data.get('title', 'unknown')
-				
-				reader.close()
-				chart_editor.load_song(temp_song, misc_data.get('chart_keys')[0])
+				var song: Song = load(path)
+				if song:
+					chart_editor.load_song(song, song.difficulties.keys().front())
 			
 			file_dialog.file_selected.connect(load_zip)
-		20: #Export ZIP
+		20: #Export song folder
 			var file_dialog: FileDialog = FileDialog.new()
-			file_dialog.filters = PackedStringArray(["*.zip"])
+			#file_dialog.filters = PackedStringArray(["*.zip"])
 			file_dialog.access = FileDialog.ACCESS_FILESYSTEM
-			file_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+			file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 			file_dialog.use_native_dialog = true
 			file_dialog.mode_overrides_title = false
-			file_dialog.title = 'Export a Song Zip'
+			file_dialog.title = 'Export a Song Folder'
 			file_dialog.add_to_group(&"windows")
 			
 			file_dialog.about_to_popup.connect(chart_editor.open_popup)
@@ -353,59 +278,40 @@ func file_button_item_pressed(id):
 				if not EditorResources.song:
 					return
 				
-				var vocal_keys: Array = []
-				var chart_keys: Array = []
-				var inst_key: String = ''
-				var misc_data: Dictionary = {}
+				var song: Song = EditorResources.song.duplicate(true)
+				var export_dir: String = path.path_join(song.title)
 				
-				var zip = ZIPPacker.new()
-				zip.open(path)
+				if !DirAccess.dir_exists_absolute(export_dir):
+					DirAccess.make_dir_absolute(export_dir)
+					print("(%s) Created folder at: %s" % [name, export_dir])
 				
-				var inst_path: String = EditorResources.song.instrumental
-				print(inst_path)
-				if not inst_path.is_empty():
-					if inst_path.begins_with('uid://'):
-						inst_path = ResourceUID.uid_to_path(inst_path)
-					
-					var _key = inst_path.get_extension() if OS.has_feature("editor") else 'res'
-					inst_key = _key
-					ZipTools.write_snd_to_zip(zip, 'Inst.' + inst_key, inst_path)
+				var vocal_paths: Array[String] = []
+				var difficulties: Dictionary[String, SongDifficultyData] = {}
+				var main_stream: AudioStreamSynchronized = chart_editor.music.stream
+				for track in song.vocals.size():
+					var stream: AudioStream = main_stream.get_sync_stream(track + 1)
+					var new_path: String = export_dir.path_join(str("Vocals", track, ".", stream.resource_path.get_extension()))
+					print("(%s) Saving stream %s at %s" % [name, stream, new_path])
+					DirAccess.copy_absolute(ProjectSettings.globalize_path(stream.resource_path), new_path)
+					vocal_paths.append(new_path)
 				
-				var idx: int = 0
-				for vocal_path: String in EditorResources.song.vocals:
-					if vocal_path.begins_with('uid://'):
-						vocal_path = ResourceUID.uid_to_path(vocal_path)
-					
-					var _key = vocal_path.get_extension() if OS.has_feature("editor") else 'res'
-					vocal_keys.append(_key)
-					
-					ZipTools.write_snd_to_zip(zip, 'Voices' + str(idx) + '.' + _key, vocal_path)
-					idx += 1
+				song.vocals = vocal_paths
+				var inst_stream: AudioStream = main_stream.get_sync_stream(0)
+				var inst_path: String = export_dir.path_join(str("Inst.", inst_stream.resource_path.get_extension()))
+				print("(%s) Saving stream %s at %s" % [name, inst_stream, inst_path])
+				DirAccess.copy_absolute(ProjectSettings.globalize_path(inst_stream.resource_path), inst_path)
+				song.instrumental = inst_path
 				
-				for diff in EditorResources.song.difficulties:
-					var chart = EditorResources.song.difficulties.get(diff).get('chart')
-					if chart:
-						chart_keys.append(diff)
-						ZipTools.write_resource_to_zip(zip, 'charts/' + diff, Chart.load(chart, EditorResources.song))
+				for difficulty in song.difficulties:
+					var new_path: String = export_dir.path_join(str(difficulty, ".", song.difficulties[difficulty].chart.get_extension()))
+					DirAccess.copy_absolute(ProjectSettings.globalize_path(song.difficulties[difficulty].chart), new_path)
 				
-				misc_data.set('artist', EditorResources.song.artist)
-				misc_data.set('charter', EditorResources.song.charter)
-				misc_data.set('title', EditorResources.song.title)
-				misc_data.set('time_changes', EditorResources.song.time_changes)
-				var strumlines: Array = []
-				for strumline in EditorResources.strumlines:
-					strumlines.append(strumline.to_dict())
+				if ResourceLoader.exists(song.events):
+					DirAccess.copy_absolute(ProjectSettings.globalize_path(song.events), export_dir.path_join("events.res"))
 				
-				misc_data.set('strumlines', strumlines)
-				misc_data.set('vocal_keys', vocal_keys)
-				misc_data.set('chart_keys', chart_keys)
-				misc_data.set('inst_key', inst_key)
-				
-				ZipTools.write_dict_to_zip(zip, 'misc_data.json', misc_data)
-				
-				zip.close()
+				NoahTools.save_resource(song, export_dir.path_join(str(song.title, ".res")))
 			
-			file_dialog.file_selected.connect(export_zip)
+			file_dialog.dir_selected.connect(export_zip)
 		0: # make a new song
 			chart_editor.can_chart = false
 			var new_file_popup_instance = chart_editor.NEW_FILE_POPUP_PRELOAD.instantiate()
