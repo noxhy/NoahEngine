@@ -253,6 +253,19 @@ func file_button_item_pressed(id):
 				
 				var song: Song = load(path)
 				if song:
+					var base_dir: String = song.resource_path.get_base_dir()
+					for track in song.vocals.size():
+						var vocals_path: String = song.vocals[track].get_file()
+						song.vocals[track] = base_dir.path_join(vocals_path)
+					
+					var inst_path: String = song.instrumental.get_file()
+					song.instrumental = base_dir.path_join(inst_path) 
+					
+					for difficulty in song.difficulties:
+						var data: SongDifficultyData = song.difficulties[difficulty]
+						var chart_path: String = data.chart.get_file()
+						data.chart = base_dir.path_join(chart_path)
+					
 					chart_editor.load_song(song, song.difficulties.keys().front())
 			
 			file_dialog.file_selected.connect(load_zip)
