@@ -25,7 +25,7 @@ func new_file(dir: String, notify_editor: bool = true):
 	song_file.vocals = streams
 	
 	var difficulties: Array[String] = []
-	var selected = %"Difficulty Options".get_selected_items()[0]
+	var selected: int = %"Difficulty Options".get_selected_items()[0]
 	match selected:
 		0:
 			difficulties = ["easy", "normal", "hard"]

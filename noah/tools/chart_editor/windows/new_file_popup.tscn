@@ -31,6 +31,8 @@ min_size = Vector2i(320, 320)
 ok_button_text = "Select Current Folder"
 dialog_hide_on_ok = true
 file_mode = 2
+access = 2
+use_native_dialog = true
 
 [node name="Panel" type="Panel" parent="." unique_id=982293444]
 anchors_preset = 15
@@ -173,8 +175,9 @@ ok_button_text = "Open"
 dialog_hide_on_ok = true
 mode_overrides_title = false
 file_mode = 1
-root_subfolder = "res://"
+access = 2
 filters = PackedStringArray("*.mp3", "*.ogg", "*.wav")
+use_native_dialog = true
 
 [node name="HBoxContainer3" type="HBoxContainer" parent="FlowContainer/Audio Files" unique_id=384296367]
 layout_mode = 2
@@ -207,8 +210,9 @@ ok_button_text = "Open"
 dialog_hide_on_ok = true
 mode_overrides_title = false
 file_mode = 0
-root_subfolder = "res://"
+access = 2
 filters = PackedStringArray("*.mp3", "*.ogg", "*.wav")
+use_native_dialog = true
 
 [node name="VBoxContainer" type="VBoxContainer" parent="FlowContainer" unique_id=959209873]
 layout_mode = 2
@@ -253,11 +257,20 @@ alignment = 1
 
 [node name="Create Button" type="Button" parent="FlowContainer/VBoxContainer/HBoxContainer" unique_id=85305688]
 layout_mode = 2
+size_flags_horizontal = 0
 text = "Create New Song"
 
-[node name="Dummy Button" type="Button" parent="FlowContainer/VBoxContainer/HBoxContainer" unique_id=300108460]
+[node name="VSeparator" type="VSeparator" parent="FlowContainer/VBoxContainer/HBoxContainer" unique_id=685463052]
+visible = false
+custom_maximum_size = Vector2(64, -1)
 layout_mode = 2
-text = "Create Dummy Song"
+size_flags_horizontal = 3
+
+[node name="Dummy Button" type="Button" parent="FlowContainer/VBoxContainer/HBoxContainer" unique_id=300108460]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 2
+text = "Create External Song"
 
 [connection signal="close_requested" from="." to="." method="_on_close_requested"]
 [connection signal="dir_selected" from="SaveFolderDialog" to="." method="_on_save_folder_dialog_dir_selected"]
