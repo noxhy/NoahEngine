@@ -229,7 +229,7 @@ func setup_shortcuts():
 
 func file_button_item_pressed(id):
 	match id:
-		21: # Load song folder
+		21: # Import external song
 			var file_dialog: FileDialog = FileDialog.new()
 			file_dialog.access = FileDialog.ACCESS_FILESYSTEM
 			file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
@@ -263,6 +263,7 @@ func file_button_item_pressed(id):
 					
 					for difficulty in song.difficulties:
 						var data: SongDifficultyData = song.difficulties[difficulty]
+						print("chart path: ", data.chart)
 						var chart_path: String = data.chart.get_file()
 						data.chart = base_dir.path_join(chart_path)
 					
@@ -270,7 +271,7 @@ func file_button_item_pressed(id):
 					chart_editor.load_song(song, song.difficulties.keys().front())
 			
 			file_dialog.file_selected.connect(load_zip)
-		20: #Export song folder
+		20: #Export external song
 			var file_dialog: FileDialog = FileDialog.new()
 			#file_dialog.filters = PackedStringArray(["*.zip"])
 			file_dialog.access = FileDialog.ACCESS_FILESYSTEM
@@ -293,7 +294,7 @@ func file_button_item_pressed(id):
 					return
 				
 				var song: Song = EditorResources.song.duplicate(true)
-				var export_dir: String = path.path_join(song.title)
+				var export_dir: String = path
 				
 				if !DirAccess.dir_exists_absolute(export_dir):
 					DirAccess.make_dir_absolute(export_dir)
@@ -319,9 +320,12 @@ func file_button_item_pressed(id):
 				for difficulty in song.difficulties:
 					var new_path: String = export_dir.path_join(str(difficulty, ".", song.difficulties[difficulty].chart.get_extension()))
 					DirAccess.copy_absolute(ProjectSettings.globalize_path(song.difficulties[difficulty].chart), new_path)
+					song.difficulties[difficulty].chart = new_path
 				
 				if ResourceLoader.exists(song.events):
-					DirAccess.copy_absolute(ProjectSettings.globalize_path(song.events), export_dir.path_join("events.res"))
+					var events_path: String = export_dir.path_join(str("events.", song.events.get_extension()))
+					DirAccess.copy_absolute(ProjectSettings.globalize_path(song.events), events_path)
+					song.events = events_path
 				
 				NoahTools.save_resource(song, export_dir.path_join(str(song.title, ".res")))
 			
