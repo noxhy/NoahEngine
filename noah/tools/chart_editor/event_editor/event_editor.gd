@@ -1124,6 +1124,10 @@ func display_parameters(i: int = -1) -> void:
 							input_control.text = str(value)
 						
 						input_control.gui_input.connect(parameter_text_submitted.bind(input_control))
+						var fake_input: InputEventKey = InputEventKey.new()
+						fake_input.keycode = KEY_ENTER
+						fake_input.pressed = true
+						input_control.focus_exited.connect(parameter_text_submitted.bind(fake_input, input_control))
 		
 		input_control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		input_control.set_meta(&"event", i)
