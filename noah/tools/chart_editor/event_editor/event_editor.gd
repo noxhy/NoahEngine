@@ -90,8 +90,7 @@ func left_click() -> void:
 	if clicked_position.y == 0:
 		@warning_ignore("incompatible_ternary")
 		set_start_offset(snapped_position if Input.is_action_pressed(&"shift") else grid_position)
-	
-	if ((clicked_position.y - 1) >= 0 and (clicked_position.y - 1) < events_file.tracks.size() + 1):
+	elif ((clicked_position.y - 1) >= 0 and (clicked_position.y - 1) < events_file.tracks.size() + 1):
 		if moving_notes:
 			var cursor_time: float = grid_position_to_time(snapped_position, true) + time_change_offset
 			var cursor_lane: int = snapped_position.y - 1

@@ -354,7 +354,7 @@ func left_click() -> void:
 	## Song Position Slider
 	if clicked_position.x == 0:
 		@warning_ignore("incompatible_ternary")
-		set_start_offset(clicked_position if Input.is_action_pressed(&"shift") else grid_position)
+		set_start_offset(snapped_position if Input.is_action_pressed(&"shift") else grid_position)
 	elif ((clicked_position.x - 1) >= 0 and (clicked_position.x - 1) < EditorResources.strum_count):
 		if placing_note:
 			var cursor_time: float = grid_position_to_time(snapped_position, true)
