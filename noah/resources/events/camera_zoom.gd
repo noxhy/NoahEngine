@@ -24,7 +24,7 @@ func do(scene: Node) -> void:
 			if !should_do():
 				seek(GameManager.song_position, scene)
 			
-			if easing.to_lower() == "classic":
+			if StringName(easing.to_lower()) == &"classic":
 				scene.camera.target_zoom = new_zoom
 			else:
 				scene.camera.tween_zoom(new_zoom, zoom_time, easing)
@@ -37,7 +37,7 @@ func seek(seek_time: float, scene: Node) -> void:
 			if delta < 0:
 				return
 			elif delta < dur:
-				var easing_packet: Array = NoahTools._tween_options[easing.to_lower()]
+				var easing_packet: Array = NoahTools._tween_options[StringName(easing.to_lower())]
 				var cur_zoom: float = scene.camera.get_zoom() if scene.camera.get_direct() is Camera3D else scene.camera.get_zoom().x
 				var new_zoom: Vector2 = Vector2.ONE * Tween.interpolate_value(
 					cur_zoom, zoom - cur_zoom, delta, dur, easing_packet[0], easing_packet[1])
