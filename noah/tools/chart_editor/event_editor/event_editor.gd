@@ -1021,6 +1021,7 @@ func display_parameters(i: int = -1) -> void:
 					input_control.allow_lesser = true
 					input_control.step = 0.001
 					input_control.value = float(value)
+					input_control.get_line_edit().add_theme_color_override(&"font_color", highlighter.number_color)
 					var change_value: Callable = func(new: float) -> void:
 						song_events[i][2][j] = new
 						auto_save()
@@ -1036,6 +1037,7 @@ func display_parameters(i: int = -1) -> void:
 					input_control.step = 1
 					input_control.value = int(value)
 					input_control.rounded = true
+					input_control.get_line_edit().add_theme_color_override(&"font_color", highlighter.number_color)
 					var change_value: Callable = func(new: int) -> void:
 						song_events[i][2][j] = new
 						auto_save()
@@ -1070,9 +1072,9 @@ func display_parameters(i: int = -1) -> void:
 					input_control.select(idx)
 					var tween_display: TweenDisplayContainer = TWEEN_DISPLAY_PRELOAD.instantiate()
 					tween_display.custom_minimum_size.y = 128
-					tween_display.custom_maximum_size.x = 96
+					tween_display.custom_minimum_size.x = 96
 					var tween_packet: Array = NoahTools._tween_options[StringName(value.to_lower())]
-					parameter_vbox.add_child(tween_display)
+					h_box.add_child(tween_display)
 					tween_display.add_to_group(&"parameters")
 					tween_display.transition = tween_packet[0]
 					tween_display.easing = tween_packet[1]
