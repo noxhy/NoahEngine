@@ -40,6 +40,7 @@ var BAD_HIT_HEALTH_PENALTY: float = 0.5
 var MISS_BASE_HEALTH_PENALTY: float = 4
 var MISS_MAX_HEALTH_PENALTY: float = 20.0
 
+var ANTI_SPAM_DURATION: float = 0.3
 var SPAM_SCORE_PENALTY: float = 10
 var SPAM_HEALTH_PENALTY: float = 1
 var MISS_SCORE_PENALTY: float = 100

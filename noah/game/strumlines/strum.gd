@@ -5,6 +5,9 @@ class_name Strum
 
 const PIXELS_PER_SECOND: float = 450
 
+## When this timer is greater than 0, ghost tapping is off.
+static var anti_mash_timer: float = 0
+
 var NOTE_PRELOAD: PackedScene = preload("uid://krhxbwnjnr7r")
 var MODCHART_NOTE_PRELOAD: PackedScene = preload("uid://bfovtttcq6f32")
 var SPLASH_PRELOAD: PackedScene = preload("uid://c23s1pbajtga2")
@@ -107,11 +110,14 @@ func _process(delta: float) -> void:
 	
 	# Inputs
 	if can_press:
+		if target_note:
+			anti_mash_timer = Constants.ANTI_SPAM_DURATION
+		
 		if Input.is_action_just_pressed(input):
 			if target_note:
 				press_note()
 			else:
-				if not SettingsManager.data.ghost_tapping:
+				if anti_mash_timer > 0:
 					Signals.note_miss.emit(null, lane, get_parent())
 		
 		if Input.is_action_pressed(input):
@@ -136,6 +142,9 @@ func _process(delta: float) -> void:
 			Signals.note_miss.emit(target_note, lane, get_parent())
 			target_note.hit = true
 			target_note.apply_miss_effect()
+	
+	if anti_mash_timer > 0:
+		anti_mash_timer -= delta
 
 # Util
 func set_skin(new_skin: NoteSkin) -> void:
