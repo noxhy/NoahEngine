@@ -118,6 +118,7 @@ var snapped_position: Vector2i: get = get_snapped_position
 func get_snapped_position() -> Vector2i:
 	return Vector2i(grid.get_grid_position(mouse_position, grid.grid_size * Vector2(1, conductor.numerator * conductor.denominator / chart_snap)).floor())
 
+var clicked_position: Vector2 = Vector2.ZERO
 var output_latency: float = AudioServer.get_output_latency()
 
 @onready var upper_ui: ChartEditorUpperUI = %"Upper UI"
@@ -314,7 +315,8 @@ func just_left_click() -> void:
 		bounding_box = true
 		start_box = get_global_mouse_position()
 	elif is_mouse_over_grid() and not is_mouse_over_any_ui():
-		if (((snapped_position.x - 1) >= 0 and (snapped_position.x - 1) < EditorResources.strum_count)):
+		clicked_position = snapped_position
+		if (((clicked_position.x - 1) >= 0 and (clicked_position.x - 1) < EditorResources.strum_count)):
 			var lane: int = snapped_position.x - 1
 			var time: float = grid_position_to_time(snapped_position, true)
 			time += conductor.get_change_time_at(song_position + start_offset)
@@ -350,10 +352,10 @@ func just_left_click() -> void:
 
 func left_click() -> void:
 	## Song Position Slider
-	if snapped_position.x == 0:
+	if clicked_position.x == 0:
 		@warning_ignore("incompatible_ternary")
-		set_start_offset(snapped_position if Input.is_action_pressed(&"shift") else grid_position)
-	elif ((snapped_position.x - 1) >= 0 and (snapped_position.x - 1) < EditorResources.strum_count):
+		set_start_offset(clicked_position if Input.is_action_pressed(&"shift") else grid_position)
+	elif ((clicked_position.x - 1) >= 0 and (clicked_position.x - 1) < EditorResources.strum_count):
 		if placing_note:
 			var cursor_time: float = grid_position_to_time(snapped_position, true)
 			cursor_time += time_change_offset
@@ -372,23 +374,23 @@ func left_click() -> void:
 					SoundManager.tool_note_stretch.play()
 					load_section(song_position)
 	
-	if ((snapped_position.x - 1) >= 0 and (snapped_position.x - 1) < EditorResources.strum_count):
+	if ((clicked_position.x - 1) >= 0 and (clicked_position.x - 1) < EditorResources.strum_count):
 		if moving_notes:
 			var cursor_time: float = grid_position_to_time(snapped_position, true) + time_change_offset
 			var cursor_lane: int = snapped_position.x - 1
 			
-			var lane_distance: int = cursor_lane - start_lane
+			var lane_distance: int = clampi(cursor_lane, min_lane, max_lane) - start_lane
 			var time_distance: float = cursor_time - start_time
-			if ((start_lane + lane_distance) >= min_lane and (start_lane + lane_distance) <= max_lane):
-				for i in selected_notes:
-					note_renderer.drawn[i - current_visible_notes_L].time = EditorResources.chart.notes[i][0] + time_distance
-					note_renderer.drawn[i - current_visible_notes_L].lane = EditorResources.chart.notes[i][1] + lane_distance
-					note_renderer.drawn[i - current_visible_notes_L].update_transform()
-				
-				moved_time_distance = time_distance
-				moved_lane_distance = lane_distance
+			for i in selected_notes:
+				note_renderer.drawn[i - current_visible_notes_L].time = EditorResources.chart.notes[i][0] + time_distance
+				note_renderer.drawn[i - current_visible_notes_L].lane = EditorResources.chart.notes[i][1] + lane_distance
+				note_renderer.drawn[i - current_visible_notes_L].update_transform()
+			
+			moved_time_distance = time_distance
+			moved_lane_distance = lane_distance
 
 func release_left_click() -> void:
+	clicked_position = Vector2.ZERO
 	if placing_note:
 		if changed_length: 
 			var action: String = "Changed Note Length(s)"

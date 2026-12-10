@@ -52,7 +52,8 @@ func just_left_click() -> void:
 		bounding_box = true
 		start_box = get_global_mouse_position()
 	elif is_mouse_over_grid() and not is_mouse_over_any_ui():
-		if (((snapped_position.y - 1) >= 0 and (snapped_position.y - 1) < events_file.tracks.size() + 1)):
+		clicked_position = snapped_position
+		if (((clicked_position.y - 1) >= 0 and (clicked_position.y - 1) < events_file.tracks.size() + 1)):
 			var lane: int = snapped_position.y - 1
 			var time: float = grid_position_to_time(snapped_position, true)
 			time += conductor.get_change_time_at(song_position + start_offset)
@@ -86,11 +87,11 @@ func just_left_click() -> void:
 
 func left_click() -> void:
 	## Song Position Slider
-	if snapped_position.y == 0:
+	if clicked_position.y == 0:
 		@warning_ignore("incompatible_ternary")
 		set_start_offset(snapped_position if Input.is_action_pressed(&"shift") else grid_position)
 	
-	if ((snapped_position.y - 1) >= 0 and (snapped_position.y - 1) < events_file.tracks.size() + 1):
+	if ((clicked_position.y - 1) >= 0 and (clicked_position.y - 1) < events_file.tracks.size() + 1):
 		if moving_notes:
 			var cursor_time: float = grid_position_to_time(snapped_position, true) + time_change_offset
 			var cursor_lane: int = snapped_position.y - 1
@@ -110,6 +111,7 @@ func left_click() -> void:
 				moved_lane_distance = lane_distance
 
 func release_left_click() -> void:
+	clicked_position = Vector2.ZERO
 	if bounding_box:
 		bounding_box = false
 		var rect = Rect2(start_box, get_global_mouse_position() - start_box).abs()
