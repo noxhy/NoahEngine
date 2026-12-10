@@ -335,8 +335,9 @@ func update_grid() -> void:
 	
 	note_parallax.repeat_times = floori(1088 / grid.get_gridspace_size().x)
 	$"UI/Event Tracks/Add Track".custom_maximum_size.y = grid.get_gridspace_size().y
-	
-	$"UI/Event Tracks".position.y = -grid.get_size().y / 2.0
+	grid_layer.offset.y = 640 - (grid.rows / 2) * grid.get_gridspace_size().y
+	$"Waveform Layer".offset.y =grid_layer.offset.y
+	$"UI/Event Tracks".position.y = -grid.get_size().y / 2.0 + (grid_layer.offset.y - 360)
 	$"UI/Event Tracks".size.y = 0
 	
 	get_tree().call_group(&"tracks",  &"queue_free")
