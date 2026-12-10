@@ -1263,7 +1263,7 @@ func _on_skip_to_beginning_pressed() -> void:
 	toggle_audios(false)
 
 func _on_skip_to_end_pressed() -> void:
-	song_position = music.stream.get_sync_stream(0).get_length() - 0.1
+	song_position = music.stream.get_sync_stream(0).get_length() - (get_visible_time() - start_offset)
 	toggle_audios(false)
 
 func _on_instrumental_finished() -> void:

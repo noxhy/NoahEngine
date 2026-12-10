@@ -95,19 +95,18 @@ func left_click() -> void:
 			var cursor_time: float = grid_position_to_time(snapped_position, true) + time_change_offset
 			var cursor_lane: int = snapped_position.y - 1
 			
-			var lane_distance: int = cursor_lane - start_lane
+			var lane_distance: int = clampi(cursor_lane, min_lane, max_lane) - start_lane
 			var time_distance: float = cursor_time - start_time
-			if ((start_lane + lane_distance) >= min_lane and (start_lane + lane_distance) <= max_lane):
-				for i in selected_notes:
-					event_renderer.drawn[i - current_visible_events_L].time = song_events[i][0] + time_distance
-					if !song_events[i].get(3):
-						song_events[i].append(0)
-					
-					event_renderer.drawn[i - current_visible_events_L].track = song_events[i][3] + lane_distance
-					event_renderer.drawn[i - current_visible_events_L].update_transform()
+			for i in selected_notes:
+				event_renderer.drawn[i - current_visible_events_L].time = song_events[i][0] + time_distance
+				if !song_events[i].get(3):
+					song_events[i].append(0)
 				
-				moved_time_distance = time_distance
-				moved_lane_distance = lane_distance
+				event_renderer.drawn[i - current_visible_events_L].track = song_events[i][3] + lane_distance
+				event_renderer.drawn[i - current_visible_events_L].update_transform()
+			
+			moved_time_distance = time_distance
+			moved_lane_distance = lane_distance
 
 func release_left_click() -> void:
 	clicked_position = Vector2.ZERO

@@ -55,6 +55,5 @@ func _process(delta: float) -> void:
 		zoom.text = 'GZ: ' + str(snappedf(chart_editor.grid.zoom.y, 0.01)) + 'x'
 
 func toggle_play_button_state(playing: bool) -> void:
-
 	play_button.icon = load("res://addons/at-icons/node/pause.svg") if playing else load("res://addons/at-icons/node/play.svg")
 	play_button.set_pressed_no_signal(playing)
