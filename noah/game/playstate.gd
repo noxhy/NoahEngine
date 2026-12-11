@@ -105,6 +105,7 @@ var botplay: bool = false : set = set_botplay
 ## Array of all Events loaded from the [Song]
 var events_list: Array
 
+## Flag for whether the playstate is part of an editor preview. Disables automatic setting of [member GameManager.song_position].
 var is_preview: bool = false
 
 #region setters

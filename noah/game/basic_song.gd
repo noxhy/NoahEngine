@@ -38,7 +38,7 @@ var can_pause: bool = true
 var can_die: bool = true
 ## Whether to show the combo on hote hit
 var can_show_combo: bool = true
-## If the scene is being used as a preview in the editor or not.
+## Flag for if the scene is being used as a preview in the editor or not. Disables calling the [signal Signals.song_ready_to_start] signal.
 var is_preview: bool = false
 
 # Called when the node enters the scene tree for the first time.
