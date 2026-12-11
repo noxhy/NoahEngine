@@ -1429,11 +1429,14 @@ func window_button_item_pressed(id) -> void:
 		5: upper_ui.window_button.get_popup().set_item_checked(id, toggle_window_visibility(upper_ui.scene_preview_window))
 
 func toggle_window_visibility(window: Window) -> bool:
-	
 	window_manager.init_window(window, false)
 	
-	if window.visible: window.hide()
-	else: window.popup()
+	if window.visible:
+		SoundManager.tool_close_window.play()
+		window.hide()
+	else:
+		SoundManager.tool_open_window.play()
+		window.popup()
 	
 	return window.visible
 
