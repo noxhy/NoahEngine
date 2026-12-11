@@ -32,7 +32,7 @@ static var DEFAULT_FILE_TYPE:String = '.tres'
 ## Audio latency.
 @export var offset: float = 0.0
 ## All the notes within the chart Stored as [code][TIME, LANE, SUSTAIN_LENGTH, TYPE][/code]
-@export var notes: Array[Variant] = []: get = get_notes_data
+@export var notes: Array: get = get_notes_data
 ## A dictionary containing misc data. Anything can be added here.
 @export var chart_data: Dictionary = {}
 
