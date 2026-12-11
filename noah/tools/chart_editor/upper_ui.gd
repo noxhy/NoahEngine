@@ -11,7 +11,7 @@ class_name ChartEditorUpperUI
 @onready var window_button: MenuButton = %"Window Button"
 @onready var help_button: MenuButton = %"Help Button"
 
-@onready var open_song_window: ResourceFileDialog = $"HBoxContainer/File Button/Open SongMetadata Window"
+@onready var open_song_window: ResourceFileDialog = $"HBoxContainer/File Button/Open Song Window"
 @onready var export_external_popup: FileDialog = %"Export External Popup"
 @onready var note_skin_window: ResourceFileDialog = %"Note Skin Window"
 @onready var audios_window: Window = %"AudioWindow"
