@@ -33,8 +33,6 @@ static var DEFAULT_FILE_TYPE:String = '.tres'
 @export var offset: float = 0.0
 ## All the notes within the chart Stored as [code][TIME, LANE, SUSTAIN_LENGTH, TYPE][/code]
 @export var notes: Array[Variant] = []: get = get_notes_data
-## @deprecated: Events are stored separately and referenced in [SongMetadata]
-@export var events: Array[Variant] = []
 ## A dictionary containing misc data. Anything can be added here.
 @export var chart_data: Dictionary = {}
 
@@ -42,6 +40,8 @@ static var DEFAULT_FILE_TYPE:String = '.tres'
 @export var tempos: Dictionary
 ## @deprecated: This behavior is now handeled by [member SongMetadata.time_changes]
 @export var time_signatures: Dictionary
+## @deprecated: This behavior is now handeled by [member SongMetadata.events]
+@export var events: Array
 
 #this isnt a "great" way to handle versions but i cant justify doing anything more elaborate
 var version: int:
