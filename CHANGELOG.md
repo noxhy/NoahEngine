@@ -39,6 +39,11 @@
 - Added `Strumline` resource.
 - Strumlines are now saved per chart rather than a global reference throughout the entire project.
 - Changed the entire `Chart` and `Song` format, Songs now store the events and time changes which `Chart`s will hold only notes.
+- `Song` has been renamed to `SongMetadata`
+- Chart and Event editor got a complete overhaul.
+- New `is_preview` flag for `BasicSong` and `PlayState`.
+- Ghost Tapping setting has been removed. Instead behavior has been made to be similar to the mobile version of base game. (Anti-Mash only during a section)
+- Sustain note health gain and score are more accurate to base game.
 
 #### Fixes / Misc Improvements
 - Fix charts `UID` being stripped whenever saving in the `ChartEditor`
