@@ -3,7 +3,7 @@ class_name EditorResources
 ## Class containing data used within [ChartEditor] and [EventEditor]
 
 ## Reference of the last song loaded in [ChartEditor].
-static var song: Song
+static var song: SongMetadata
 ## Reference to the last chart loaded in the [ChartEditor]
 static var chart: Chart
 static var difficulty: StringName

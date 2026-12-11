@@ -1,6 +1,6 @@
 extends Window
 
-signal file_created(path: String, song: Song)
+signal file_created(path: String, song: SongMetadata)
 
 var selected_vocals: PackedStringArray
 var selected_instrumental: String
@@ -9,9 +9,9 @@ var save_dir: String = 'res://'
 # Creates a new file that will send out a signal to the chart editor
 func new_file(dir: String, notify_editor: bool = true):
 	# Creates the file base properties
-	var song_file = Song.new()
-	song_file.artist = %"Song Credits".text
-	song_file.title = %"Song Title".text
+	var song_file = SongMetadata.new()
+	song_file.artist = %"SongMetadata Credits".text
+	song_file.title = %"SongMetadata Title".text
 	song_file.time_changes[0.0] = Vector3(%"Starting Tempo".value, 4, 4)
 	song_file.strumlines = []
 	for strumline in Constants.DEFAULT_STRUMLINES:
@@ -90,7 +90,7 @@ func _on_close_requested():
 func _on_export_button_pressed() -> void:
 	%SaveFolderDialog.popup()
 
-# "Create New Song" button pressed
+# "Create New SongMetadata" button pressed
 func _on_create_button_pressed() -> void:
 	if %"Difficulty Options".get_selected_items().size() == 0:
 		printerr("Difficulties not selected")

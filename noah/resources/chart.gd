@@ -33,7 +33,7 @@ static var DEFAULT_FILE_TYPE:String = '.tres'
 @export var offset: float = 0.0
 ## All the notes within the chart Stored as [code][TIME, LANE, SUSTAIN_LENGTH, TYPE][/code]
 @export var notes: Array[Variant] = []: get = get_notes_data
-## @deprecated: Events are stored separately and referenced in [Song]
+## @deprecated: Events are stored separately and referenced in [SongMetadata]
 @export var events: Array[Variant] = []
 ## A dictionary containing misc data. Anything can be added here.
 @export var chart_data: Dictionary = {}
@@ -72,8 +72,8 @@ func get_notes_data() -> Array:
 	#
 	#events = ret_events
 
-## Helper function to get a chart from [Song]
-static func load_from_song(_song: Song, _difficulty: StringName = &'-1') -> Chart:
+## Helper function to get a chart from [SongMetadata]
+static func load_from_song(_song: SongMetadata, _difficulty: StringName = &'-1') -> Chart:
 	if _difficulty == &'-1':
 		_difficulty = GameManager.difficulty
 	
@@ -82,7 +82,7 @@ static func load_from_song(_song: Song, _difficulty: StringName = &'-1') -> Char
 ## Attempts to load a chart from a given path.
 ## This will automatically convert [code]CNE[/code], [code]V-Slice[/code], and [code]Psych[/code] charts to the engines format.
 ## [br][br]If a chart could not be loaded, a empty chart is provided.
-static func load(path: String, song: Song) -> Chart:
+static func load(path: String, song: SongMetadata) -> Chart:
 	if path.begins_with('uid'):
 		path = ResourceUID.uid_to_path(path)
 	
@@ -201,7 +201,7 @@ static func update_chart(chart: Chart) -> Chart:
 	
 	return chart
 
-static func convert_psych(data:Dictionary, song: Song, _events:Array = [], v1:bool = true) -> Chart:
+static func convert_psych(data:Dictionary, song: SongMetadata, _events:Array = [], v1:bool = true) -> Chart:
 	var chart = Chart.new()
 	
 	var note_data = []
@@ -347,7 +347,7 @@ static func convert_psych(data:Dictionary, song: Song, _events:Array = [], v1:bo
 	chart.version = CURRENT_VERSION
 	return chart
 
-static func convert_vslice(data:Dictionary, song: Song, meta: Dictionary, diff: StringName = &'') -> Chart:
+static func convert_vslice(data:Dictionary, song: SongMetadata, meta: Dictionary, diff: StringName = &'') -> Chart:
 	if diff.is_empty():
 		diff = GameManager.difficulty
 	if diff.is_empty():
@@ -454,7 +454,7 @@ static func convert_vslice(data:Dictionary, song: Song, meta: Dictionary, diff: 
 	chart.version = CURRENT_VERSION
 	return chart
 
-static func convert_cne(data:Dictionary, song: Song, meta:Dictionary, _events:Array = []) -> Chart:
+static func convert_cne(data:Dictionary, song: SongMetadata, meta:Dictionary, _events:Array = []) -> Chart:
 	var chart = Chart.new()
 	
 	var note_data = []

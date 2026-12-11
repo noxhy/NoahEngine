@@ -10,9 +10,9 @@ var scroll_speed: float
 var has_updated_scroll_speed: bool = false
 
 func update_stats():
-	%"Song Name".text = EditorResources.song.title
-	%"Song Artist".text = EditorResources.song.artist
-	%"Song Charter".text = EditorResources.song.charter
+	%"SongMetadata Name".text = EditorResources.song.title
+	%"SongMetadata Artist".text = EditorResources.song.artist
+	%"SongMetadata Charter".text = EditorResources.song.charter
 	
 	_on_scene_file_dailog_file_selected(EditorResources.song.scene)
 	
@@ -29,13 +29,13 @@ func _on_icon_button_pressed() -> void:
 func _on_scene_file_dailog_file_selected(path: String) -> void:
 	if !ResourceLoader.exists(path):
 		printerr("(Metadata Window): Scene \"%s\" doesn't exist." % path)
-		%"Song Scene".text = ""
-		%"Song Scene".tooltip_text = ""
+		%"SongMetadata Scene".text = ""
+		%"SongMetadata Scene".tooltip_text = ""
 		return
 	
 	path = ResourceUID.path_to_uid(path)
-	%"Song Scene".text = path
-	%"Song Scene".tooltip_text = path
+	%"SongMetadata Scene".text = path
+	%"SongMetadata Scene".tooltip_text = path
 	updated_song_scene.emit(path)
 
 func _on_song_name_text_changed(new_text: String) -> void:

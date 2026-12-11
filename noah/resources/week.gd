@@ -4,4 +4,4 @@ extends Resource
 class_name Week
 
 @export var week_name: String
-@export var song_list: Array[Song]
+@export var song_list: Array[SongMetadata]

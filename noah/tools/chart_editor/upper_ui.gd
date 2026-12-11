@@ -11,14 +11,14 @@ class_name ChartEditorUpperUI
 @onready var window_button: MenuButton = %"Window Button"
 @onready var help_button: MenuButton = %"Help Button"
 
-@onready var open_song_window: ResourceFileDialog = $"HBoxContainer/File Button/Open Song Window"
+@onready var open_song_window: ResourceFileDialog = $"HBoxContainer/File Button/Open SongMetadata Window"
 @onready var export_external_popup: FileDialog = %"Export External Popup"
 @onready var note_skin_window: ResourceFileDialog = %"Note Skin Window"
 @onready var audios_window: Window = %"AudioWindow"
 @onready var metadata_window: Window = %"Metadata Window"
 @onready var note_type_window: Window = %"Note Type Window"
 @onready var history_window: Window = %"History Window"
-@onready var song_name_label: Label = $"HBoxContainer/Song Name Label"
+@onready var song_name_label: Label = $"HBoxContainer/SongMetadata Name Label"
 @onready var time_change_window: Window = %"Time Change Editor"
 @onready var scene_preview_window: Window = %"Scene Preview"
 
@@ -241,7 +241,7 @@ func file_button_item_pressed(id):
 			file_dialog.theme = chart_editor.TOOL_THEME
 			file_dialog.use_native_dialog = true
 			file_dialog.mode_overrides_title = false
-			file_dialog.title = 'Load a Song Zip'
+			file_dialog.title = 'Load a SongMetadata Zip'
 			file_dialog.add_to_group(&"windows")
 			
 			add_child(file_dialog)
@@ -251,7 +251,7 @@ func file_button_item_pressed(id):
 				if !FileAccess.file_exists(path):
 					return
 				
-				var song: Song = load(path)
+				var song: SongMetadata = load(path)
 				if song:
 					var base_dir: String = song.resource_path.get_base_dir()
 					for track in song.vocals.size():
@@ -278,7 +278,7 @@ func file_button_item_pressed(id):
 			file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 			file_dialog.use_native_dialog = true
 			file_dialog.mode_overrides_title = false
-			file_dialog.title = 'Export a Song Folder'
+			file_dialog.title = 'Export a SongMetadata Folder'
 			file_dialog.add_to_group(&"windows")
 			
 			file_dialog.about_to_popup.connect(chart_editor.open_popup)
@@ -293,7 +293,7 @@ func file_button_item_pressed(id):
 				if not EditorResources.song:
 					return
 				
-				var song: Song = EditorResources.song.duplicate(true)
+				var song: SongMetadata = EditorResources.song.duplicate(true)
 				var export_dir: String = path
 				
 				if !DirAccess.dir_exists_absolute(export_dir):
@@ -340,10 +340,10 @@ func file_button_item_pressed(id):
 			new_file_popup_instance.connect("close_requested", chart_editor.close_popup)
 			SoundManager.tool_open_window.play()
 		
-		1: # Open Song
+		1: # Open SongMetadata
 			open_open_file_window()
 		
-		2: # Save Song
+		2: # Save SongMetadata
 			chart_editor.save(true)
 		7:
 			chart_editor.can_chart = false

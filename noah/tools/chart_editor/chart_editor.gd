@@ -126,7 +126,7 @@ var output_latency: float = AudioServer.get_output_latency()
 @onready var music: AudioStreamPlayer = %Music
 @onready var conductor: Conductor = $Conductor
 @onready var camera_2d: Camera2D = $Camera2D
-@onready var song_slider: HSlider = %"Song Slider"
+@onready var song_slider: HSlider = %"SongMetadata Slider"
 @onready var notes_layer: CanvasLayer = $"Notes Layer"
 @onready var grid_layer: CanvasLayer = $"Grid Layer"
 @onready var grid: Grid = %Grid
@@ -167,7 +167,7 @@ func _ready() -> void:
 	
 	if EditorResources.song:
 		load_song(EditorResources.song, EditorResources.difficulty)
-		var action: String = "Loaded Song"
+		var action: String = "Loaded SongMetadata"
 		undo_redo.create_action(action)
 		undo_redo.add_do_reference(upper_ui.history_window.add_action(action))
 		undo_redo.commit_action()
@@ -351,7 +351,7 @@ func just_left_click() -> void:
 					SoundManager.tool_mouse_click.play()
 
 func left_click() -> void:
-	## Song Position Slider
+	## SongMetadata Position Slider
 	if clicked_position.x == 0:
 		@warning_ignore("incompatible_ternary")
 		set_start_offset(snapped_position if Input.is_action_pressed(&"shift") else grid_position)
@@ -463,7 +463,7 @@ func right_click() -> void:
 		hovered_note = -1
 		auto_save()
 
-# Song scrubbing
+# SongMetadata scrubbing
 func scrub(axis: int) -> void:
 	if not music.stream_paused:
 		toggle_audios(true)
@@ -558,7 +558,7 @@ func _draw() -> void:
 		draw_rect(rect, Color.LIME, false, 1 / viewport_scaling)
 	
 	if EditorResources.chart:
-		# Song Start Offset Marker
+		# SongMetadata Start Offset Marker
 		var size: float = 4 / viewport_scaling
 		rect = Rect2(grid_offset - note_parallax.scroll_offset + Vector2(grid.get_real_position(Vector2(0, 0)).x,
 		time_to_y_position(song_position - EditorResources.chart.offset + start_offset) - size / 2), \
@@ -597,7 +597,7 @@ func on_files_dropped(files: PackedStringArray):
 	print("File taken: ", local_file)
 	if ResourceLoader.exists(local_file) and ["res", "tres"].has(file.get_extension()):
 		var resource = load(local_file)
-		if resource is Song:
+		if resource is SongMetadata:
 			load_song(resource)
 		elif resource is Chart:
 			load_chart(resource)
@@ -658,7 +658,7 @@ func update_parallax() -> void:
 	note_parallax.scroll_offset.y = time_to_y_position(conductor.offset + time_change_offset)
 	note_parallax.repeat_size.y = grid.get_size().y
 
-func load_song(song: Song, difficulty: Variant = null):
+func load_song(song: SongMetadata, difficulty: Variant = null):
 	var same_song: bool = EditorResources.song == song
 	if not same_song:
 		song_position = 0.0
@@ -734,7 +734,7 @@ func load_song_path(path: String, difficulty: Variant = null) -> void:
 	if path.begins_with('res://'):
 		path = path.trim_suffix(".remap")
 	var song = load(path)
-	if song is not Song:
+	if song is not SongMetadata:
 		printerr("File: ", path, " is not a song file.")
 		return
 	
@@ -948,10 +948,10 @@ func load_dividers() -> void:
 		rect.add_to_group(&"dividers")
 
 
-func new_file(path: String, song: Song) -> void:
+func new_file(path: String, song: SongMetadata) -> void:
 	var old_song = EditorResources.song
 	load_song(song)
-	var action: String = "Created New Song"
+	var action: String = "Created New SongMetadata"
 	undo_redo.create_action(action)
 	undo_redo.add_do_property(self, "song", song)
 	undo_redo.add_do_reference(upper_ui.history_window.add_action(action))
@@ -1453,7 +1453,7 @@ func test_button_item_pressed(id) -> void:
 
 func test_current_song(minimal: bool) -> void:
 	if not EditorResources.song:
-		printerr("(Chart Editor) Cannot test chart as there is no Song")
+		printerr("(Chart Editor) Cannot test chart as there is no SongMetadata")
 		return
 	if not ResourceLoader.exists(EditorResources.song.scene) and not minimal:
 		printerr('(Chart Editor) Cannot test chart as (%s) could not be found' % EditorResources.song.scene)

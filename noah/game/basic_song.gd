@@ -46,7 +46,7 @@ func _ready() -> void:
 	strums.assign(NoahTools.sort_array_by_id(get_tree().get_nodes_in_group(&"strums")))
 	
 	if not playstate:
-		printerr("(Song): There was no playstate instance in the playstate group.")
+		printerr("(SongMetadata): There was no playstate instance in the playstate group.")
 	
 	if ui:
 		if player:

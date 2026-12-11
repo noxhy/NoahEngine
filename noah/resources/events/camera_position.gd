@@ -37,7 +37,7 @@ func do(scene: Node) -> void:
 			
 			var index: int = marker_index
 			if scene.camera_positions.size() < index:
-				printerr("(Song): Marker does not exist at index: ", index)
+				printerr("(SongMetadata): Marker does not exist at index: ", index)
 				return
 			
 			var marker: Node = scene.camera_positions[index]

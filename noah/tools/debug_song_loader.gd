@@ -4,7 +4,7 @@ class_name NoahDebugSongLoader
 ## Tool Node to make testing songs simpler. Allows loading a song scene directly from editor by setting the necessary backend variables
 
 ## The song to load
-@export var song: Song : 
+@export var song: SongMetadata : 
 	set(v):
 		song = v
 		if not song.difficulties.keys().has(difficulty):

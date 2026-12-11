@@ -1,10 +1,9 @@
 @icon("res://addons/at-icons/node/file_note.svg")
-
 extends Resource
-class_name Song
-## The metadata for a Song. Contains all necessary files for a song to be loaded via playstate
+class_name SongMetadata
+## The metadata for a SongMetadata. Contains all necessary files for a song to be loaded via playstate
 
-#@export_category("Song Data")
+#@export_category("SongMetadata Data")
 ## Path to the Vocal tracks of the song. The order of vocals do matter and correspond to a given strumline via [member StrumManager.id]
 @export_file("*.ogg", "*.mp3", "*.wav") var vocals: Array[String] = []
 ## Path to the instrumental of the song
@@ -26,12 +25,12 @@ class_name Song
 
 @export_category("Display Config")
 
-## The display name for the Song
+## The display name for the SongMetadata
 @export var title: StringName
-## The displayed artist for this Song
+## The displayed artist for this SongMetadata
 @export var artist: StringName
-## The displayed charter for this Song
+## The displayed charter for this SongMetadata
 @export var charter: StringName
 
 func _to_string() -> String:
-	return str("Song(title: %s)" % title)
+	return str("SongMetadata(title: %s)" % title)

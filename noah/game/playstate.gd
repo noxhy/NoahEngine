@@ -26,7 +26,7 @@ const DELTA_LENIENCY: float = 0.04
 @export_custom(PROPERTY_HINT_LINK, 'x') var ui_bop_strength: Vector2 = Vector2(0.015, 0.015)
 
 ## Helper var to get [member GameManager.current_song]
-var song: Song:
+var song: SongMetadata:
 	get(): return GameManager.current_song
 
 ## The actual chart file to be played
@@ -102,7 +102,7 @@ var paused: bool = false : set = set_paused
 ## Toggle to enable botplay easily
 var botplay: bool = false : set = set_botplay
 
-## Array of all Events loaded from the [Song]
+## Array of all Events loaded from the [SongMetadata]
 var events_list: Array
 
 ## Flag for whether the playstate is part of an editor preview. Disables automatic setting of [member GameManager.song_position].
@@ -263,7 +263,7 @@ func _process(delta: float) -> void:
 			var event_parameters: Array = event[2]
 			
 			if !is_preview:
-				print("(PlayState): Song Event: \"", event_name, "\" ", str(event_parameters))
+				print("(PlayState): SongMetadata Event: \"", event_name, "\" ", str(event_parameters))
 			
 			Signals.new_event.emit(time, event_name, event_parameters)
 			current_event += 1

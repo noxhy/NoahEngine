@@ -1,6 +1,6 @@
 extends Window
 
-signal file_created(path: String, song: Song)
+signal file_created(path: String, song: SongMetadata)
 
 var selected_vocals: PackedStringArray
 var selected_instrumental: String
@@ -12,11 +12,11 @@ func _ready() -> void:
 # Creates a new file that will send out a signal to the chart editor
 func new_file(files: Array[String]):
 	# Creates the file base properties
-	var song_file = Song.new()
+	var song_file = SongMetadata.new()
 	
-	song_file.artist = %"Song Credits".text
-	song_file.title = %"Song Title".text
-	song_file.charter = %"Song Charter".text
+	song_file.artist = %"SongMetadata Credits".text
+	song_file.title = %"SongMetadata Title".text
+	song_file.charter = %"SongMetadata Charter".text
 	
 	song_file.instrumental = selected_instrumental
 	song_file.vocals = Array(Array(selected_vocals), TYPE_STRING, '', null)

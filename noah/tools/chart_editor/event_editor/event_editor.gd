@@ -86,7 +86,7 @@ func just_left_click() -> void:
 					SoundManager.tool_mouse_click.play()
 
 func left_click() -> void:
-	## Song Position Slider
+	## SongMetadata Position Slider
 	if clicked_position.y == 0:
 		@warning_ignore("incompatible_ternary")
 		set_start_offset(snapped_position if Input.is_action_pressed(&"shift") else grid_position)
@@ -147,7 +147,7 @@ func _draw() -> void:
 		draw_rect(rect, Color.LIME, false, 1)
 	
 	if EditorResources.chart:
-		# Song Start Offset Marker
+		# SongMetadata Start Offset Marker
 		rect = Rect2(grid_offset - note_parallax.scroll_offset + Vector2(time_to_y_position(song_position - EditorResources.chart.offset + start_offset) - 2, grid.get_real_position(Vector2(0, 0)).y),
 		Vector2(0, grid.get_gridspace_size().y * grid.rows) + Vector2(4, 0))
 		draw_rect(rect, current_time_color)
@@ -308,7 +308,7 @@ func load_dividers() -> void:
 		self.add_child(rect)
 		rect.add_to_group(&"dividers")
 
-func load_song(song: Song, difficulty: Variant = null):
+func load_song(song: SongMetadata, difficulty: Variant = null):
 	super(song, difficulty)
 	
 	if EditorResources.event_tracks.is_empty():

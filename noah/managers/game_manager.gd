@@ -41,7 +41,7 @@ var difficulty: String = ''
 var play_mode: PLAY_MODE = PLAY_MODE.FREEPLAY
 
 ## Array of all songs currently loaded.
-var week_songs: Array[Song] = []
+var week_songs: Array[SongMetadata] = []
 
 ## The current loaded song index within [member week_songs].
 var current_week_song: int = 0
@@ -51,7 +51,7 @@ var current_week: Week
 
 ## the currently loaded song. this should not be set directly with [method load_songs], [method load_song], [method load_from_week] being used instead.
 ## if current_song is null, the song was not set correctly.
-var current_song: Song :
+var current_song: SongMetadata :
 	set(_song):
 		load_song(_song, difficulty)
 	get():
@@ -60,7 +60,7 @@ var current_song: Song :
 
 ## Func to initiate [code]GameManager[/code] for a song to be played. if the [param _play_mode] is not [code]PLAYLIST[/code], only the first song in songs is used.
 ## [br][br][color=khaki]NOTE[/color]: If you are using [code]PLAY_MODE.PLAYLIST[/code] look to [method load_from_week]
-func load_songs(songs: Array[Song], _difficulty: String, _play_mode: PLAY_MODE = PLAY_MODE.PLAYLIST):
+func load_songs(songs: Array[SongMetadata], _difficulty: String, _play_mode: PLAY_MODE = PLAY_MODE.PLAYLIST):
 	play_mode = _play_mode
 	difficulty = _difficulty
 	
@@ -69,7 +69,7 @@ func load_songs(songs: Array[Song], _difficulty: String, _play_mode: PLAY_MODE =
 
 ## Helper func to initiate [code]GameManager[/code] to play a song.
 ## [br][br]Simplified wrapper to load 1 song via [method GameManager.load_songs]
-func load_song(song: Song, _difficulty: String):
+func load_song(song: SongMetadata, _difficulty: String):
 	load_songs([song], _difficulty, PLAY_MODE.FREEPLAY)
 
 ## Helper func to initiate [code]GameManager[/code] to play a playlist.
@@ -79,7 +79,7 @@ func load_from_week(week: Week, _difficulty: String):
 	load_songs(week.song_list, _difficulty, PLAY_MODE.PLAYLIST)
 	
 ## Helper func to initiate [code]GameManager[/code] to play a song and switch to its scene
-func load_and_switch_to_song(song: Song, _difficulty: String, _transition: StringName = &"") -> void:
+func load_and_switch_to_song(song: SongMetadata, _difficulty: String, _transition: StringName = &"") -> void:
 	load_song(song, _difficulty)
 	
 	var scene = song.scene
@@ -88,7 +88,7 @@ func load_and_switch_to_song(song: Song, _difficulty: String, _transition: Strin
 		
 	Global.change_scene_to(scene, _transition)
 
-## Will be true if the last played Song/Playlist got a highscore.
+## Will be true if the last played SongMetadata/Playlist got a highscore.
 var highscore: bool = false
 
 ## The current song position. updated via [PlayState]
