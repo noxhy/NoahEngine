@@ -167,7 +167,7 @@ func _ready() -> void:
 	
 	if EditorResources.song:
 		load_song(EditorResources.song, EditorResources.difficulty)
-		var action: String = "Loaded SongMetadata"
+		var action: String = "Loaded Song"
 		undo_redo.create_action(action)
 		undo_redo.add_do_reference(upper_ui.history_window.add_action(action))
 		undo_redo.commit_action()
