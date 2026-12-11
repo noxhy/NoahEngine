@@ -38,6 +38,11 @@ static var DEFAULT_FILE_TYPE:String = '.tres'
 ## A dictionary containing misc data. Anything can be added here.
 @export var chart_data: Dictionary = {}
 
+## @deprecated: This behavior is now handeled by [member SongMetadata.time_changes]
+@export var tempos: Dictionary
+## @deprecated: This behavior is now handeled by [member SongMetadata.time_changes]
+@export var time_signatures: Dictionary
+
 #this isnt a "great" way to handle versions but i cant justify doing anything more elaborate
 var version: int:
 	get():
