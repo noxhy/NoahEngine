@@ -9,6 +9,7 @@ use_parent_material = true
 script = ExtResource("1_662ua")
 
 [node name="Note" type="AnimatedSprite2D" parent="." unique_id=1237220574]
+unique_name_in_owner = true
 z_index = 1
 use_parent_material = true
 sprite_frames = ExtResource("2_cf7yh")
@@ -16,10 +17,12 @@ animation = &"left"
 script = ExtResource("3_pkvhf")
 
 [node name="Tail" type="TextureRect" parent="." unique_id=1151387659]
+unique_name_in_owner = true
 rotation = 1.5707964
 stretch_mode = 1
 
 [node name="End" type="TextureRect" parent="Tail" unique_id=1193064645]
+unique_name_in_owner = true
 texture_repeat = 2
 layout_mode = 0
 stretch_mode = 2

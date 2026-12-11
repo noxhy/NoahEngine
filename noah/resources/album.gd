@@ -9,6 +9,6 @@ class_name Album
 @export var cover: Texture
 @export_multiline var credits: String
 
-@export_subgroup("Song List")
+@export_subgroup("SongMetadata List")
 
-@export var song_list: Array[Song]
+@export var song_list: Array[SongMetadata]

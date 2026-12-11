@@ -3,7 +3,6 @@ class_name EditorMinimap
 
 const COLORS: Array[Color] = [Color(0.459, 0.078, 1.0, 1.0), Color(0.086, 0.576, 1.0, 1.0),
 Color(0.447, 1.0, 0.0, 1.0), Color(0.757, 0.149, 0.322)]
-
 const EVENT_COLOR: Color = Color.GRAY
 
 @export var background_color: Color = Color(0.114, 0.133, 0.161)
@@ -35,12 +34,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if EditorResources.chart and chart_editor.music and chart_editor.music.stream:
-		var _range: float = chart_editor.conductor.numerator * chart_editor.conductor.denominator * chart_editor.conductor.seconds_per_step
-		if chart_editor.name == &"Event Editor":
-			_range /= chart_editor.grid.zoom.x
-		else:
-			_range /= chart_editor.grid.zoom.y
-		
+		var _range: float = chart_editor.get_visible_time()
 		var point_a: Vector2i = map_to_image_position(Vector2(0, chart_editor.song_position))
 		var point_b: Vector2i = map_to_image_position(Vector2(0,
 		chart_editor.song_position + _range))

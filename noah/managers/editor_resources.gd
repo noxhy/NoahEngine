@@ -3,7 +3,7 @@ class_name EditorResources
 ## Class containing data used within [ChartEditor] and [EventEditor]
 
 ## Reference of the last song loaded in [ChartEditor].
-static var song: Song
+static var song: SongMetadata
 ## Reference to the last chart loaded in the [ChartEditor]
 static var chart: Chart
 static var difficulty: StringName
@@ -25,7 +25,7 @@ static var strum_count: int:
 
 static var event_editor: bool = false
 
-## Settings per strum, each key is it's label
+## Settings per strum
 static var strumlines: Array[Strumline]
-
-static var event_tracks: Array
+## Settings per track
+static var event_tracks: Array[EventTrack]

@@ -47,7 +47,6 @@ static func flush() -> void:
 
 ## Loads player settings and applies it to [member data]
 static func load_values() -> void:
-	
 	if not FileAccess.file_exists(LOAD_PATH):
 		print('(SettingsManager): Preferences not detected. Using defaults')
 		return

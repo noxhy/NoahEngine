@@ -1,6 +1,8 @@
 extends Node
 ## Singleton that holds global references to a bunch of common data for easy access and readability.
 
+const EVENT_SCRIPT: GDScript = preload("uid://br8pv42t7u7jf")
+
 var DEFAULT_STRUMLINES: Array[Strumline] = [
 	Strumline.new(&"Player", 0, 4, 0),
 	Strumline.new(&"Enemy", 4, 4, 1)
@@ -12,61 +14,7 @@ var EVENT_EDITOR_SCENE: String = "uid://cq6xqods6w7lw"
 var START_MENU_SCENE: String = "uid://cmn3noo2keqes"
 var OPTIONS_MENU_SCENE: String = "uid://clg58h4buylla"
 
-#region Event Data
-var EVENT_DATA: Dictionary = {
-	"camera_position": {
-		"parameters": ["Marker Index", "(Optional = 0) Duration", "(Optional = CLASSIC) Easing Type"],
-		"texture": "res://addons/at-icons/animation/film_camera.svg",
-		"description": "Moves a camera towards a marker, copying its positon and rotation."
-	},
-	"play_animation": {
-		"parameters": ["Group Name", "Animation ID", "(Optional = Duration of Animation) Duration", "(Optional = SPECIAL) Anim Context"],
-		"texture": "res://addons/at-icons/animation/film.svg",
-		"description": "Makes all characters in a group play an animation."
-	},
-	"camera_bop": {
-		"parameters": ["(Optional = Current Camera Bop Strength) Camera Bop Amount", "(Optional = Current UI Bop Strength) UI Bop Amount"],
-		"texture": "res://addons/at-icons/animation/photo_camera.svg",
-		"description": "Bumps the camera."
-	},
-	"camera_zoom": {
-		"parameters": ["Zoom", "(Optional = 0) Duration", "(Optional = CLASSIC) Easing Type"],
-		"texture": "res://addons/at-icons/animation/security_camera.svg",
-		"description": "Sets or eases the camera's zoom."
-	},
-	"bop_rate": {
-		"parameters": ["Step Rate"],
-		"description": "How often (in steps) the camera should bump."
-	},
-	"bop_strength": {
-		"parameters": ["Camera Amount", "UI Amount"],
-		"description": "Strength of the camera bump."
-	},
-	"set_smoothing": {
-		"parameters": ["Toggled"],
-		"description": "Toggles the zoom smoothing of the camera and ui."
-	},
-	"scroll_speed": {
-		"parameters": ["Amount", "Duration"],
-		"texture": "res://addons/at-icons/node/fast_forward.svg",
-		"description": "Tweens the scroll speed of all strums."
-	},
-	"camera_shake": {
-		"parameters": ["Amount", "Duration"],
-		"texture": "res://addons/at-icons/animation/video_camera.svg",
-		"description": "Shakes the camera."
-	},
-	"set_prefix": {
-		"parameters": ["Group Name", "Prefix"],
-		"description": "Sets the animation prefix of a character group."
-	},
-	"comment": {
-		"parameters": [""],
-		"texture": "res://addons/at-icons/node/speech_bubble_ellipsis.svg",
-		"description": "Doesnt do anything. Useful for simple custom events."
-	}
-}
-#endregion
+var EVENT_PATHS: PackedStringArray = []
 
 #region Transitions
 var DEFAULT_TRANSITION = &"down"
@@ -92,6 +40,7 @@ var BAD_HIT_HEALTH_PENALTY: float = 0.5
 var MISS_BASE_HEALTH_PENALTY: float = 4
 var MISS_MAX_HEALTH_PENALTY: float = 20.0
 
+var ANTI_SPAM_DURATION: float = 0.3
 var SPAM_SCORE_PENALTY: float = 10
 var SPAM_HEALTH_PENALTY: float = 1
 var MISS_SCORE_PENALTY: float = 100
@@ -118,3 +67,22 @@ var NOTE_TYPES: Dictionary[String, String] = {
 	"alt_prefix": ""
 }
 #endregion
+
+func _init() -> void:
+	EVENT_PATHS.append_array(NoahTools.get_script_files(EVENT_SCRIPT, "res://noah/resources/events/"))
+
+## Returns the index of an event 'id' in [member EVENT_PATHS]
+func find_event(id: String) -> Event:
+	if EVENT_PATHS.is_empty():
+		return null
+	
+	for path in EVENT_PATHS:
+		if path.ends_with(str(id, ".gd")) or path.ends_with(str(id, ".gdc")):
+			var script: GDScript = load(path)
+			return script.new()
+	
+	return null
+
+## Checks if an event 'id' is in [member EVENT_PATHS]
+func has_event(id: String) -> bool:
+	return find_event(id) != null

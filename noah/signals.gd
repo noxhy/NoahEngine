@@ -12,6 +12,7 @@ signal conductor_step_hit(step: int, measure: int)
 ## Signal to emitted whenever a new beat has been reached by the conductor.
 signal conductor_beat_hit(beat: int, measure: int)
 
+## Signal emitted when song audios start.
 signal song_start()
 
 ## Signal to be emitted whenever a song is finished.
@@ -54,4 +55,5 @@ signal play_died()
 ## emitted whenever the players stats change i.e misses,score,combo
 signal stats_changed(stats: NoahStats)
 
+## Emitted whenever the settings where loaded.
 signal settings_loaded()

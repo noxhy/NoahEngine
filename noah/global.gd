@@ -5,11 +5,12 @@ extends Node
 @onready var volume_display: VolumeDisplay = $"Volume Display"
 
 var loading_screen: PackedScene = load("uid://ld5hyjhtx8wg")
-
 var current_controller: int = -1
 
 var manual_pause: bool = false
 func _notification(what: int) -> void:
+	if not is_inside_tree():
+		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		if !get_tree().paused:
 			if OS.is_debug_build():
@@ -64,7 +65,6 @@ func _input(event: InputEvent) -> void:
 			return
 		
 		SoundManager.music.stop()
-		EditorResources.event_editor = false
 		EditorResources.song = NoahTools.load_original_resource(GameManager.current_song)
 		EditorResources.difficulty = GameManager.difficulty
 		Global.change_scene_to(Constants.CHART_EDITOR_SCENE)

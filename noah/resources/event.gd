@@ -1,0 +1,76 @@
+@icon("res://addons/at-icons/node/chess_knight.svg")
+extends Resource
+class_name Event
+## Base class for event resources.
+## Parameters are used and set in the natural order of declaration.
+
+## Default texture for events.
+const DEFAULT_TEXTURE: Texture = preload("res://addons/at-icons/node/help.svg")
+## Properties that won't be included in [method get_parameter_list].
+const BLACKLIST: PackedStringArray = ["id", "description", "time", "icon", "category"]
+## Time leniency for [method should_do].
+const EPSLION: float = 0.0001
+
+## ID of the event.
+var id: StringName: get = get_id
+## Description of the event.
+var description: StringName: get = get_description
+## The time the event played.
+var time: float
+## Display icon for the event.
+var icon: Texture: get = get_icon
+## Category for the event
+var category: StringName: get = get_category
+
+## Meant to be called for when the in game.
+func do(scene: Node) -> void:
+	pass
+
+## Boolean for whether an event should be done with [func do] or not. This function will check if [member GameManager.song_position] is within an `epsilon' range from the [member time].
+func should_do(epsilon: float = GameManager.conductor.seconds_per_step) -> bool:
+	return (GameManager.song_position > (time - epsilon) and GameManager.song_position < (time + epsilon))
+
+## Predicts what the event will do at the given time. Meant for use in chart/event editor.
+func seek(seek_time: float, scene: Node) -> void:
+	pass
+
+## Returns the list of properties for the event and its parents.
+## [br][b]Note:[/b] Default properties [member id], [member time], and [member icon] are blacklisted.
+func get_parameter_list() -> Array[Dictionary]:
+	var output: Array[Dictionary] = []
+	for property in get_script().get_script_property_list():
+		if !BLACKLIST.has(property.name) and property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			output.append(property)
+	
+	return output
+
+## Returns if a parameter exists in the event or its parents.
+func has_parameter(name: String) -> bool:
+	var parameter_list: Array[Dictionary] = get_parameter_list()
+	if parameter_list.is_empty():
+		return false
+	
+	for data in parameter_list:
+		if data.name == name:
+			return true
+	
+	return false
+
+## The [StringName] ID of the event
+func get_id() -> StringName:
+	return id
+
+## The [StringName] description of the event.
+func get_description() -> StringName:
+	return &"No description."
+
+## Returns the icon of the event
+func get_icon() -> Texture:
+	return DEFAULT_TEXTURE
+
+func _to_string() -> String:
+	return str("Event(%s, %s)" % [id, get_parameter_list()])
+
+## The [StringName] category of the event.
+func get_category() -> StringName:
+	return &"Unsorted"

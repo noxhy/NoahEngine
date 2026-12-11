@@ -1,6 +1,6 @@
 extends Window
 
-signal file_created(path: String, song: Song)
+signal file_created(path: String, song: SongMetadata)
 
 var selected_vocals: PackedStringArray
 var selected_instrumental: String
@@ -9,10 +9,10 @@ var save_dir: String = 'res://'
 # Creates a new file that will send out a signal to the chart editor
 func new_file(dir: String, notify_editor: bool = true):
 	# Creates the file base properties
-	var song_file = Song.new()
+	var song_file = SongMetadata.new()
 	song_file.artist = %"Song Credits".text
 	song_file.title = %"Song Title".text
-	song_file.tempo = %"Starting Tempo".value
+	song_file.time_changes[0.0] = Vector3(%"Starting Tempo".value, 4, 4)
 	song_file.strumlines = []
 	for strumline in Constants.DEFAULT_STRUMLINES:
 		song_file.strumlines.append(strumline.to_dict())
@@ -25,8 +25,7 @@ func new_file(dir: String, notify_editor: bool = true):
 	song_file.vocals = streams
 	
 	var difficulties: Array[String] = []
-	
-	var selected = %"Difficulty Options".get_selected_items()[0]
+	var selected: int = %"Difficulty Options".get_selected_items()[0]
 	match selected:
 		0:
 			difficulties = ["easy", "normal", "hard"]
@@ -40,15 +39,11 @@ func new_file(dir: String, notify_editor: bool = true):
 		_:
 			difficulties = []
 	
-	var difficulty_dict: Dictionary[String, SongDifficultyData] = {}
+	var difficulty_dict: Dictionary[StringName, SongDifficultyData] = {}
 	for difficulty in difficulties:
 		var chart: Chart = Chart.new()
-		
-		# Barebones chart data
 		chart.notes = []
 		chart.events = []
-		chart.tempos = {0.0: song_file.tempo}
-		chart.time_signature_vectors = {0.0: Vector2i(4, 4)}
 		
 		var chart_path: String = str(dir.path_join(song_file.title), "-", difficulty, Chart.DEFAULT_FILE_TYPE)
 		NoahTools.save_resource(chart, chart_path)
@@ -57,7 +52,7 @@ func new_file(dir: String, notify_editor: bool = true):
 		difficulty_dict[difficulty] = difficulty_data
 	
 	song_file.difficulties = difficulty_dict
-	var song_path: String = dir + "/" + song_file.title + Chart.DEFAULT_FILE_TYPE
+	var song_path: String = dir.path_join(str(song_file.title, Chart.DEFAULT_FILE_TYPE))
 	NoahTools.save_resource(song_file, song_path)
 	
 	# Emits signal to return to the chart editor
@@ -95,7 +90,7 @@ func _on_close_requested():
 func _on_export_button_pressed() -> void:
 	%SaveFolderDialog.popup()
 
-# "Create New Song" button pressed
+# "Create New SongMetadata" button pressed
 func _on_create_button_pressed() -> void:
 	if %"Difficulty Options".get_selected_items().size() == 0:
 		printerr("Difficulties not selected")

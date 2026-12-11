@@ -3,12 +3,12 @@ extends Note
 ## for modcharts.
 class_name BasicNote
 
-const PIXELS_PER_SECOND = 450
-const BACKUP_HOLD_TEXTURE = preload("uid://ds5jlynhtryxg")
+const PIXELS_PER_SECOND: int = 450
+const BACKUP_HOLD_TEXTURE: Texture2D = preload("uid://ds5jlynhtryxg")
 
-@onready var note: Node = $Note
-@onready var tail: Node = $Tail
-@onready var end: Node = null
+@onready var note: Node = get_node_or_null(^"%Note")
+@onready var tail: Node = get_node_or_null(^"%Tail")
+@onready var end: Node = get_node_or_null(^"%End")
 
 ## Callable for updating how the note handles its position and note length.
 var update_callable: Callable
@@ -31,10 +31,11 @@ var mine: bool = false
 var hit: bool = false
 ## If the note was regrabbed after letting go
 var regrabbed: bool = false
+## id of the note. By default is set to its parent [StrumManager]
+var id: int = 0
 
 # Applying Note Skin
-func _ready() -> void: 
-	end = $Tail/End
+func _ready() -> void:
 	note.sprite_frames = note_skin.notes_texture
 	
 	var tail_animation: StringName = animation + &"_tail"

@@ -1,3 +1,4 @@
+@icon("res://addons/at-icons/node/tablet.svg")
 extends CanvasLayer
 class_name BasicUI
 ## Custom [CanvasLayer] with ui bumping support and and screen dimming (for [member NoahSettings.underlay_opacity])
@@ -10,8 +11,8 @@ class_name BasicUI
 ## The asymptotic speed of the camera's zoom smoothing effect when [member zoom_smoothing] is true.
 @export_custom(PROPERTY_HINT_RANGE, '1, 64, suffix:weight') var zoom_smoothing_speed: float = 5
 
-@onready var rating_marker: Node = get_node_or_null(^"$Rating Marker")
-@onready var combo_marker: Node = get_node_or_null(^"$Combo Marker")
+@onready var rating_marker: Node = get_node_or_null(^"Rating Marker")
+@onready var combo_marker: Node = get_node_or_null(^"Combo Marker")
 
 ## How quickly to move through the noise
 var shake_speed: float = 30.0
@@ -30,6 +31,10 @@ var shaking: bool = false
 var noise = FastNoiseLite.new()
 var rand = RandomNumberGenerator.new()
 var noise_i: float = 0.0
+
+func _enter_tree() -> void:
+	if not is_in_group(&"ui"):
+		add_to_group(&"ui")
 
 func _ready() -> void:
 	if SettingsManager.data.downscroll: ## TODO: this kinda makes no sense to be here anymore

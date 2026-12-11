@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://dmhfe0bl6jtfd"]
+
+[ext_resource type="Script" uid="uid://sm1icbjx4ers" path="res://noah/tools/chart_editor/scene_preview.gd" id="1_35b4r"]
+
+[node name="Scene Preview" type="Window" unique_id=900883727 groups=["windows"]]
+transparent_bg = true
+oversampling_override = 1.0
+title = "Scene Preview"
+initial_position = 3
+size = Vector2i(320, 320)
+current_screen = 0
+script = ExtResource("1_35b4r")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1526357917]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 5
+stretch_mode = 5
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=1851924821]
+visible = false
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_target = true
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=321597297]
+own_world_3d = true
+handle_input_locally = false
+oversampling = false
+size = Vector2i(1280, 720)
+render_target_update_mode = 0

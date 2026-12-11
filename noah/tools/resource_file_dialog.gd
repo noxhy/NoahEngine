@@ -7,7 +7,6 @@ signal file_selected(path: String)
 static var RESOURCE_PATH_TO_ICON: Dictionary[String, String] = _get_icon_dict()
 static func _get_icon_dict() -> Dictionary:
 	var list = ProjectSettings.get_global_class_list()
-
 	var ret: Dictionary[String, String]
 	for cl in list:
 		if cl['icon'].is_empty():
@@ -49,7 +48,6 @@ func _ready() -> void:
 	add_child(tree)
 	connect(&'about_to_popup', display)
 	tree.connect(&"item_activated", item_activated)
-	
 
 ## Removes all children of [member vbox_container].
 func _clear_files() -> void:
@@ -58,7 +56,6 @@ func _clear_files() -> void:
 
 ## Searches and caches the files
 func _search() -> void:
-	
 	var files: PackedStringArray = NoahTools.get_resource_files(resource_type, starting_directory)
 	for file in files:
 		var dir: String = file.get_base_dir()
@@ -84,7 +81,7 @@ func display() -> void:
 			var resource: Resource = load(file)
 			
 			if resource is NoteSkin:
-				file_item.set_icon(0, resource.notes_texture.get_frame_texture(&"up", 0))
+				file_item.set_icon(0, resource.notes_texture.get_frame_texture(&"right", 0))
 			else:
 				var script_ref = resource.get_script()
 				if script_ref:

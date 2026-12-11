@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://watdarflaprc" path="res://noah/resources/song.gd" id="9_bn4gj"]
 [ext_resource type="PackedScene" uid="uid://jy1by5plg8fu" path="res://noah/tools/chart_editor/windows/note_type_window.tscn" id="10_bn4gj"]
 [ext_resource type="PackedScene" uid="uid://dnvmjq282p3no" path="res://noah/tools/chart_editor/windows/time_changes_window.tscn" id="11_8c8jl"]
+[ext_resource type="PackedScene" uid="uid://dmhfe0bl6jtfd" path="res://noah/tools/chart_editor/scene_preview.tscn" id="12_uxwmk"]
 
 [node name="Upper UI" type="PanelContainer" unique_id=1243191260]
 anchors_preset = -1
@@ -45,13 +46,13 @@ popup/item_1/text = "Open Song"
 popup/item_1/id = 1
 popup/item_2/text = "Convert Chart"
 popup/item_2/id = 7
-popup/item_3/text = "Load from ZIP"
+popup/item_3/text = "Import External Song"
 popup/item_3/id = 21
 popup/item_4/id = 4
 popup/item_4/separator = true
 popup/item_5/text = "Save Song"
 popup/item_5/id = 2
-popup/item_6/text = "Export to ZIP"
+popup/item_6/text = "Export External Song"
 popup/item_6/id = 20
 popup/item_7/id = 5
 popup/item_7/separator = true
@@ -97,19 +98,19 @@ popup/item_2/id = 2
 popup/item_2/separator = true
 popup/item_3/text = "Cut"
 popup/item_3/id = 3
-popup/item_4/text = "Delete Note(s)"
+popup/item_4/text = "Delete"
 popup/item_4/id = 15
 popup/item_5/text = "Copy"
 popup/item_5/id = 4
 popup/item_6/text = "Paste"
 popup/item_6/id = 5
-popup/item_7/text = "Delete Stacked Notes"
+popup/item_7/text = "Delete Stacked"
 popup/item_7/id = 6
 popup/item_8/id = 7
 popup/item_8/separator = true
-popup/item_9/text = "Flip Selected Notes"
+popup/item_9/text = "Flip"
 popup/item_9/id = 8
-popup/item_10/text = "Set Note Type to Current"
+popup/item_10/text = "Brush Note Type"
 popup/item_10/id = 14
 popup/item_11/id = 9
 popup/item_11/separator = true
@@ -216,7 +217,7 @@ layout_mode = 2
 size_flags_horizontal = 0
 mouse_default_cursor_shape = 2
 text = "Window"
-item_count = 5
+item_count = 6
 popup/item_0/text = "History"
 popup/item_0/checkable = 1
 popup/item_0/id = 0
@@ -232,6 +233,10 @@ popup/item_3/id = 3
 popup/item_4/text = "Time Changes"
 popup/item_4/checkable = 1
 popup/item_4/id = 4
+popup/item_5/text = "Scene Preview"
+popup/item_5/checkable = 1
+popup/item_5/id = 5
+popup/item_5/disabled = true
 
 [node name="History Window" parent="HBoxContainer/Window Button" unique_id=1289274319 groups=["windows"] instance=ExtResource("3_xi38a")]
 unique_name_in_owner = true
@@ -258,6 +263,10 @@ unique_name_in_owner = true
 initial_position = 4
 visible = false
 
+[node name="Scene Preview" parent="HBoxContainer/Window Button" unique_id=900883727 instance=ExtResource("12_uxwmk")]
+unique_name_in_owner = true
+visible = false
+
 [node name="Help Button" type="MenuButton" parent="HBoxContainer" unique_id=1457749919]
 unique_name_in_owner = true
 visible = false
@@ -275,4 +284,5 @@ layout_mode = 2
 size_flags_horizontal = 10
 text = "Song Name"
 
-[connection signal="close_requested" from="HBoxContainer/View Button/Note Skin Window" to="HBoxContainer/View Button/Note Skin Window" method="_on_close_requested"]
+[connection signal="about_to_popup" from="HBoxContainer/Window Button/Scene Preview" to="HBoxContainer/Window Button/Scene Preview" method="_on_about_to_popup"]
+[connection signal="close_requested" from="HBoxContainer/Window Button/Scene Preview" to="HBoxContainer/Window Button/Scene Preview" method="_on_close_requested"]

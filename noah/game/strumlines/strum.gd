@@ -5,9 +5,12 @@ class_name Strum
 
 const PIXELS_PER_SECOND: float = 450
 
-var NOTE_PRELOAD = preload("uid://krhxbwnjnr7r")
-var MODCHART_NOTE_PRELOAD = preload("uid://bfovtttcq6f32")
-var SPLASH_PRELOAD = preload("uid://c23s1pbajtga2")
+## When this timer is greater than 0, ghost tapping is off.
+static var anti_mash_timer: float = 0
+
+var NOTE_PRELOAD: PackedScene = preload("uid://krhxbwnjnr7r")
+var MODCHART_NOTE_PRELOAD: PackedScene = preload("uid://bfovtttcq6f32")
+var SPLASH_PRELOAD: PackedScene = preload("uid://c23s1pbajtga2")
 
 ## Name of the input in the [InputMap]
 @export var input: String = ""
@@ -107,11 +110,14 @@ func _process(delta: float) -> void:
 	
 	# Inputs
 	if can_press:
+		if target_note:
+			anti_mash_timer = Constants.ANTI_SPAM_DURATION
+		
 		if Input.is_action_just_pressed(input):
 			if target_note:
 				press_note()
 			else:
-				if not SettingsManager.data.ghost_tapping:
+				if anti_mash_timer > 0:
 					Signals.note_miss.emit(null, lane, get_parent())
 		
 		if Input.is_action_pressed(input):
@@ -136,6 +142,9 @@ func _process(delta: float) -> void:
 			Signals.note_miss.emit(target_note, lane, get_parent())
 			target_note.hit = true
 			target_note.apply_miss_effect()
+	
+	if anti_mash_timer > 0:
+		anti_mash_timer -= delta
 
 # Util
 func set_skin(new_skin: NoteSkin) -> void:
@@ -178,6 +187,7 @@ func create_note(time: float, length: float, note_type: String, _tempo: float) -
 	note_instance.scroll = scroll
 	note_instance.tempo = _tempo
 	note_instance.lane = lane
+	note_instance.id = get_parent().id
 	
 	note_instance.direction = strum_name
 	note_type = Constants.NOTE_TYPES.get(note_type, "")
@@ -258,7 +268,7 @@ func hold_note() -> void:
 	target_note.length /= spb
 	target_note.note.visible = false
 	Signals.note_held.emit(target_note, lane, temp - max(0, target_note.length), get_parent())
- 	
+	
 	if target_note.length <= 0:
 		pressing = false
 		if can_splash and note_skin and note_skin.hold_covers_texture:
@@ -281,11 +291,15 @@ func release_note() -> void:
 			var note: BasicNote = get_prioritized_note(NoahStats.SHIT_RATING_WINDOW)
 			if note:
 				# Checks if you were holding a note before releasing
-				if target_note and note.length > 0:
-					note.holding = false
-					coyote_timer = GameManager.HOLD_NOTE_LENIENCY
-					note.time = GameManager.song_position
-					note.start_length = note.length
+				if target_note:
+					if note.length > 0.2:
+						note.holding = false
+						coyote_timer = GameManager.HOLD_NOTE_LENIENCY
+						note.time = GameManager.song_position
+						note.start_length = note.length
+					else:
+						note_list.erase(target_note)
+						note.queue_free()
 		else:
 			state = AnimState.IDLE
 

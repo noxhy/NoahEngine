@@ -2,35 +2,69 @@
 
 [ext_resource type="Theme" uid="uid://b1gv0wfdmojbx" path="res://noah/tools/themes/tool.res" id="1_mysbr"]
 [ext_resource type="Script" uid="uid://bjk501es4qmnv" path="res://noah/tools/chart_editor/event_editor/event_button.gd" id="2_tjtdw"]
+[ext_resource type="Texture2D" uid="uid://bnux82mhypuo8" path="res://addons/at-icons/node/selection_square.svg" id="3_fh5dq"]
 [ext_resource type="Texture2D" uid="uid://bgaokgo4ivbwr" path="res://addons/at-icons/node/trash_can.svg" id="3_hdi5e"]
 
-[node name="Event Button" type="HBoxContainer" unique_id=1905633154]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hdi5e"]
+bg_color = Color(0.14509805, 0.16862746, 0.20392157, 1)
+border_color = Color(0.115499996, 0.132, 0.15949999, 1)
+corner_detail = 3
+anti_aliasing = false
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_fh5dq"]
+color = Color(0.2703247, 0.29656982, 0.3359375, 0.84313726)
+thickness = 2
+vertical = true
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_fbmi4"]
+color = Color(0.2703247, 0.29656982, 0.3359375, 0.84313726)
+thickness = 2
+
+[node name="Event Button" type="PanelContainer" unique_id=825718357]
 offset_right = 256.0
-offset_bottom = 43.0
+offset_bottom = 38.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
-focus_behavior_recursive = 1
 theme = ExtResource("1_mysbr")
-theme_override_constants/separation = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hdi5e")
 script = ExtResource("2_tjtdw")
 
-[node name="Track Name" type="LineEdit" parent="." unique_id=566164500]
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=845707692]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="ColorPickerButton" type="ColorPickerButton" parent="HBoxContainer" unique_id=1599802536]
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+text = " "
+edit_alpha = false
+edit_intensity = false
+
+[node name="Track Name" type="LineEdit" parent="HBoxContainer" unique_id=566164500]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
 placeholder_text = "Track Name"
-editable = false
-context_menu_enabled = false
-emoji_menu_enabled = false
-shortcut_keys_enabled = false
-middle_mouse_paste_enabled = false
-selecting_enabled = false
-deselect_on_focus_loss_enabled = false
-drag_and_drop_selection_enabled = false
 icon_expand_mode = 1
 
-[node name="Remove Track" type="Button" parent="." unique_id=630049615]
-custom_minimum_size = Vector2(12, 36)
+[node name="VSeparator2" type="VSeparator" parent="HBoxContainer" unique_id=1064172320]
+layout_mode = 2
+theme_override_constants/separation = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_fh5dq")
+
+[node name="Select Track" type="Button" parent="HBoxContainer" unique_id=393267155]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+tooltip_text = "Selects all events within this track."
+text = "  "
+icon = ExtResource("3_fh5dq")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Remove Track" type="Button" parent="HBoxContainer" unique_id=630049615]
+custom_minimum_size = Vector2(8, 0)
 layout_mode = 2
 size_flags_horizontal = 8
 tooltip_text = "Deletes this event track from the chart
@@ -40,4 +74,19 @@ icon = ExtResource("3_hdi5e")
 icon_alignment = 1
 expand_icon = true
 
-[connection signal="pressed" from="Remove Track" to="." method="_on_remove_track_pressed"]
+[node name="HSeparator" type="HSeparator" parent="." unique_id=206847981]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 0
+theme_override_styles/separator = SubResource("StyleBoxLine_fbmi4")
+
+[node name="HSeparator2" type="HSeparator" parent="." unique_id=116452167]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 0
+theme_override_styles/separator = SubResource("StyleBoxLine_fbmi4")
+
+[connection signal="color_changed" from="HBoxContainer/ColorPickerButton" to="." method="_on_color_picker_button_color_changed"]
+[connection signal="text_submitted" from="HBoxContainer/Track Name" to="." method="_on_track_name_text_submitted"]
+[connection signal="pressed" from="HBoxContainer/Select Track" to="." method="_on_select_track_pressed"]
+[connection signal="pressed" from="HBoxContainer/Remove Track" to="." method="_on_remove_track_pressed"]

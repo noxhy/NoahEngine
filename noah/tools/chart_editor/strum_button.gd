@@ -10,10 +10,14 @@ signal deleted
 @export var id: int
 @export var track: int
 
+@onready var main_button: Button = $Button
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	_on_window_about_to_popup()
 	$Window.add_to_group(&"windows")
+	$"Move Lane Left".custom_minimum_size.x = size.x / 8
+	$"Move Lane Right".custom_minimum_size.x = size.x / 8
 
 
 func _on_button_pressed() -> void:

@@ -27,7 +27,7 @@ static func load():
 
 ## Sets the results data of a song for a certain difficulty
 ## Returns true if the new score is a highscore.
-static func set_song_stats(song: Song, difficulty: String, score: int, grade: float) -> bool:
+static func set_song_stats(song: SongMetadata, difficulty: String, score: int, grade: float) -> bool:
 	var is_highscore: bool = false
 	var song_stats = instance.song_stats.get(hash(song.resource_path), {})
 	if !song_stats.has(difficulty):
@@ -72,12 +72,12 @@ static func set_week_stats(week: Week, difficulty: String, score: int, grade: fl
 
 
 ## Gets the highscore of the difficulty of the song
-static func get_highscore(song: Song, difficulty: String) -> int:
+static func get_highscore(song: SongMetadata, difficulty: String) -> int:
 	var highscore = instance.song_stats.get(hash(song.resource_path), {}).get(difficulty, {}).get("highscore", -1)
 	return highscore
 
 ## Gets the grade of the difficulty of the song
-static func get_grade(song: Song, difficulty: String) -> float:
+static func get_grade(song: SongMetadata, difficulty: String) -> float:
 	var grade = instance.song_stats.get(hash(song.resource_path), {}).get(difficulty, {}).get("grade", -1)
 	return grade
 

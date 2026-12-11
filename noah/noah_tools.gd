@@ -2,48 +2,48 @@ extends Resource
 class_name NoahTools
 
 static var _tween_options: Dictionary[StringName, Array] = {
+	&"classic": [Tween.TRANS_LINEAR, Tween.EASE_IN],
 	&"backin": [Tween.TRANS_BACK, Tween.EASE_IN],
-	&"backinout": [Tween.TRANS_BACK, Tween.EASE_IN_OUT],
 	&"backout": [Tween.TRANS_BACK, Tween.EASE_OUT],
+	&"backinout": [Tween.TRANS_BACK, Tween.EASE_IN_OUT],
 	&"backoutin": [Tween.TRANS_BACK, Tween.EASE_OUT_IN],
 	&"bouncein": [Tween.TRANS_BOUNCE, Tween.EASE_IN],
-	&"bounceinout": [Tween.TRANS_BOUNCE, Tween.EASE_IN_OUT],
 	&"bounceout": [Tween.TRANS_BOUNCE, Tween.EASE_OUT],
+	&"bounceinout": [Tween.TRANS_BOUNCE, Tween.EASE_IN_OUT],
 	&"bounceoutin": [Tween.TRANS_BOUNCE, Tween.EASE_OUT_IN],
 	&"circin": [Tween.TRANS_CIRC, Tween.EASE_IN],
-	&"circinout": [Tween.TRANS_CIRC, Tween.EASE_IN_OUT],
 	&"circout": [Tween.TRANS_CIRC, Tween.EASE_OUT],
+	&"circinout": [Tween.TRANS_CIRC, Tween.EASE_IN_OUT],
 	&"circoutin": [Tween.TRANS_CIRC, Tween.EASE_OUT_IN],
 	&"cubein": [Tween.TRANS_CUBIC, Tween.EASE_IN],
-	&"cubeinout": [Tween.TRANS_CUBIC, Tween.EASE_IN_OUT],
 	&"cubeout": [Tween.TRANS_CUBIC, Tween.EASE_OUT],
+	&"cubeinout": [Tween.TRANS_CUBIC, Tween.EASE_IN_OUT],
 	&"cubeoutin": [Tween.TRANS_CUBIC, Tween.EASE_OUT_IN],
 	&"elasticin": [Tween.TRANS_ELASTIC, Tween.EASE_IN],
-	&"elasticinout": [Tween.TRANS_ELASTIC, Tween.EASE_IN_OUT],
 	&"elasticout": [Tween.TRANS_ELASTIC, Tween.EASE_OUT],
+	&"elasticinout": [Tween.TRANS_ELASTIC, Tween.EASE_IN_OUT],
 	&"elasticoutin": [Tween.TRANS_ELASTIC, Tween.EASE_OUT_IN],
 	&"expoin": [Tween.TRANS_EXPO, Tween.EASE_IN],
-	&"expoinout": [Tween.TRANS_EXPO, Tween.EASE_IN_OUT],
 	&"expoout": [Tween.TRANS_EXPO, Tween.EASE_OUT],
+	&"expoinout": [Tween.TRANS_EXPO, Tween.EASE_IN_OUT],
 	&"expooutin": [Tween.TRANS_EXPO, Tween.EASE_OUT_IN],
+	&"linear": [Tween.TRANS_LINEAR, Tween.EASE_IN],
 	&"quadin": [Tween.TRANS_QUAD, Tween.EASE_IN],
-	&"quadinout": [Tween.TRANS_QUAD, Tween.EASE_IN_OUT],
 	&"quadout": [Tween.TRANS_QUAD, Tween.EASE_OUT],
+	&"quadinout": [Tween.TRANS_QUAD, Tween.EASE_IN_OUT],
 	&"quadoutin": [Tween.TRANS_QUAD, Tween.EASE_OUT_IN],
 	&"quartin": [Tween.TRANS_QUART, Tween.EASE_IN],
-	&"quartinout": [Tween.TRANS_QUART, Tween.EASE_IN_OUT],
 	&"quartout": [Tween.TRANS_QUART, Tween.EASE_OUT],
+	&"quartinout": [Tween.TRANS_QUART, Tween.EASE_IN_OUT],
 	&"quartoutin": [Tween.TRANS_QUART, Tween.EASE_OUT_IN],
 	&"quintin": [Tween.TRANS_QUINT, Tween.EASE_IN],
-	&"quintinout": [Tween.TRANS_QUINT, Tween.EASE_IN_OUT],
 	&"quintout": [Tween.TRANS_QUINT, Tween.EASE_OUT],
+	&"quintinout": [Tween.TRANS_QUINT, Tween.EASE_IN_OUT],
 	&"quintoutin": [Tween.TRANS_QUINT, Tween.EASE_OUT_IN],
 	&"sinein": [Tween.TRANS_SINE, Tween.EASE_IN],
-	&"sineinout": [Tween.TRANS_SINE, Tween.EASE_IN_OUT],
 	&"sineout": [Tween.TRANS_SINE, Tween.EASE_OUT],
+	&"sineinout": [Tween.TRANS_SINE, Tween.EASE_IN_OUT],
 	&"sineoutin": [Tween.TRANS_SINE, Tween.EASE_OUT_IN],
-	&"classic": [Tween.TRANS_CUBIC, Tween.EASE_IN_OUT],
-	&"linear": [Tween.TRANS_LINEAR, Tween.EASE_IN],
 	# we are gonna fake these
 	&"smoothstepin": [Tween.TRANS_SINE, Tween.EASE_IN],
 	&"smoothstepout": [Tween.TRANS_SINE, Tween.EASE_OUT],
@@ -75,6 +75,7 @@ static func format_time(time: float, show_mili: bool = true) -> String:
 	else:
 		return "%02d:%02d" % [minutes, seconds]
 
+## Formats a string of the list of the display names for the binds of [code]action[/code]
 static func get_bind_string(action: StringName, seperator: String = '/') -> String:
 	var strings: PackedStringArray
 	
@@ -124,7 +125,7 @@ static func string_to_time(formatted_time: String) -> float:
 	
 	return float(formatted_time)
 
-
+## Formats a number with the proper ',' separators.
 static func format_number(num: float) -> String: 
 	var isNegative: bool = num < 0.0
 	
@@ -159,15 +160,15 @@ static func format_number(num: float) -> String:
 
 ## Binary searches for both notes and events. param [code]value_set[/code] 0 index must be its time value
 static func bsearch_note_data_left_range(value_set: Array, left_range: float) -> int:
-	var length = value_set.size()
+	var length: int = value_set.size()
 	if length == 0:
 		return -1
+	
 	if value_set[length - 1][0] < left_range:
 		return -1
 	
 	var low: int = 0
 	var high: int = length - 1
-	
 	while (low <= high):
 		var mid: int = (low + high) / 2
 		
@@ -186,7 +187,6 @@ static func bsearch_note_data_right_range(value_set: Array, right_range: float) 
 	
 	var low: int = 0
 	var high: int = length - 1
-	
 	while (low <= high):
 		var mid: int = (low + high) / 2
 		
@@ -217,20 +217,17 @@ static func save_resource(resource: Resource, path: String, flags: int = Resourc
 	if uid != -1:
 		ResourceSaver.set_uid(path, uid)
 
-
 const DIRECTORY_BLACKLIST: PackedStringArray = [".", "..", ".godot", "addons", "script_templates"]
-
 static var _resource_cache: Dictionary[String, PackedStringArray] = {}
-
 ## Returns an array of the filepaths of a resource type
 static func get_resource_files(resource_type: GDScript, path: String = "res://") -> PackedStringArray:
-	
-	var key = resource_type.resource_path + '::' + path
+	var key: String = str(resource_type.resource_path, '::', path)
 	
 	if _resource_cache.has(key):
 		return _resource_cache[key]
 	
 	var results: PackedStringArray = []
+	@warning_ignore("unused_variable")
 	var did_find_resource: bool = false
 	
 	var dir: DirAccess = DirAccess.open(path)
@@ -255,7 +252,6 @@ static func get_resource_files(resource_type: GDScript, path: String = "res://")
 			
 			var potential_file: bool = false
 			var dependencies: PackedStringArray = ResourceLoader.get_dependencies(full_path)
-			
 			for dep in dependencies:
 				if dep.contains("::"):
 					dep = dep.get_slice("::", 2)
@@ -274,7 +270,7 @@ static func get_resource_files(resource_type: GDScript, path: String = "res://")
 	
 	_resource_cache[key] = results
 	return results
-	
+
 static func get_files_with_exts(exts: PackedStringArray, path: String = 'res://', excluded_dirs: PackedStringArray = []) -> PackedStringArray:
 	var dir: DirAccess = DirAccess.open(path)
 	dir.list_dir_begin()
@@ -297,6 +293,7 @@ static func get_files_with_exts(exts: PackedStringArray, path: String = 'res://'
 		file = dir.get_next()
 	return results
 
+
 static func is_extending_from_base_script(a: GDScript, base: GDScript) -> bool:
 	if a == base:
 		return true
@@ -305,11 +302,11 @@ static func is_extending_from_base_script(a: GDScript, base: GDScript) -> bool:
 	
 	if not p:
 		return false
-		
+	
 	return is_extending_from_base_script(p, base)
 
+
 static func find_lowest_base_script(a: GDScript) -> GDScript:
-	
 	var p = a.get_base_script()
 	
 	if p == null:
@@ -317,13 +314,12 @@ static func find_lowest_base_script(a: GDScript) -> GDScript:
 	
 	return find_lowest_base_script(p)
 
-
 # golden hue ratio or whatever
 static func generate_colour_from_string(_str: String) -> Color:
 	return Color.from_hsv(fposmod(float(hash(_str)) * 0.618, 1.0), 0.45, 1.0)
 
+
 static func load_original_resource(res: Resource) -> Resource:
-	
 	if not res:
 		printerr('(NoahTools): cannot load unique copy of a null file.')
 		return res
@@ -333,3 +329,66 @@ static func load_original_resource(res: Resource) -> Resource:
 		return res
 	
 	return ResourceLoader.load(res.resource_path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
+
+## Sets the texture of an [RID].
+static func set_texture_to_rid(_rid: RID, texture: Texture2D) -> void:
+	if texture is AtlasTexture:
+		RenderingServer.canvas_item_add_texture_rect_region(_rid, 
+			Rect2(Vector2.ZERO, texture.get_size()), 
+				texture.get_rid(),
+				texture.region
+		)
+	else:
+		RenderingServer.canvas_item_add_texture_rect(_rid, Rect2(Vector2.ZERO, texture.get_size()), texture.get_rid())
+
+## Gets a value from an array. If the array does not have the index, return 'default'.
+static func array_get(array: Array, index: int, default: Variant = null) -> Variant:
+	if index < 0:
+		index += array.size()
+	
+	if index >= 0 and index < array.size():
+		return array[index]
+	
+	return default
+
+static var _script_cache: Dictionary[String, PackedStringArray] = {}
+## Gets the paths of each script depending on [resource_type]
+static func get_script_files(resource_type: GDScript, path: String = "res://") -> PackedStringArray:
+	var key: String = str(resource_type.resource_path, '::', path)
+	
+	if _script_cache.has(key):
+		return _script_cache[key]
+	
+	var results: PackedStringArray = []
+	@warning_ignore("unused_variable")
+	var did_find_resource: bool = false
+	
+	var dir: DirAccess = DirAccess.open(path)
+	dir.list_dir_begin()
+	
+	var file: String = dir.get_next()
+	
+	while !file.is_empty():
+		if DIRECTORY_BLACKLIST.has(file):
+			file = dir.get_next()
+			continue
+		
+		var full_path: String = path.path_join(file)
+		if dir.current_is_dir():
+			results.append_array(get_script_files(resource_type, full_path))
+		else:
+			full_path = full_path.trim_suffix(".remap").trim_suffix(".import")
+			
+			if not full_path.ends_with(".gd"):
+				file = dir.get_next()
+				continue
+			
+			var script: GDScript = load(full_path)
+			if resource_type.resource_path == full_path or is_extending_from_base_script(script, resource_type):
+				results.append(full_path)
+				did_find_resource = true
+		
+		file = dir.get_next()
+	
+	_script_cache[key] = results
+	return results

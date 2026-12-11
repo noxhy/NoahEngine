@@ -229,7 +229,7 @@ func shake(amount: float, time: float) -> void:
 	noise.frequency = 2
 	
 	shake_time = time
-	shake_decay_rate = 1 / amount
+	shake_decay_rate = 1 / time
 	shake_strength = amount
 	shaking = true
 
@@ -268,13 +268,7 @@ func bump(strength: Variant) -> void:
 		else:
 			zoom /= Vector2.ONE - strength
 
-var _last_position_smoothing: bool = true
-var _last_rotation_smoothing: bool = true
 var _position_tween: Tween = null
-
-func _reapply_smoothing_settings():
-	position_smoothing = _last_position_smoothing
-	rotation_smoothing = _last_rotation_smoothing
 
 ## Moves the camera's [member position] and [member rotation] to a [code]Marker2D[/code] or [code]Marker3D[/code]
 ## [br][br]This method abides by the [member position_smoothing] and [member rotation_smoothing] settings.
@@ -302,30 +296,28 @@ func snap_to_marker(marker: Variant) -> void:
 	
 	snap_to(marker.global_position, marker.global_rotation)
 
+## Sets [member camera]'s target position and rotation.
 func go_to(_position: Variant, _rotation: Variant) -> void:
 	if _position_tween:
 		_position_tween.kill()
-		_reapply_smoothing_settings()
 	
 	position = _position
 	rotation = _rotation
 
-func snap_to(_position: Variant, _rotation: float) -> void:
-	if _position_tween:
+## Snaps [member camera]'s position and rotation.
+func snap_to(_position: Variant, _rotation: float, kill: bool = true) -> void:
+	if _position_tween and kill:
 		_position_tween.kill()
-		_reapply_smoothing_settings()
-	
-	_last_position_smoothing = position_smoothing
-	_last_rotation_smoothing = rotation_smoothing
-	
-	position_smoothing = false
-	rotation_smoothing = false
 	
 	position = _position
 	rotation = _rotation
+	if parent_2d:
+		parent_2d.reset_smoothing()
 	
-	call_deferred(&"_reapply_smoothing_settings")
+	if parent_3d:
+		parent_3d.position = _position_3d
 
+## Tweens [member camera]'s target position and rotation.
 func tween_to(_position: Variant, _rotation: float, duration: float, ease_type: String = '') -> void:
 	if not _position is Vector2 and not _position is Vector3:
 		printerr("(CameraController): method (tween_to) was not provided a Vector2/Vector3. Aborting func")
@@ -344,21 +336,12 @@ func tween_to(_position: Variant, _rotation: float, duration: float, ease_type: 
 	
 	if _position_tween:
 		_position_tween.kill()
-		_reapply_smoothing_settings()
-	
-	_last_position_smoothing = position_smoothing
-	_last_rotation_smoothing = rotation_smoothing
-	
-	position_smoothing = false
-	rotation_smoothing = false
 	
 	var ease_info: Array = NoahTools.string_to_ease(ease_type)
-	
 	_position_tween = create_tween().set_trans(ease_info[0]).set_ease(ease_info[1]).set_parallel()
-	
 	_position_tween.tween_property(self, ^'position', _position, duration)
 	_position_tween.tween_property(self, ^'rotation', _rotation, duration)
-	_position_tween.finished.connect(_reapply_smoothing_settings)
+	_position_tween.tween_method(func(_t: float) -> void: snap_to(position, rotation, false), 0.0, 1.0, duration)
 
 var _zoom_tween: Tween = null
 ## Tweens the camera's [member zoom] to [code]new_zoom[/code] in the span of [code]duration[/code]

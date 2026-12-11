@@ -33,7 +33,7 @@ static var DEFAULT_FILE_TYPE:String = '.tres'
 @export var offset: float = 0.0
 ## All the notes within the chart Stored as [code][TIME, LANE, SUSTAIN_LENGTH, TYPE][/code]
 @export var notes: Array[Variant] = []: get = get_notes_data
-## @deprecated: Events are stored separately and referenced in [Song]
+## @deprecated: Events are stored separately and referenced in [SongMetadata]
 @export var events: Array[Variant] = []
 ## A dictionary containing misc data. Anything can be added here.
 @export var chart_data: Dictionary = {}
@@ -72,8 +72,8 @@ func get_notes_data() -> Array:
 	#
 	#events = ret_events
 
-## Helper function to get a chart from [Song]
-static func load_from_song(_song: Song, _difficulty: StringName = &'-1') -> Chart:
+## Helper function to get a chart from [SongMetadata]
+static func load_from_song(_song: SongMetadata, _difficulty: StringName = &'-1') -> Chart:
 	if _difficulty == &'-1':
 		_difficulty = GameManager.difficulty
 	
@@ -82,7 +82,7 @@ static func load_from_song(_song: Song, _difficulty: StringName = &'-1') -> Char
 ## Attempts to load a chart from a given path.
 ## This will automatically convert [code]CNE[/code], [code]V-Slice[/code], and [code]Psych[/code] charts to the engines format.
 ## [br][br]If a chart could not be loaded, a empty chart is provided.
-static func load(path: String, song: Song) -> Chart:
+static func load(path: String, song: SongMetadata) -> Chart:
 	if path.begins_with('uid'):
 		path = ResourceUID.uid_to_path(path)
 	
@@ -201,7 +201,7 @@ static func update_chart(chart: Chart) -> Chart:
 	
 	return chart
 
-static func convert_psych(data:Dictionary, song: Song, _events:Array = [], v1:bool = true) -> Chart:
+static func convert_psych(data:Dictionary, song: SongMetadata, _events:Array = [], v1:bool = true) -> Chart:
 	var chart = Chart.new()
 	
 	var note_data = []
@@ -238,7 +238,7 @@ static func convert_psych(data:Dictionary, song: Song, _events:Array = [], v1:bo
 			camera_position = 2
 		
 		if camera_position != last_camera_position:
-			event_data.append([section_time, "camera_position", [camera_position]])
+			event_data.append([section_time, "camera_position", [camera_position, '0s', 'classic']])
 			last_camera_position = camera_position
 		
 		for j in i.sectionNotes:
@@ -268,7 +268,10 @@ static func convert_psych(data:Dictionary, song: Song, _events:Array = [], v1:bo
 					_:
 						note.append(j[3])
 			else:
-				note.append("")
+				if i.get("altAnim", false):
+					note.append('alt_prefix')
+				else:
+					note.append("")
 			
 			note_data.append(note)
 		
@@ -299,6 +302,8 @@ static func convert_psych(data:Dictionary, song: Song, _events:Array = [], v1:bo
 					
 					j[1] = char_group
 					j[2] = anim
+					j.append('0s')
+					j.append('special')
 				"Set Property":
 					if j[1] == 'defaultCamZoom':
 						j[0] = 'psych_camera_zoom'
@@ -308,8 +313,8 @@ static func convert_psych(data:Dictionary, song: Song, _events:Array = [], v1:bo
 					var new_speed = float(j[1]) * chart.scroll_speed
 					j[1] = str(new_speed)
 					
-			if EVENT_NAMES.has(j[0]):
-				j[0] = EVENT_NAMES.get(j[0])
+			if EVENT_PATHS.has(j[0]):
+				j[0] = EVENT_PATHS.get(j[0])
 			
 			# Creates the event
 			# j[0] is the event name, j[1]/j[2] is the event parameters
@@ -342,7 +347,7 @@ static func convert_psych(data:Dictionary, song: Song, _events:Array = [], v1:bo
 	chart.version = CURRENT_VERSION
 	return chart
 
-static func convert_vslice(data:Dictionary, song: Song, meta: Dictionary, diff: StringName = &'') -> Chart:
+static func convert_vslice(data:Dictionary, song: SongMetadata, meta: Dictionary, diff: StringName = &'') -> Chart:
 	if diff.is_empty():
 		diff = GameManager.difficulty
 	if diff.is_empty():
@@ -406,8 +411,8 @@ static func convert_vslice(data:Dictionary, song: Song, meta: Dictionary, diff: 
 		var parameters = []
 		
 		var event_name = event
-		if EVENT_NAMES.has(event):
-			event_name = EVENT_NAMES.get(event)
+		if EVENT_PATHS.has(event):
+			event_name = EVENT_PATHS.get(event)
 		
 		if i.v is Dictionary:
 			parameters.append_array(i.v.values())
@@ -430,7 +435,7 @@ static func convert_vslice(data:Dictionary, song: Song, meta: Dictionary, diff: 
 				_:
 					char_group = 'enemy'
 			
-			parameters = [char_group, i.v.anim]
+			parameters = [char_group, i.v.anim, "0s", "special"]
 		
 		event_data.append([time, event_name, parameters])
 	
@@ -449,7 +454,7 @@ static func convert_vslice(data:Dictionary, song: Song, meta: Dictionary, diff: 
 	chart.version = CURRENT_VERSION
 	return chart
 
-static func convert_cne(data:Dictionary, song: Song, meta:Dictionary, _events:Array = []) -> Chart:
+static func convert_cne(data:Dictionary, song: SongMetadata, meta:Dictionary, _events:Array = []) -> Chart:
 	var chart = Chart.new()
 	
 	var note_data = []
@@ -483,9 +488,12 @@ static func convert_cne(data:Dictionary, song: Song, meta:Dictionary, _events:Ar
 			elif event_packet.params[0] == 0:
 				event_packet.params[0] = 1
 			
+			if event_packet.params[1] is bool:
+				event_packet.remove_at(1)
+			
 			event = [event_packet.time / 1000.0, 'camera_position', event_packet.params]
-		elif EVENT_NAMES.has(event_packet.name):
-			event = [event_packet.time / 1000.0, EVENT_NAMES[event_packet.name], event_packet.params]
+		elif EVENT_PATHS.has(event_packet.name):
+			event = [event_packet.time / 1000.0, EVENT_PATHS[event_packet.name], event_packet.params]
 		elif event_packet.name == "BPM Change":
 			time_changes[event_packet.time / 1000.0] = Vector3(event_packet.params[0], 4, 4)
 			current_bpm = event_packet.params[0]
@@ -538,7 +546,7 @@ static func convert_cne(data:Dictionary, song: Song, meta:Dictionary, _events:Ar
 	return chart
 
 # Event names for easy conversion to noah engine
-const EVENT_NAMES = {
+const EVENT_PATHS = {
 	# Psych Engine Names
 	"Add Camera Zoom": "camera_bop",
 	"Screen Shake": "psych_camera_shake",
