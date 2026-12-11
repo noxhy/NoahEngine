@@ -991,9 +991,9 @@ func display_parameters(i: int = -1) -> void:
 		h_box.add_to_group(&"parameters")
 		parameter_vbox.add_child(h_box)
 		
-		# Label for parameter description
+		# Label for parameter name
 		var sub_label: Label = Label.new()
-		sub_label.text = parameter_data.name.capitalize()
+		sub_label.text = str(parameter_data.name.capitalize(), ":")
 		sub_label.size_flags_horizontal = Control.SIZE_EXPAND
 		sub_label.add_to_group(&"parameters")
 		h_box.add_child(sub_label)
