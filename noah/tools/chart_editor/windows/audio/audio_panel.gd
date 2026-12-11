@@ -6,7 +6,7 @@ signal remove_requested
 
 @onready var id_label: Label = %"ID Label"
 @onready var delete_track: Button = %"Delete Track"
-@onready var load_song_button: Button = %"Load SongMetadata Button"
+@onready var load_song_button: Button = %"Load Song Button"
 @onready var vol_slider: VSlider = %"vol Slider"
 @onready var hit_sound_box: CheckBox = %"hit sound box"
 @onready var file_dialog: FileDialog = $FileDialog

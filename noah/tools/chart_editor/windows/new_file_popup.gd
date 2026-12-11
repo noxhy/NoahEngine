@@ -10,8 +10,8 @@ var save_dir: String = 'res://'
 func new_file(dir: String, notify_editor: bool = true):
 	# Creates the file base properties
 	var song_file = SongMetadata.new()
-	song_file.artist = %"SongMetadata Credits".text
-	song_file.title = %"SongMetadata Title".text
+	song_file.artist = %"Song Credits".text
+	song_file.title = %"Song Title".text
 	song_file.time_changes[0.0] = Vector3(%"Starting Tempo".value, 4, 4)
 	song_file.strumlines = []
 	for strumline in Constants.DEFAULT_STRUMLINES:

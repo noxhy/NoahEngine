@@ -18,7 +18,7 @@ class_name ChartEditorUpperUI
 @onready var metadata_window: Window = %"Metadata Window"
 @onready var note_type_window: Window = %"Note Type Window"
 @onready var history_window: Window = %"History Window"
-@onready var song_name_label: Label = $"HBoxContainer/SongMetadata Name Label"
+@onready var song_name_label: Label = $"HBoxContainer/Song Name Label"
 @onready var time_change_window: Window = %"Time Change Editor"
 @onready var scene_preview_window: Window = %"Scene Preview"
 
@@ -241,7 +241,7 @@ func file_button_item_pressed(id):
 			file_dialog.theme = chart_editor.TOOL_THEME
 			file_dialog.use_native_dialog = true
 			file_dialog.mode_overrides_title = false
-			file_dialog.title = 'Load a SongMetadata Zip'
+			file_dialog.title = 'Import External Song'
 			file_dialog.add_to_group(&"windows")
 			
 			add_child(file_dialog)
@@ -278,7 +278,7 @@ func file_button_item_pressed(id):
 			file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 			file_dialog.use_native_dialog = true
 			file_dialog.mode_overrides_title = false
-			file_dialog.title = 'Export a SongMetadata Folder'
+			file_dialog.title = 'Export an External Song'
 			file_dialog.add_to_group(&"windows")
 			
 			file_dialog.about_to_popup.connect(chart_editor.open_popup)
@@ -340,10 +340,10 @@ func file_button_item_pressed(id):
 			new_file_popup_instance.connect("close_requested", chart_editor.close_popup)
 			SoundManager.tool_open_window.play()
 		
-		1: # Open SongMetadata
+		1: # Open Song
 			open_open_file_window()
 		
-		2: # Save SongMetadata
+		2: # Save Song
 			chart_editor.save(true)
 		7:
 			chart_editor.can_chart = false
