@@ -4,8 +4,11 @@ class_name Event
 ## Base class for event resources.
 ## Parameters are used and set in the natural order of declaration.
 
+## Default texture for events.
 const DEFAULT_TEXTURE: Texture = preload("res://addons/at-icons/node/help.svg")
+## Properties that won't be included in [method get_parameter_list].
 const BLACKLIST: PackedStringArray = ["id", "description", "time", "icon", "category"]
+## Time leniency for [method should_do].
 const EPSLION: float = 0.0001
 
 ## ID of the event.

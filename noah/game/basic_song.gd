@@ -91,10 +91,12 @@ func _ready() -> void:
 	
 	start_song()
 
+## Called when the song is ready to the start.
 func start_song() -> void:
 	if !is_preview:
 		Signals.song_ready_to_start.emit()
 
+## Called when the song finished.
 func song_finished() -> void:
 	pass
 
@@ -106,10 +108,11 @@ func _process(delta: float) -> void:
 		if can_die and Input.is_action_just_pressed(&"kill"):
 			Signals.play_died.emit()
 
-# Conductor Util
+## Called when [member GameManager.conductor] hits a beat.
 func _on_conductor_new_beat(current_beat: int, measure_relative: int):
 	pass
 
+## Called when [member GameManager.conductor] hits a step.
 func _on_conductor_new_step(current_step: int, measure_relative: int):
 	if (measure_relative + bop_rate_offset) % bop_rate == 0:
 		var cam_bop_strength: Vector2 = Vector2(0.03, 0.03)
@@ -132,12 +135,14 @@ func _on_conductor_new_step(current_step: int, measure_relative: int):
 func update_bop_rate(_i: int) -> void:
 	bop_rate = GameManager.conductor.numerator * GameManager.conductor.denominator
 
+## Called when a note creation is requested. Default behaviors makes the appropiate strumline create the note.
 func _on_create_note(time: float, lane: int, note_length: float, note_type: String, tempo: float) -> void:
 	if not strums.is_empty():
 		var idx: int = lane / DIRECTIONS
 		if idx < strums.size():
 			strums[idx].create_note(time, lane % DIRECTIONS, note_length, note_type, tempo)
 
+## Called when a note is hit by any receptor.
 func note_hit(note: BasicNote, lane: int, hit_time: float, strum_manager: StrumManager) -> void:
 	var group: StringName = get_group_from_manager(strum_manager)
 	var anim_to_play: String = note.anim_prefix + get_direction(lane)
@@ -156,12 +161,12 @@ func note_hit(note: BasicNote, lane: int, hit_time: float, strum_manager: StrumM
 			elif (playstate.song_stats.combo % 50 == 0):
 				get_tree().call_group(&"metronome", &"play_animation", &"cheer")
 
-
+## Called when a note is held by any receptor.
 func note_holding(note: Note, lane: int, hold_difference: float, strum_manager: StrumManager) -> void:
 	var group: StringName = get_group_from_manager(strum_manager)
 	get_tree().call_group(group, &"set_sing_timer")
 
-
+## Called when a note is missed by any receptor.
 func note_miss(note: Note, lane: int, strum_manager: StrumManager) -> void:
 	if !strum_manager.enemy_slot:
 		if not note:
@@ -174,13 +179,15 @@ func note_miss(note: Note, lane: int, strum_manager: StrumManager) -> void:
 		&"enemy" if strum_manager.enemy_slot else &"player", &"play_animation",
 		&"miss_" + get_direction(lane), Character.AnimContext.SING, true)
 
-
+## Returns the proper group based off of the [StrumManager] given.
 func get_group_from_manager(strum_manager: StrumManager) -> StringName:
 	return &"enemy" if strum_manager.enemy_slot else &"player"
 
+## Gets the proper singing direction name from the given [param direction].
 func get_direction(direction: int) -> StringName:
 	return SING_DIRECTIONS[direction % SING_DIRECTIONS.size()]
 
+## Called when an event is called, uses the proper [Event] and fills its parameters.
 func _on_new_event(time: float, event_name: String, event_parameters: Array) -> void:
 	var event: Event = Constants.find_event(event_name)
 	if event:
@@ -189,16 +196,17 @@ func _on_new_event(time: float, event_name: String, event_parameters: Array) -> 
 		for parameter_data in event.get_parameter_list():
 			if event_parameters.size() > i:
 				event.set(parameter_data.name, event_parameters[i])
+			
 			i += 1
 		
 		event.do(self)
 
-
+## Called when a combo is broken.
 func _on_combo_break() -> void:
 	SoundManager.miss.play()
 	show_combo(NoahStats.HIT_RATING.MISS, 0)
 
-
+## Shows the current [param rating] and [param _combo].
 func show_combo(rating: NoahStats.HIT_RATING, _combo: int) -> void:
 	if playstate and can_show_combo:
 		var hit_rating: String
@@ -235,6 +243,7 @@ func show_combo(rating: NoahStats.HIT_RATING, _combo: int) -> void:
 			if _combo > 9:
 				rating_factory.spawn_combo(combo_position, str(_combo), playstate.song_stats.sicks == playstate.song_stats.total_notes)
 
+## Called when the pause key is pressed.
 func pause() -> void:
 	if not pause_preload:
 		printerr("Could not pause as pause_preload is null")
@@ -248,8 +257,7 @@ func pause() -> void:
 	
 	get_tree().paused = true
 
-
+## Called when you die.
 func died() -> void:
 	if not can_die:
 		return
-	pass
