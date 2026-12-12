@@ -982,6 +982,7 @@ func display_parameters(i: int = -1) -> void:
 	sep.add_to_group(&"parameters")
 	
 	var property_list: Array[Dictionary] = event.get_parameter_list()
+	song_events[i][2].resize(property_list.size())
 	# Paramerter displays
 	var j: int = 0
 	for parameter_data in property_list:
