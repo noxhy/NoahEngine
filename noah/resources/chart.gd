@@ -211,13 +211,35 @@ static func update_chart(chart: Chart, song: SongMetadata = null) -> Chart:
 							event[2].append("0s")
 							event[2].append("special")
 			
-			if song: #maybe port the time sigs too
+			if song:
+				
+				for key in chart.tempos.keys():
+					var bpm = chart.tempos.get(key)
+					if not song.time_changes.has(key):
+						song.time_changes.set(key, Vector3(bpm, 4, 4))
+					else:
+						var data = song.time_changes.get(key)
+						data.x = bpm
+						
+				for key in chart.time_signatures.keys():
+					var sig_data = chart.time_signatures.get(key)
+					if not song.time_changes.has(key):
+						song.time_changes.set(key, Vector3(60, sig_data[0], sig_data[1]))
+					else:
+						var data = song.time_changes.get(key)
+						data.y = sig_data[0]
+						data.z = sig_data[1]
+				
 				var events_res: ChartEvents = ChartEvents.new(evs)
 				var path: String = song.resource_path.get_base_dir().path_join("events.tres")
 				print("Generating events file at: ", path)
 				NoahTools.save_resource(events_res, path)
-				OS.delay_msec(16) # this is stupid we should rework this later to NOT do this # we should have a dedicated func to try to create a events using the chart/song
-			
+				
+				song.events = path
+				
+				NoahTools.save_resource(song, song.resource_path)
+				
+				
 			chart.version = 3
 		
 		match chart.version:
