@@ -3,12 +3,15 @@
 Friday Night Funkin' Engine made in Godot 4.
 
 > [!NOTE]
-> This engine is developed usually on the latest godot version.
-> This engine is extremely volatile with large structural changes occuring frequently
+> This engine is developed usually on the latest godot version and at the time of writing this it is 4.8
+
+> [!WARNING]
+> This engine is W.I.P and should be treated as such. Any issue should be reported onto this github.\
+> Updates very often do not consider backwards compatibility and do many breaking changes.
 
 # Credits
 - [Noah](https://www.youtube.com/channel/UCH5BbTqMfiO-Cxhtx3drsqA) - Main Developer
-- [Data5](https://x.com/_data5) - Assistant Developer
+- [data5](https://x.com/_data5) - Assistant Developer
 - [PaintVG](https://x.com/JustPaintBucket) - Extra assets
 - Adrix - NoahEngine icon
 
