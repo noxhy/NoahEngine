@@ -95,7 +95,7 @@ static func load(path: String, song: SongMetadata) -> Chart:
 		var chart_resource = load(path)
 		
 		if chart_resource and chart_resource is Chart:
-			return update_chart(chart_resource)
+			return update_chart(chart_resource, song)
 		
 		printerr('(Chart): Provided chart path "%s" either was not a Chart or was an invalid resource.' % path)
 		
@@ -193,14 +193,38 @@ static func resolve_chart_type(raw_json:Dictionary) -> ChartFormat:
 static func sort_notes(a, b) -> bool:
 	return a[0] < b[0]
 
+## All the events within the chart. Stored as [code][TIME, EVENT_NAME, [EVENT_PARAMETERS]][/code]
 
-static func update_chart(chart: Chart) -> Chart:
+static func update_chart(chart: Chart, song: SongMetadata = null) -> Chart:
 	if chart.version < CURRENT_VERSION:
 		print("updating chart version: ", chart.version)
+		if chart.version < 4:
+			var evs = chart.events
+			for event in evs:
+				match event[1]:
+					"camera_position":
+						if event[2].size() < 3:
+							event[2].append("0s")
+							event[2].append("classic")
+					"play_animation":
+						if event[2].size() < 3:
+							event[2].append("0s")
+							event[2].append("special")
+			
+			if song: #maybe port the time sigs too
+				var events_res: ChartEvents = ChartEvents.new(evs)
+				var path: String = song.resource_path.get_base_dir().path_join("events.tres")
+				print("Generating events file at: ", path)
+				NoahTools.save_resource(events_res, path)
+				OS.delay_msec(16) # this is stupid we should rework this later to NOT do this # we should have a dedicated func to try to create a events using the chart/song
+			
+			chart.version = 3
+		
 		match chart.version:
 			3:
 				chart.version = CURRENT_VERSION
-				chart = update_chart(chart)
+				chart = update_chart(chart, song)
+			
 		
 		NoahTools.save_resource(chart, chart.resource_path)
 	
