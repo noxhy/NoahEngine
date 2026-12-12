@@ -43,7 +43,7 @@ func _process(delta: float) -> void:
 				SoundManager.tool_mouse_click.play()
 				if (((snapped_position.y - 1) >= 0 and (snapped_position.y - 1) < events_file.tracks.size() + 1)):
 					current_event_lane = snapped_position.y - 1
-					current_event_time = grid_position_to_time(snapped_position, true)
+					current_event_time = grid_position_to_time(snapped_position, true) + time_change_offset
 					%"Create Event".popup()
 					%"Create Event".position = get_corrected_mouse_position()
 
