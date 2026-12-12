@@ -1075,7 +1075,7 @@ func display_parameters(i: int = -1) -> void:
 					var tween_display: TweenDisplayContainer = TWEEN_DISPLAY_PRELOAD.instantiate()
 					tween_display.custom_minimum_size.y = 128
 					tween_display.custom_minimum_size.x = 96
-					var tween_packet: Array = NoahTools._tween_options[StringName(value.to_lower())]
+					var tween_packet: Array = NoahTools.string_to_ease(StringName(value.to_lower()))
 					h_box.add_child(tween_display)
 					tween_display.add_to_group(&"parameters")
 					tween_display.transition = tween_packet[0]
@@ -1084,7 +1084,7 @@ func display_parameters(i: int = -1) -> void:
 					var change_value: Callable = func(item_idx: int, node: OptionButton) -> void:
 						var easing: String = node.get_item_metadata(item_idx)
 						song_events[i][2][j] = easing
-						var new_tween_packet: Array = NoahTools._tween_options[StringName(easing)]
+						var new_tween_packet: Array = NoahTools.string_to_ease(StringName(easing))
 						tween_display.transition = new_tween_packet[0]
 						tween_display.easing = new_tween_packet[1]
 						auto_save()

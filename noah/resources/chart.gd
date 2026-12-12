@@ -95,7 +95,7 @@ static func load(path: String, song: SongMetadata) -> Chart:
 		var chart_resource = load(path)
 		
 		if chart_resource and chart_resource is Chart:
-			return update_chart(chart_resource)
+			return update_chart(chart_resource, song)
 		
 		printerr('(Chart): Provided chart path "%s" either was not a Chart or was an invalid resource.' % path)
 		
@@ -193,14 +193,60 @@ static func resolve_chart_type(raw_json:Dictionary) -> ChartFormat:
 static func sort_notes(a, b) -> bool:
 	return a[0] < b[0]
 
+## All the events within the chart. Stored as [code][TIME, EVENT_NAME, [EVENT_PARAMETERS]][/code]
 
-static func update_chart(chart: Chart) -> Chart:
+static func update_chart(chart: Chart, song: SongMetadata = null) -> Chart:
 	if chart.version < CURRENT_VERSION:
 		print("updating chart version: ", chart.version)
+		if chart.version < 4:
+			var evs = chart.events
+			for event in evs:
+				match event[1]:
+					"camera_position":
+						if event[2].size() < 3:
+							event[2].append("0s")
+							event[2].append("classic")
+					"play_animation":
+						if event[2].size() < 3:
+							event[2].append("0s")
+							event[2].append("special")
+			
+			if song:
+				
+				for key in chart.tempos.keys():
+					var bpm = chart.tempos.get(key)
+					if not song.time_changes.has(key):
+						song.time_changes.set(key, Vector3(bpm, 4, 4))
+					else:
+						var data = song.time_changes.get(key)
+						data.x = bpm
+						
+				for key in chart.time_signatures.keys():
+					var sig_data = chart.time_signatures.get(key)
+					if not song.time_changes.has(key):
+						song.time_changes.set(key, Vector3(60, sig_data[0], sig_data[1]))
+					else:
+						var data = song.time_changes.get(key)
+						data.y = sig_data[0]
+						data.z = sig_data[1]
+				
+				var events_res: ChartEvents = ChartEvents.new(evs)
+				var path: String = song.resource_path.get_base_dir().path_join("events.tres")
+				print("Generating events file at: ", path)
+				NoahTools.save_resource(events_res, path)
+				
+				song.events = path
+				
+				NoahTools.save_resource(song, song.resource_path)
+				
+				
+			chart.version = 3
+		
 		match chart.version:
 			3:
 				chart.version = CURRENT_VERSION
-				chart = update_chart(chart)
+				chart = update_chart(chart, song)
+			
 		
 		NoahTools.save_resource(chart, chart.resource_path)
 	
