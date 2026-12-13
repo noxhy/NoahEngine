@@ -84,7 +84,7 @@ enum AnimContext {
 		animation_prefix = v
 		update_ghost()
 ## How many steps an animation can play before being able to revert to idle.
-@export_custom(PROPERTY_HINT_NONE, 'suffix:steps') var sing_duration: float = 6.0
+@export_custom(PROPERTY_HINT_NONE, 'suffix:steps') var sing_duration: int = 6
 
 @export_group("UI")
 ## Icons that are displayed in the ui. Can include [code]default[/code], [code]winning[/code] or [code]losing[/code].
