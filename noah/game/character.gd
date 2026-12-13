@@ -28,16 +28,25 @@ enum AnimContext {
 	NONE
 }
 
-##The actual sprite node that will be used to play the anims. If not assigned, it will fallback to
-##[AnimatedSprite2D] or [AnimateSymbol2D]
-@export_custom(PROPERTY_HINT_NODE_TYPE, "AnimationPlayer,AnimatedSprite2D,AnimatedSprite3D,AnimateSymbol2D") var animation_player: Node = null:
+@warning_ignore("unused_private_class_variable")
+@export_tool_button("Save Offset", "Save") var _save_button: Callable = self._save_offset
+@warning_ignore("unused_private_class_variable")
+@export_tool_button("Reset Position to offset", "UndoRedo") var _reset_button: Callable = self._reset_position
+
+@export_enum("Behind", "Infront") var _ghost_layering: int = 0:
 	set(v):
-		animation_player = verify_animation_player(v)
+		_ghost_layering = v
+		update_ghost()
+
+##The actual sprite node that will be used to play the anims. If not assigned, it will fallback to
+@export_custom(PROPERTY_HINT_NODE_TYPE, "AnimationPlayer,AnimatedSprite2D,AnimatedSprite3D,AnimateSymbol2D") var animation_player: Node:
+	set(v):
+		animation_player = v
 		update_configuration_warnings()
 		
 		update_ghost()
 
-@export_group("Animation Data")
+@export_category("Animation Config")
 ## Dictionary of given animation id's and their [SpriteFrames] animation.
 ## [br][br][b]Example:[/b] [code]{"idle": "BF idle dance"}[/code]
 @export var animation_names: Dictionary[StringName, StringName] = {}:
@@ -50,9 +59,13 @@ enum AnimContext {
 		offsets = v
 		update_ghost()
 
-@export var hold_frames: Dictionary[StringName, int] = {}:
+## Points in an animation that should loop. The vector2's are treated as [code]x = start, y = end[/code].
+## [br][br]If there is a loop point set, whenever the frame/time reaches the end it will seek to the start of the loop point.
+## [br][br]If the end point is -1, the end of the animation will be used.
+## [br][br][color=khaki]NOTE:[/color] the animation name must be the [b]Value[/b] defined in [member animation_names]. Not the key.
+@export var loop_points: Dictionary[StringName, Vector2] = {}:
 	set(v):
-		hold_frames = v
+		loop_points = v
 		update_ghost()
 
 @export_group("Gameplay")
@@ -78,16 +91,6 @@ enum AnimContext {
 @export_file("*.tres", "*.res") var icons: String
 @export var color: Color = Color.WHITE
 
-@export_category("Tools")
-@warning_ignore("unused_private_class_variable")
-@export_tool_button("Save Offset", "Save") var _save_button: Callable = self._save_offset
-@warning_ignore("unused_private_class_variable")
-@export_tool_button("Reset Position", "UndoRedo") var _reset_button: Callable = self._reset_position
-@export_enum("Back", "Front") var _ghost_ordering: int = 0:
-	set(v):
-		_ghost_ordering = v
-		update_ghost()
-
 ## The current dance animation to be played.
 var current_dance: int = 0
 ## The current animation ID.
@@ -105,10 +108,9 @@ var _ghost_sprite: Node = null
 var _warned_anims:Array[StringName] = []
 
 func _ready() -> void:
-	animation_player = verify_animation_player(animation_player)
 	
 	if not animation_player:
-		printerr("Character animation player was not set and could not be found.")
+		printerr("(Character[%s]) animation player was not set and could not be found." % name)
 		return
 	
 	if animation_player is AnimateSymbol2D:
@@ -126,27 +128,21 @@ func _ready() -> void:
 	dance()
 
 
-func _on_animation_finished():
+func _on_animation_finished() -> void:
 	holding = true
 
 ## Plays an animation with the given [enum AnimContext]. Setting [param restart] to [code]true[/code] will replay the animation from the beginning.
 ## Setting a [param time] will make the animation play within the given time.
-func play_animation(anim_id: StringName = &"", context: AnimContext = AnimContext.NONE, restart: bool = true, time: float = 0):
-	if process_mode == Node.PROCESS_MODE_DISABLED or current_context == AnimContext.LOCKED or !animation_player:
+func play_animation(anim_id: StringName = &"", context: AnimContext = AnimContext.NONE, restart: bool = true, time: float = 0.0) -> void:
+	if not animation_player or current_context == AnimContext.LOCKED:
 		return
 	
-	var orignal_anim_id: StringName = StringName(animation_prefix + anim_id)
-	anim_id = correct_anim_id(orignal_anim_id)
-	var animation_name: StringName = get_animation_name(anim_id)
+	anim_id = strip_potential_prefix(anim_id)
+	var animation_name: StringName = anim_id_to_anim_name(StringName(animation_prefix + anim_id))
 	
-	if animation_player is AnimationPlayer and not animation_player.has_animation(anim_id):
+	if animation_name.is_empty():
 		if not _warned_anims.has(anim_id):
-			printerr("(Character[", self.name, "]) ",'does not have "', orignal_anim_id, '" animation')
-			_warned_anims.append(anim_id)
-		return
-	elif animation_name.is_empty():
-		if not _warned_anims.has(anim_id):
-			printerr("(Character[", self.name, "]) ",'does not have "', orignal_anim_id, '" animation')
+			printerr("(Character[", self.name, "]) ",'does not have "', StringName(animation_prefix + anim_id), '" animation')
 			_warned_anims.append(anim_id)
 		return
 	
@@ -156,65 +152,19 @@ func play_animation(anim_id: StringName = &"", context: AnimContext = AnimContex
 	current_animation = anim_id
 	current_context = context
 	
-#region AnimationPlayer Anim playback
-	if animation_player is AnimationPlayer: #for anim players we have to ignore a few things
-		animation_player.play(anim_id)
-		if restart:
-			animation_player.seek(time, true)
-		
-		var current_anim: Animation = animation_player.get_animation(anim_id)
-		set_sing_timer(current_anim.length - time)
-		return
-#endregion
-	
-	# Will not run idle animation if you can not run
-#region Atlas Anim playback
-	if animation_player is AnimateSymbol2D:
-		if offsets.has(animation_name):
-			animation_player.position = offsets.get(animation_name, animation_player.offset)
-		
-		animation_player.symbol = animation_name
-		if restart:
-			animation_player.frame = 0
-		
-		animation_player.playing = true
-		holding = false
-		
-		var raw_atlas = animation_player._current_library
-		if not raw_atlas:
-			return
-		
-		if restart:
-			var t: float = time * raw_atlas.get_framerate()
-			animation_player.frame = floori(t)
-			animation_player.frame_progress = fmod(t, 1.0)
-		
-		set_sing_timer(animation_player.get_symbol_length() / raw_atlas.get_framerate() - time)
-		return
-#endregion
-	
-#region AnimatedSprite Anim playback
-	var animation_speed: float = animation_player.sprite_frames.get_animation_speed(animation_name)
-	var frame_count: int = animation_player.sprite_frames.get_frame_count(animation_name)
-	holding = false
-	
-	animation_player.play(animation_name, 1)
-	if restart:
-		var t: float = time * animation_speed
-		animation_player.set_frame_and_progress(floori(t), fmod(t, 1.0))
-	
-	set_sing_timer(frame_count / animation_speed - time)
-	
-	if offsets.has(animation_name):
-		var offsets_to_use = offsets[animation_name]
-		
-		if animation_player is AnimatedSprite3D:
-			animation_player.offset.x = offsets_to_use.x
-			animation_player.offset.y = -offsets_to_use.y
-		else:
-			animation_player.position.x = offsets_to_use.x
-			animation_player.position.y = offsets_to_use.y
-#endregion
+	if animation_player is AnimationPlayer:
+		_play_animation_ANIMATIONPLAYER(animation_name, restart, time)
+	elif animation_player is AnimateSymbol2D:
+		_play_animation_ANIMATESYMBOL(animation_name, restart, time)
+	elif animation_player is AnimatedSprite2D or animation_player is AnimatedSprite3D:
+		_play_animation_ANIMATEDSPRITE(animation_name, restart, time)
+
+
+func sing(direction: StringName, time: float = 0.0) -> void:
+	play_animation(direction, AnimContext.SING, true, time)
+
+func miss(direction: StringName, time: float = 0.0) -> void:
+	play_animation(&"miss_" + direction, AnimContext.SING, true, time)
 
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
@@ -228,18 +178,18 @@ func _process(delta: float) -> void:
 			can_dance = true
 			
 ## attempts to ensure a anim is valid. If there is no anim but a prefix, the prefix will be stripped and check again until a anim is found.
-func correct_anim_id(anim_id: StringName) -> StringName:
+func strip_potential_prefix(anim_id: StringName) -> StringName:
 	if animation_names.has(anim_id):
 		return anim_id
 	
 	if anim_id.find('_') != -1:
 		var fixed_id = anim_id.substr(anim_id.find('_') + 1)
-		return correct_anim_id(fixed_id)
+		return strip_potential_prefix(fixed_id)
 	
 	return &""
 
-## Gets the [SpriteFrames] animation name of the given [param anim_id] in [member animation_names].
-func get_animation_name(anim_id: StringName = &"") -> StringName:
+## Gets the defined animation name for the player by anim id
+func anim_id_to_anim_name(anim_id: StringName = &"") -> StringName:
 	if animation_names.has(anim_id):
 		return animation_names[anim_id]
 	return &""
@@ -249,44 +199,26 @@ func set_prefix(prefix: StringName) -> void:
 	animation_prefix = prefix
 
 ## Lets an animation loop at the given [code]hold_frame[/code] until given another animation.
-func hold_animation():
+func hold_animation() -> void:
 	if !animation_player: return
 	
-	if animation_player is AnimationPlayer: ##TODO implement this
+	var anim: StringName = anim_id_to_anim_name(current_animation)
+	
+	if anim.is_empty():
 		return
 	
-	var hold_frame: int = 0
-	var animation_name: StringName = get_animation_name(current_animation)
-	var length: int
-	
-	if animation_name.is_empty():
+	if not loop_points.has(anim):
 		return
 	
-	if animation_player is AnimateSymbol2D:
-		if animation_player.loop:
-			return
-		
-		length = animation_player.get_symbol_length()
-		hold_frame = hold_frames.get(animation_name, length - 1)
-		
-		if animation_player.frame == length - 1 and animation_player.frame_progress == 1:
-			animation_player.frame = hold_frame
-		
-		animation_player.playing = true
-	else:
-		if animation_player.sprite_frames.get_animation_loop_mode(animation_name) != SpriteFrames.LoopMode.LOOP_NONE:
-			return
-		
-		length = animation_player.sprite_frames.get_frame_count(animation_name)
-		hold_frame = hold_frames.get(animation_name, length - 1)
-		
-		if animation_player.frame == length - 1 and animation_player.frame_progress == 1:
-			animation_player.frame = hold_frame
-		
-		animation_player.play()
+	if animation_player is AnimationPlayer:
+		_hold_animation_ANIMATIONPLAYER(anim)
+	elif animation_player is AnimateSymbol2D:
+		_hold_animation_ANIMATESYMBOL(anim)
+	elif animation_player is AnimatedSprite2D or animation_player is AnimatedSprite3D:
+		_hold_animation_ANIMATEDSPRITE(anim)
 
 ## Play the current idle animation.
-func dance(restart: bool = true, time: float = -1) -> void:
+func dance(restart: bool = true, time: float = -1.0) -> void:
 	if !can_dance and !dance_animations.has(current_animation):
 		return
 	
@@ -298,7 +230,9 @@ func dance(restart: bool = true, time: float = -1) -> void:
 ## Sets the sing timer, characters cannot return to idle until this timer is finished.
 func set_sing_timer(time: float = -1) -> void:
 	if time == -1:
-		time = sing_duration * GameManager.conductor.seconds_per_step
+		time = sing_duration
+		if GameManager.conductor:
+			time *= GameManager.conductor.seconds_per_step
 	
 	sing_time = time
 	can_dance = false
@@ -314,18 +248,135 @@ func on_beat_hit(current_beat: int, measure_relative: int) -> void:
 		has_measure = true
 	
 	if has_measure:
-		var restart: bool = true
-		var dance_to_play: StringName = get_animation_name(dance_animations[current_dance])
-		
-		if animation_player is AnimationPlayer:
-			if animation_player.has_animation(animation_player.current_animation):
-				restart = animation_player.get_animation(animation_player.current_animation).loop_mode != Animation.LOOP_LINEAR
-		elif animation_player is AnimateSymbol2D:
-			restart = !animation_player.loop
-		else:
-			restart = !animation_player.sprite_frames.get_animation_loop(dance_to_play)
-		
+		var restart: bool = is_anim_looped(anim_id_to_anim_name(dance_animations[current_dance]))
 		dance(restart)
+
+func is_anim_looped(anim: StringName) -> bool:
+	if animation_player is AnimationPlayer:
+		return _is_anim_looped_ANIMATIONPLAYER(anim)
+	elif animation_player is AnimateSymbol2D:
+		return _is_anim_looped_ANIMATESYMBOL(anim)
+	elif animation_player is AnimatedSprite2D or animation_player is AnimatedSprite3D:
+		return _is_anim_looped_ANIMATEDSPRITE(anim)
+	return false
+
+func _play_animation_ANIMATEDSPRITE(anim: StringName = &"", restart: bool = true, time: float = 0.0) -> void:
+	if not animation_player.sprite_frames:
+		return
+	
+	if offsets.has(anim):
+		var offsets_to_use = offsets[anim]
+		
+		if animation_player is AnimatedSprite3D:
+			animation_player.offset.x = offsets_to_use.x
+			animation_player.offset.y = -offsets_to_use.y
+		else:
+			animation_player.position.x = offsets_to_use.x
+			animation_player.position.y = offsets_to_use.y
+	
+	var animation_speed: float = animation_player.sprite_frames.get_animation_speed(anim)
+	var frame_count: int = animation_player.sprite_frames.get_frame_count(anim)
+	
+	animation_player.play(anim, 1)
+	if restart:
+		var t: float = time * animation_speed
+		animation_player.set_frame_and_progress(floori(t), fmod(t, 1.0))
+	
+	holding = false
+	set_sing_timer(frame_count / animation_speed - time)
+
+func _play_animation_ANIMATIONPLAYER(anim: StringName = &"", restart: bool = true, time: float = 0.0) -> void:
+	if not animation_player.has_animation(anim):
+		return
+	animation_player.play(anim)
+	if restart:
+		animation_player.seek(time, true)
+	
+	holding = false
+	set_sing_timer(animation_player.get_animation(anim).length - time)
+
+func _play_animation_ANIMATESYMBOL(anim: StringName = &"", restart: bool = true, time: float = 0.0) -> void:
+	var raw_atlas = animation_player._current_library
+	
+	if offsets.has(anim):
+		animation_player.position = offsets[anim]
+	
+	animation_player.symbol = anim
+	animation_player.playing = true
+	
+	if restart:
+		animation_player.frame = 0
+		var t: float = time * raw_atlas.get_framerate()
+		animation_player.frame = floori(t)
+		animation_player.frame_progress = fmod(t, 1.0)
+	
+	holding = false
+	set_sing_timer(animation_player.get_symbol_length() / raw_atlas.get_framerate() - time)
+
+func _is_anim_looped_ANIMATEDSPRITE(anim: StringName) -> bool:
+	if not animation_player.sprite_frames:
+		return false
+	
+	return animation_player.sprite_frames.get_animation_loop(anim)
+
+func _is_anim_looped_ANIMATESYMBOL(anim: StringName) -> bool:
+	return animation_player.loop
+
+func _is_anim_looped_ANIMATIONPLAYER(anim: StringName) -> bool:
+	if not animation_player.has_animation(anim):
+		return false
+	
+	return animation_player.get_animation(anim).loop_mode != Animation.LOOP_NONE
+	
+func _hold_animation_ANIMATEDSPRITE(anim: StringName) -> void:
+	if not animation_player.sprite_frames:
+		return
+	
+	if animation_player.sprite_frames.get_animation_loop_mode(anim) != SpriteFrames.LoopMode.LOOP_NONE:
+		return
+	
+	var point: Vector2 = loop_points[anim]
+	
+	var cur_frame: int = animation_player.frame
+	
+	var end_frame: int = animation_player.sprite_frames.get_frame_count(anim) - 1 if point.y < point.x else point.y
+	
+	if cur_frame >= end_frame and animation_player.frame_progress == 1:
+		animation_player.frame = point.x
+	
+	animation_player.play()
+
+func _hold_animation_ANIMATESYMBOL(anim: StringName) -> void:
+	if not animation_player._current_library:
+		return
+	
+	if animation_player.loop:
+		return
+	
+	var point: Vector2 = loop_points[anim]
+	
+	var cur_frame = animation_player.frame
+	
+	var end_frame: int = animation_player.get_symbol_length() - 1 if point.y < point.x else point.y
+	
+	if cur_frame >= end_frame and animation_player.frame_progress == 1:
+		animation_player.frame = end_frame
+	
+	animation_player.playing = true
+
+func _hold_animation_ANIMATIONPLAYER(anim: StringName) -> void:
+	if animation_player.get_animation(anim).loop_mode != Animation.LOOP_NONE:
+		return
+	
+	var point: Vector2 = loop_points[anim]
+	
+	var cur_time: float = animation_player.current_animation_position
+	
+	var end_time: int = animation_player.current_animation_length if point.y < point.x else point.y
+	
+	if cur_time >= end_time:
+		animation_player.play()
+		animation_player.seek(point.x, true)
 
 #region Tool funcs
 func _editor_process(delta: float) -> void:
@@ -336,14 +387,13 @@ func _editor_process(delta: float) -> void:
 	if not is_player_added and _ghost_sprite:
 		_cleanup_ghost()
 
-func _is_character_root():
+func _is_character_root() -> bool:
 	if not is_inside_tree():
 		return false
 	
-	var tree = get_tree()
-	return tree and tree.edited_scene_root == self
+	return get_tree().edited_scene_root == self
 
-func _cleanup_ghost():
+func _cleanup_ghost() -> void:
 	if _ghost_sprite:
 		remove_child(_ghost_sprite)
 		_ghost_sprite.queue_free()
@@ -370,7 +420,7 @@ func update_ghost():
 			
 			if animation_player.sprite_frames:
 				if dance_animations.size() > 0:
-					var animation_name: StringName = get_animation_name(dance_animations[0])
+					var animation_name: StringName = anim_id_to_anim_name(dance_animations[0])
 					if animation_player.sprite_frames.has_animation(animation_name):
 						_ghost_sprite.texture = animation_player.sprite_frames.get_frame_texture(
 							animation_name, animation_player.sprite_frames.get_frame_count(animation_name) - 1)
@@ -387,7 +437,7 @@ func update_ghost():
 			_ghost_sprite.symbol_libraries = animation_player.symbol_libraries
 			
 			if dance_animations.size() > 0:
-				var animation_name: StringName = get_animation_name(dance_animations[0])
+				var animation_name: StringName = anim_id_to_anim_name(dance_animations[0])
 				if _ghost_sprite._current_library.has_symbol(animation_name):
 					_ghost_sprite.symbol = animation_name
 				_ghost_sprite.frame = _ghost_sprite.get_symbol_length() - 1
@@ -400,7 +450,7 @@ func update_ghost():
 			_ghost_sprite.scale = animation_player.scale
 			_ghost_sprite.centered = animation_player.centered
 		
-		match _ghost_ordering:
+		match _ghost_layering:
 			0:
 				_ghost_sprite.z_index -= 1
 			
@@ -463,14 +513,4 @@ func __get_editor_undo_redo() -> Object:
 	
 	var undo_redo: Object = ei.get_editor_undo_redo()
 	return undo_redo
-
-func verify_animation_player(node: Node) -> Node:
-	if !node:
-		node = $AnimatedSprite2D
-		if !node:
-			node = $AnimateSymbol2D
-			if !node:
-				node = $AnimationPlayer
-	
-	return node
 #endregion

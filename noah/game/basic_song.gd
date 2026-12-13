@@ -148,9 +148,7 @@ func note_hit(note: BasicNote, lane: int, hit_time: float, strum_manager: StrumM
 	var anim_to_play: String = note.anim_prefix + get_direction(lane)
 	
 	if not note.no_animation:
-		get_tree().call_group(group, &"play_animation", anim_to_play,
-			Character.AnimContext.SING, true)
-		
+		get_tree().call_group(group, &"sing", anim_to_play)
 		get_tree().call_group(group, &"set_sing_timer")
 	
 	if playstate and group == &"player" and !note.regrabbed:
@@ -172,12 +170,9 @@ func note_miss(note: Note, lane: int, strum_manager: StrumManager) -> void:
 		if not note:
 			SoundManager.anti_spam.play()
 		else:
-			get_tree().call_group(&"metronome", &"play_animation", &"cry",
-			Character.AnimContext.SPECIAL, true)
+			get_tree().call_group(&"metronome", &"play_animation", &"cry", Character.AnimContext.SPECIAL, true)
 	
-	get_tree().call_group(
-		&"enemy" if strum_manager.enemy_slot else &"player", &"play_animation",
-		&"miss_" + get_direction(lane), Character.AnimContext.SING, true)
+	get_tree().call_group(get_group_from_manager(strum_manager), &"miss", get_direction(lane))
 
 ## Returns the proper group based off of the [StrumManager] given.
 func get_group_from_manager(strum_manager: StrumManager) -> StringName:
