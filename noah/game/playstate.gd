@@ -156,12 +156,11 @@ func _ready() -> void:
 	GameManager.song_scene = LoadingScreen.scene
 	chart = Chart.load(song.difficulties[GameManager.difficulty].chart, song)
 	
-	match GameManager.play_mode:
-		GameManager.PLAY_MODE.CHARTING:
-			Global.set_window_title("Charting: " + song.title)
-		
-		_:
-			Global.set_window_title("Playing: " + song.title)
+	var title_prefix: String = 'Playing: '
+	if GameManager.play_mode == GameManager.PLAY_MODE.CHARTING:
+		title_prefix = 'Charting: '
+	
+	Global.set_window_title(title_prefix + song.title)
 	
 	music = AudioStreamPlayer.new()
 	music.set_bus(&"Music")
@@ -185,7 +184,7 @@ func _ready() -> void:
 	if ResourceLoader.exists(song.events):
 		events_list = load(song.events).data
 	
-	if SettingsManager.data.botplay and OS.is_debug_build():
+	if SettingsManager.data.botplay:
 		botplay = true
 	
 	scroll_speed = chart.scroll_speed * SettingsManager.data.scroll_speed_scale
