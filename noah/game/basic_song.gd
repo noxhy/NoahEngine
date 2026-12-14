@@ -3,7 +3,6 @@ class_name BasicSong
 
 ## The amount of lanes per strumline (usually)
 var DIRECTIONS: int = 4
-
 ## The animations for the characters to play in order of [member Strum.lane]
 var SING_DIRECTIONS: Array[StringName] = [&"left", &"down", &"up", &"right"]
 ## The "player" node (may be removed)
@@ -149,7 +148,6 @@ func note_hit(note: BasicNote, lane: int, hit_time: float, strum_manager: StrumM
 	
 	if not note.no_animation:
 		get_tree().call_group(group, &"sing", anim_to_play)
-		get_tree().call_group(group, &"set_sing_timer")
 	
 	if playstate and group == &"player" and !note.regrabbed:
 		show_combo(NoahStats.get_hit_rating(hit_time), playstate.song_stats.combo)

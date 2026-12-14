@@ -12,20 +12,21 @@ static func anim_context_from_string(_str: String) -> AnimContext:
 		"locked": return AnimContext.LOCKED
 		"special": return AnimContext.SPECIAL
 	
-	return AnimContext.NONE
+	return AnimContext.DEFAULT
 
 ## When calling an animation, it is important to also call context with it:
 enum AnimContext {
-	## Sing poses (ex: left, down, up, right)
-	SING,
+	## Default context, provides no unique behavior
+	DEFAULT = 0,
+	## Sing poses (ex: left, down, up, right). functionally the same as [code]DEFAULT[/code]
+	SING = 1,
 	## Idle animations
-	DANCE,
-	## Will not play any other animations until the context is manually set otherwise.
-	LOCKED,
-	## Will not play any animation until the sing timer is over unless the context is special.
-	SPECIAL,
-	## Default context, no functionality
-	NONE
+	DANCE = 2,
+	## Will not play any other animations unless manually changed.
+	## [br][br][color=khaki]An exception to this is attempting to play another locked animation[/color]
+	LOCKED = 3,
+	## Prevents dancing until another animation is played.
+	SPECIAL = 4
 }
 
 @warning_ignore("unused_private_class_variable")
@@ -43,6 +44,7 @@ enum AnimContext {
 	set(v):
 		animation_player = v
 		update_configuration_warnings()
+		_hook_debug_signals()
 		
 		update_ghost()
 
@@ -75,7 +77,7 @@ enum AnimContext {
 		dance_animations = v
 		update_ghost()
 ## Bops at the rate of the divisor of the amount of beats per measure.
-## [br][b]Note:[/b] If the rate is 0, the rate will be every beat.
+## [br][color=khaki]Note:[/color] If the rate is 0, the rate will be every beat.
 @export_range(0, 1, 1, "suffix:divisions", "or_greater") var dance_rate: int = 2
 ## When calling an animation, the id will be appended to this value.
 ## [br][br][b]Example:[/b] [code]"left"[/code] → [code]"mom_left"[/code]
@@ -96,10 +98,10 @@ var current_dance: int = 0
 ## The current animation ID.
 var current_animation: StringName = dance_animations[0]
 ## The current [enum AnimContext]
-var current_context: AnimContext = AnimContext.NONE
+var current_context: AnimContext = AnimContext.DEFAULT
 var can_dance: bool = true
 ## Used to make an animation loop at the given [code]hold_frame[/code] until given another animation.
-var holding: bool = false
+var is_in_loop_anim: bool : get = get_is_in_loop_anim
 ## Time elapsed since the character has started singing.
 var sing_time: float = 0.0
 
@@ -107,34 +109,30 @@ var _ghost_sprite: Node = null
 
 var _warned_anims:Array[StringName] = []
 
+func get_is_in_loop_anim() -> bool:
+	return animation_names.has(current_animation) and loop_points.has(animation_names[current_animation])
+
 func _ready() -> void:
 	
 	if not animation_player:
 		printerr("(Character[%s]) animation player was not set and could not be found." % name)
 		return
 	
-	if animation_player is AnimateSymbol2D:
-		animation_player.connect(&"animation_finished", _on_animation_finished)
-		if Engine.is_editor_hint():
-			animation_player.connect(&"symbol_changed", update_ghost)
+	if Engine.is_editor_hint():
+		_hook_debug_signals()
 	else:
-		animation_player.connect(&"animation_finished", _on_animation_finished)
-		if Engine.is_editor_hint() and not animation_player is AnimationPlayer:
-			animation_player.connect(&"animation_changed", update_ghost)
-	
-	if not Engine.is_editor_hint():
 		Signals.conductor_beat_hit.connect(on_beat_hit)
 	
 	dance()
 
-
-func _on_animation_finished() -> void:
-	holding = true
-
 ## Plays an animation with the given [enum AnimContext]. Setting [param restart] to [code]true[/code] will replay the animation from the beginning.
 ## Setting a [param time] will make the animation play within the given time.
-func play_animation(anim_id: StringName = &"", context: AnimContext = AnimContext.NONE, restart: bool = true, time: float = 0.0) -> void:
-	if not animation_player or current_context == AnimContext.LOCKED:
+func play_animation(anim_id: StringName = &"", context: AnimContext = AnimContext.DEFAULT, restart: bool = true, time: float = 0.0) -> void:
+	if not animation_player:
+		return
+	if current_context == AnimContext.LOCKED and context != AnimContext.LOCKED: #if its locked and we try to play another lock allow it
+		return
+	if current_context == AnimContext.SPECIAL and context < 3: #if we r special and the next is speicla or lock allow that
 		return
 	
 	anim_id = strip_potential_prefix(anim_id)
@@ -146,9 +144,6 @@ func play_animation(anim_id: StringName = &"", context: AnimContext = AnimContex
 			_warned_anims.append(anim_id)
 		return
 	
-	if context != AnimContext.SPECIAL and current_context == AnimContext.SPECIAL and !holding:
-		return
-	
 	current_animation = anim_id
 	current_context = context
 	
@@ -158,10 +153,13 @@ func play_animation(anim_id: StringName = &"", context: AnimContext = AnimContex
 		_play_animation_ANIMATESYMBOL(animation_name, restart, time)
 	elif animation_player is AnimatedSprite2D or animation_player is AnimatedSprite3D:
 		_play_animation_ANIMATEDSPRITE(animation_name, restart, time)
+	
+	set_sing_timer(get_anim_duration_secs(animation_name) - time)
 
 
 func sing(direction: StringName, time: float = 0.0) -> void:
 	play_animation(direction, AnimContext.SING, true, time)
+	set_sing_timer()
 
 func miss(direction: StringName, time: float = 0.0) -> void:
 	play_animation(&"miss_" + direction, AnimContext.SING, true, time)
@@ -170,8 +168,8 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		_editor_process(delta)
 	else:
-		if holding:
-			hold_animation()
+		if is_in_loop_anim:
+			process_loop_animation()
 		
 		sing_time -= delta
 		if sing_time <= 0 and !can_dance:
@@ -194,12 +192,12 @@ func anim_id_to_anim_name(anim_id: StringName = &"") -> StringName:
 		return animation_names[anim_id]
 	return &""
 
-
+## Sets [member animation_prefix]
 func set_prefix(prefix: StringName) -> void:
 	animation_prefix = prefix
 
 ## Lets an animation loop at the given [code]hold_frame[/code] until given another animation.
-func hold_animation() -> void:
+func process_loop_animation() -> void:
 	if !animation_player: return
 	
 	var anim: StringName = anim_id_to_anim_name(current_animation)
@@ -219,6 +217,9 @@ func hold_animation() -> void:
 
 ## Play the current idle animation.
 func dance(restart: bool = true, time: float = -1.0) -> void:
+	if current_context < AnimContext.SPECIAL:
+		return
+		
 	if !can_dance and !dance_animations.has(current_animation):
 		return
 	
@@ -260,6 +261,44 @@ func is_anim_looped(anim: StringName) -> bool:
 		return _is_anim_looped_ANIMATEDSPRITE(anim)
 	return false
 
+func get_anim_duration_secs(anim: StringName) -> float:
+	
+	if animation_player is AnimationPlayer:
+		return _get_anim_duration_secs_ANIMATIONPLAYER(anim)
+	elif animation_player is AnimateSymbol2D:
+		return _get_anim_duration_secs_ANIMATESYMBOL(anim)
+	elif animation_player is AnimatedSprite2D or animation_player is AnimatedSprite3D:
+		return _get_anim_duration_secs_ANIMATEDSPRITE(anim)
+	
+	return 0.0
+
+func _get_anim_duration_secs_ANIMATEDSPRITE(anim: StringName) -> float:
+	if not animation_player.sprite_frames:
+		return 0.0
+	
+	if not animation_player.sprite_frames.has_animation(anim):
+		return 0.0
+	
+	var animation_speed: float = animation_player.sprite_frames.get_animation_speed(anim)
+	var frame_count: int = animation_player.sprite_frames.get_frame_count(anim)
+	
+	return frame_count / animation_speed
+
+func _get_anim_duration_secs_ANIMATESYMBOL(anim: StringName) -> float:
+	if not animation_player._current_library:
+		return 0.0
+	
+	if not animation_player._current_library.has_symbol(anim):
+		return 0.0
+	
+	return animation_player._current_library.get_symbol_length(anim) / animation_player._current_library.get_framerate()
+
+func _get_anim_duration_secs_ANIMATIONPLAYER(anim: StringName) -> float:
+	if not animation_player.has_animation(anim):
+		return 0.0
+	
+	return animation_player.get_animation(anim).length
+
 func _play_animation_ANIMATEDSPRITE(anim: StringName = &"", restart: bool = true, time: float = 0.0) -> void:
 	if not animation_player.sprite_frames:
 		return
@@ -274,26 +313,20 @@ func _play_animation_ANIMATEDSPRITE(anim: StringName = &"", restart: bool = true
 			animation_player.position.x = offsets_to_use.x
 			animation_player.position.y = offsets_to_use.y
 	
-	var animation_speed: float = animation_player.sprite_frames.get_animation_speed(anim)
-	var frame_count: int = animation_player.sprite_frames.get_frame_count(anim)
-	
 	animation_player.play(anim, 1)
 	if restart:
-		var t: float = time * animation_speed
+		var t: float = time * animation_player.sprite_frames.get_animation_speed(anim)
 		animation_player.set_frame_and_progress(floori(t), fmod(t, 1.0))
 	
-	holding = false
-	set_sing_timer(frame_count / animation_speed - time)
 
 func _play_animation_ANIMATIONPLAYER(anim: StringName = &"", restart: bool = true, time: float = 0.0) -> void:
 	if not animation_player.has_animation(anim):
 		return
+	
 	animation_player.play(anim)
 	if restart:
 		animation_player.seek(time, true)
 	
-	holding = false
-	set_sing_timer(animation_player.get_animation(anim).length - time)
 
 func _play_animation_ANIMATESYMBOL(anim: StringName = &"", restart: bool = true, time: float = 0.0) -> void:
 	var raw_atlas = animation_player._current_library
@@ -309,9 +342,6 @@ func _play_animation_ANIMATESYMBOL(anim: StringName = &"", restart: bool = true,
 		var t: float = time * raw_atlas.get_framerate()
 		animation_player.frame = floori(t)
 		animation_player.frame_progress = fmod(t, 1.0)
-	
-	holding = false
-	set_sing_timer(animation_player.get_symbol_length() / raw_atlas.get_framerate() - time)
 
 func _is_anim_looped_ANIMATEDSPRITE(anim: StringName) -> bool:
 	if not animation_player.sprite_frames:
@@ -386,6 +416,18 @@ func _editor_process(delta: float) -> void:
 	
 	if not is_player_added and _ghost_sprite:
 		_cleanup_ghost()
+
+func _hook_debug_signals() -> void:
+	if not Engine.is_editor_hint():
+		return
+	
+	if not animation_player:
+		return
+	
+	if animation_player is AnimateSymbol2D:
+		animation_player.connect(&"symbol_changed", update_ghost)
+	elif animation_player is not AnimationPlayer:
+		animation_player.connect(&"animation_changed", update_ghost)
 
 func _is_character_root() -> bool:
 	if not is_inside_tree():
