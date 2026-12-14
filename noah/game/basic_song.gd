@@ -234,7 +234,7 @@ func show_combo(rating: NoahStats.HIT_RATING, _combo: int) -> void:
 			
 			rating_factory.spawn_rating(rating_position, hit_rating)
 			if _combo > 9:
-				rating_factory.spawn_combo(combo_position, str(_combo), playstate.song_stats.misses == 0)
+				rating_factory.spawn_combo(combo_position, str(_combo), playstate.song_stats.total_notes == playstate.song_stats.max_combo)
 
 ## Called when the pause key is pressed.
 func pause() -> void:
