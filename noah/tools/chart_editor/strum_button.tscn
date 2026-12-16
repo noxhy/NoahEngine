@@ -22,7 +22,6 @@ size_flags_horizontal = 0
 size_flags_stretch_ratio = 0.5
 icon = ExtResource("3_2ufmq")
 alignment = 0
-icon_alignment = 1
 expand_icon = true
 
 [node name="Button" type="Button" parent="." unique_id=381543617]
@@ -36,7 +35,7 @@ layout_mode = 2
 size_flags_stretch_ratio = 0.5
 icon = ExtResource("4_qhgux")
 alignment = 2
-icon_alignment = 1
+icon_alignment = 2
 expand_icon = true
 
 [node name="Window" type="Window" parent="." unique_id=247601207]

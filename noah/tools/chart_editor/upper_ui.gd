@@ -301,20 +301,17 @@ func file_button_item_pressed(id):
 					print("(%s) Created folder at: %s" % [name, export_dir])
 				
 				var vocal_paths: Array[String] = []
-				var difficulties: Dictionary[String, SongDifficultyData] = {}
-				var main_stream: AudioStreamSynchronized = chart_editor.music.stream
 				for track in song.vocals.size():
-					var stream: AudioStream = main_stream.get_sync_stream(track + 1)
-					var new_path: String = export_dir.path_join(str("Vocals", track, ".", stream.resource_path.get_extension()))
-					print("(%s) Saving stream %s at %s" % [name, stream, new_path])
-					DirAccess.copy_absolute(ProjectSettings.globalize_path(stream.resource_path), new_path)
+					var track_path: String = song.vocals[track]
+					var new_path: String = export_dir.path_join(str("Vocals", track, ".", track_path.get_extension()))
+					print("(%s) Saving stream %s at %s" % [name, track_path, new_path])
+					DirAccess.copy_absolute(ProjectSettings.globalize_path(track_path), new_path)
 					vocal_paths.append(new_path)
 				
 				song.vocals = vocal_paths
-				var inst_stream: AudioStream = main_stream.get_sync_stream(0)
-				var inst_path: String = export_dir.path_join(str("Inst.", inst_stream.resource_path.get_extension()))
-				print("(%s) Saving stream %s at %s" % [name, inst_stream, inst_path])
-				DirAccess.copy_absolute(ProjectSettings.globalize_path(inst_stream.resource_path), inst_path)
+				var inst_path: String = export_dir.path_join(str("Inst.", song.instrumental.get_extension()))
+				print("(%s) Saving stream %s at %s" % [name, song.instrumental, inst_path])
+				DirAccess.copy_absolute(ProjectSettings.globalize_path(song.instrumental), inst_path)
 				song.instrumental = inst_path
 				
 				for difficulty in song.difficulties:
