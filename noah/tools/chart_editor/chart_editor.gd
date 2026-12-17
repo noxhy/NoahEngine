@@ -1890,6 +1890,7 @@ func flip() -> void:
 		for i in selected_notes:
 			var note: Array = EditorResources.chart.notes[i]
 			note[1] = 2 * mid - note[1]
+			note[1] += 1
 		
 		load_section(song_position)
 		SoundManager.tool_note_place.play()
