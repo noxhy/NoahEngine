@@ -1880,16 +1880,16 @@ func flip() -> void:
 		var _max_lane: int = EditorResources.chart.notes[selected_notes[0]][1]
 		for i in selected_notes:
 			var note: Array = EditorResources.chart.notes[i]
-			_min_lane = min(_min_lane, note[1])
-			_max_lane = max(_max_lane, note[1])
+			if note[1] < _min_lane:
+				_min_lane = note[1]
+			
+			if note[1] > _max_lane:
+				_max_lane = note[1]
 		
-		var length: int = _max_lane - _min_lane
+		var mid: int = (_max_lane + _min_lane) / 2
 		for i in selected_notes:
 			var note: Array = EditorResources.chart.notes[i]
-			var lane: int = -(note[1] - _min_lane)
-			lane += length
-			lane += _min_lane
-			note[1] = lane
+			note[1] = 2 * mid - note[1]
 		
 		load_section(song_position)
 		SoundManager.tool_note_place.play()

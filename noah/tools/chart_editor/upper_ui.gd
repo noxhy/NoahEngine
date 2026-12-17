@@ -259,7 +259,7 @@ func file_button_item_pressed(id):
 						song.vocals[track] = base_dir.path_join(vocals_path)
 					
 					var inst_path: String = song.instrumental.get_file()
-					song.instrumental = base_dir.path_join(inst_path) 
+					song.instrumental = base_dir.path_join(inst_path)
 					
 					for difficulty in song.difficulties:
 						var data: SongDifficultyData = song.difficulties[difficulty]
