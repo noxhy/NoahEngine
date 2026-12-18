@@ -133,7 +133,7 @@ func play_animation(anim_id: StringName = &"", context: AnimContext = AnimContex
 	if current_context == AnimContext.LOCKED and context != AnimContext.LOCKED: #if its locked and we try to play another lock allow it
 		return
 	
-	if current_context == AnimContext.SPECIAL and context == AnimContext.SPECIAL: #if we r special and the next is speicla or lock allow that
+	if current_context == AnimContext.SPECIAL < context < 3: #if we r special and the next is speicla or lock allow that
 		return
 	
 	anim_id = strip_potential_prefix(anim_id)
