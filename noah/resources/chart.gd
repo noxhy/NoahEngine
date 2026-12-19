@@ -220,7 +220,8 @@ static func update_chart(chart: Chart, song: SongMetadata = null) -> Chart:
 					else:
 						var data = song.time_changes.get(key)
 						data.x = bpm
-						
+						song.time_changes.set(key, data)
+					
 				for key in chart.time_signatures.keys():
 					var sig_data = chart.time_signatures.get(key)
 					if not song.time_changes.has(key):
@@ -229,6 +230,8 @@ static func update_chart(chart: Chart, song: SongMetadata = null) -> Chart:
 						var data = song.time_changes.get(key)
 						data.y = sig_data[0]
 						data.z = sig_data[1]
+						song.time_changes.set(key, data)
+				
 				
 				var events_res: ChartEvents = ChartEvents.new(evs)
 				var path: String = song.resource_path.get_base_dir().path_join("events.tres")
