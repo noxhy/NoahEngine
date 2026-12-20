@@ -3,6 +3,20 @@ extends Marker2D
 class_name NoahMarker2D
 ## Marker2D but with a camera bounds preview. Also has [member id] for more consistent behavior with [code]camera_positions[/code] group.
 
+@warning_ignore("unused_private_class_variable")
+@export_tool_button("Teleport Camera here", "Camera") var _tool_tp_cam_here_button: Callable = _tool_tp_cam_here
+
+func _tool_tp_cam_here() -> void:
+	if not Engine.is_editor_hint():
+		return
+	if not is_inside_tree():
+		return
+	_find_camera_2d(get_tree().edited_scene_root)
+	if not _camera2d_ref:
+		return
+	
+	_camera2d_ref.global_position = global_position
+
 ## id used for [code]camera_positions[/code] group.
 @export var id: int = -1
 
@@ -37,7 +51,12 @@ func _notification(what: int) -> void:
 			id = markers.size() - 1
 			
 			if id < 3:
-				preset_colours = id
+				if id == 1:
+					preset_colours = 0
+				elif id == 0:
+					preset_colours = 2
+				else:
+					preset_colours = 1
 			else:
 				_bounds_colour = NoahTools.generate_colour_from_string(str(id))
 
