@@ -1,5 +1,7 @@
 extends ChartEditor
 
+const DELETE_TIME: float = 1.5
+
 var TRACK_BUTTON = load("uid://dguo6hi3l0pxv")
 var TWEEN_DISPLAY_PRELOAD: PackedScene = load("uid://bekwkae6mmr6i")
 
@@ -14,6 +16,8 @@ var highlighter: CodeHighlighter = CodeHighlighter.new()
 @onready var parameter_editor: PanelContainer = $"UI/Parameter Window/Parameter Editor"
 @onready var parameter_vbox: VBoxContainer = $"UI/Parameter Window/Parameter Editor/ScrollContainer/VBoxContainer"
 @onready var add_event_tree: Tree = %add_event_tree
+
+var delete_elapsed: float = 0.0
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -34,6 +38,22 @@ func _ready() -> void:
 	
 	highlighter.add_color_region('\"', '\"', Color("#ffeda1"), false)
 
+#TODO: make this actually do when hovered
+func delete_input_process(delta: float) -> void:
+	return
+	if not selected_notes.is_empty():
+		var pressed = Input.is_action_pressed(&"mouse_right")
+		var released = Input.is_action_just_released(&"mouse_right")
+		var just_pressed = Input.is_action_just_pressed(&"mouse_right")
+		
+		if released:
+			delete_elapsed = 0.0
+		elif pressed:
+			if just_pressed and Input.is_action_pressed(&"shift"):
+				call_deferred(&'delete')
+			else:
+				delete_elapsed += delta
+
 func _process(delta: float) -> void:
 	super(delta)
 	var can_interact_with_chart: bool = can_chart and not is_mouse_over_any_ui() and EditorResources.chart
@@ -46,6 +66,7 @@ func _process(delta: float) -> void:
 					current_event_time = grid_position_to_time(snapped_position, true) + time_change_offset
 					%"Create Event".popup()
 					%"Create Event".position = get_corrected_mouse_position()
+		delete_input_process(delta)
 
 func just_left_click() -> void:
 	if Input.is_action_pressed(&"control"):
@@ -136,6 +157,8 @@ func release_left_click() -> void:
 		add_action("Moved Note(s)", move_selection.bind(moved_time_distance, moved_lane_distance),
 		move_selection.bind(-moved_time_distance, -moved_lane_distance))
 		auto_save()
+	
+	delete_elapsed = 0.0
 
 func _draw() -> void:
 	var rect: Rect2
@@ -604,6 +627,8 @@ func delete() -> void:
 		undo_redo.add_undo_method(place_notes.bind(temp))
 		undo_redo.add_undo_property(self, &"selected_notes", selected_notes)
 		undo_redo.commit_action()
+		
+		delete_elapsed = 0.0
 
 
 func copy() -> void:
@@ -798,6 +823,13 @@ func highlight_note(i: int) -> void:
 	Vector2(length, grid.get_gridspace_size().y))
 	draw_rect(rect, selected_color)
 	draw_rect(rect, Color.LIME, false, 1 / viewport_scaling)
+	
+	if delete_elapsed > 0.0:
+		if delete_elapsed >= DELETE_TIME:
+			delete()
+		else:
+			rect.size.x *= delete_elapsed / DELETE_TIME
+			draw_rect(rect, Color.RED)
 
 func highlight_event_box(i: int) -> void:
 	var length: float
