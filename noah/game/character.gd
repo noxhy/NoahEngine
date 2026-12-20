@@ -166,9 +166,7 @@ func miss(direction: StringName, time: float = 0.0) -> void:
 	play_animation(&"miss_" + direction, AnimContext.SING, true, time)
 
 func _process(delta: float) -> void:
-	if Engine.is_editor_hint():
-		_editor_process(delta)
-	else:
+	if not Engine.is_editor_hint():
 		if is_in_loop_anim:
 			process_loop_animation()
 		
@@ -407,6 +405,12 @@ func _hold_animation_ANIMATIONPLAYER(anim: StringName) -> void:
 		animation_player.seek(point.x, true)
 
 #region Tool funcs
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PROCESS:
+		if Engine.is_editor_hint():
+			_editor_process(0.0)
+			
 func _editor_process(delta: float) -> void:
 	var is_player_added = animation_player != null
 	if is_player_added:
@@ -428,6 +432,8 @@ func _hook_debug_signals() -> void:
 	elif animation_player is not AnimationPlayer:
 		if not animation_player.is_connected(&"animation_changed", update_ghost):
 			animation_player.connect(&"animation_changed", update_ghost)
+	
+	update_ghost()
 
 func _is_character_root() -> bool:
 	if not is_inside_tree():
