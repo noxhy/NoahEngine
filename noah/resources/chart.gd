@@ -542,7 +542,7 @@ static func convert_cne(data:Dictionary, song: SongMetadata, meta:Dictionary, _e
 			elif event_packet.params[0] == 0:
 				event_packet.params[0] = 1
 			
-			if event_packet.params[1] is bool:
+			if event_packet.params.size() > 1 and event_packet.params[1] is bool:
 				event_packet.remove_at(1)
 			
 			event = [event_packet.time / 1000.0, 'camera_position', event_packet.params]
