@@ -19,7 +19,6 @@ script = ExtResource("4_kjy2w")
 visible = false
 z_index = 10
 position = Vector2(12, 21)
-animation = &""
 script = ExtResource("4_kjy2w")
 
 [connection signal="animation_finished" from="OffsetSprite" to="." method="_on_offset_sprite_animation_finished"]
