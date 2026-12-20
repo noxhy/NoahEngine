@@ -423,9 +423,11 @@ func _hook_debug_signals() -> void:
 		return
 	
 	if animation_player is AnimateSymbol2D:
-		animation_player.connect(&"symbol_changed", update_ghost)
+		if not animation_player.is_connected(&"symbol_changed", update_ghost):
+			animation_player.connect(&"symbol_changed", update_ghost)
 	elif animation_player is not AnimationPlayer:
-		animation_player.connect(&"animation_changed", update_ghost)
+		if not animation_player.is_connected(&"animation_changed", update_ghost):
+			animation_player.connect(&"animation_changed", update_ghost)
 
 func _is_character_root() -> bool:
 	if not is_inside_tree():
