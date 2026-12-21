@@ -74,3 +74,43 @@ func _to_string() -> String:
 ## The [StringName] category of the event.
 func get_category() -> StringName:
 	return &"Unsorted"
+
+# TODO: good prints and docs
+static var id_registry: Dictionary[StringName, String] = {}
+
+static func replace_id_in_registery(_id: String, new_path: String) -> void:
+	if not id_registry.has(_id):
+		print('uh ok')
+	
+	if not ResourceLoader.exists(new_path):
+		printerr('uh no')
+		return
+	
+	id_registry.set(_id, new_path)
+
+static func add_event_to_registry(ev: Event) -> void:
+	if id_registry.has(ev.id):
+		print_rich('[color=khaki] um. [/color]')
+		return
+	
+	id_registry.set(ev.id, ev.get_script().get_path())
+
+static func add_event_to_registry_from_path(path: String) -> void:
+	if not ResourceLoader.exists(path):
+		printerr('ohjhhh')
+		return
+	
+	var ev = load(path)
+	if not NoahTools.is_extending_from_base_script(ev, Event):
+		printerr('ohhh')
+		return
+	
+	add_event_to_registry(ev.new())
+	
+
+static func generate_event(_id: String) -> Event:
+	if not id_registry.has(_id):
+		printerr("died")
+		return null
+	
+	return load(id_registry[_id]).new()
