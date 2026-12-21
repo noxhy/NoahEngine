@@ -67,8 +67,11 @@ func _process(delta: float) -> void:
 				if (((snapped_position.y - 1) >= 0 and (snapped_position.y - 1) < events_file.tracks.size() + 1)):
 					current_event_lane = snapped_position.y - 1
 					current_event_time = grid_position_to_time(snapped_position, true) + time_change_offset
-					%"Create Event".popup()
-					%"Create Event".position = get_corrected_mouse_position()
+					var popup = %"Create Event"
+					popup.popup()
+					popup.position = get_corrected_mouse_position()
+					if popup.position.y + popup.size.y > 720.0:
+						popup.position.y -= popup.size.y
 		
 		delete_input_process(delta)
 
