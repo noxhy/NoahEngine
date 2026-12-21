@@ -40,8 +40,7 @@ func _ready() -> void:
 
 #TODO: make this actually do when hovered
 func delete_input_process(delta: float) -> void:
-	return
-	if not selected_notes.is_empty():
+	if hovered_event != -1 and selected_notes.has(hovered_event):
 		var pressed = Input.is_action_pressed(&"mouse_right")
 		var released = Input.is_action_just_released(&"mouse_right")
 		var just_pressed = Input.is_action_just_pressed(&"mouse_right")
@@ -50,6 +49,10 @@ func delete_input_process(delta: float) -> void:
 			delete_elapsed = 0.0
 		elif pressed:
 			if just_pressed and Input.is_action_pressed(&"shift"):
+				#var event: Array = song_events[hovered_event]
+				##add_action("Removed Event", remove_note.bind(hovered_event),
+				##place_note.bind(event[0], event[1], event[2], NoahTools.array_get(event, 3, 0), true))
+				#SoundManager.tool_note_remove.play()
 				call_deferred(&'delete')
 			else:
 				delete_elapsed += delta
@@ -66,6 +69,7 @@ func _process(delta: float) -> void:
 					current_event_time = grid_position_to_time(snapped_position, true) + time_change_offset
 					%"Create Event".popup()
 					%"Create Event".position = get_corrected_mouse_position()
+		
 		delete_input_process(delta)
 
 func just_left_click() -> void:
