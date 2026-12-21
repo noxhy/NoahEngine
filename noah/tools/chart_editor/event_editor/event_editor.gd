@@ -830,7 +830,7 @@ func highlight_note(i: int) -> void:
 	
 	if delete_elapsed > 0.0:
 		if delete_elapsed >= DELETE_TIME:
-			delete()
+			call_deferred(&"delete")
 		else:
 			rect.size.x *= delete_elapsed / DELETE_TIME
 			draw_rect(rect, Color.RED)
