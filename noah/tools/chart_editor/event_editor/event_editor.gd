@@ -50,8 +50,8 @@ func delete_input_process(delta: float) -> void:
 		elif pressed:
 			if just_pressed and Input.is_action_pressed(&"shift"):
 				#var event: Array = song_events[hovered_event]
-				##add_action("Removed Event", remove_note.bind(hovered_event),
-				##place_note.bind(event[0], event[1], event[2], NoahTools.array_get(event, 3, 0), true))
+				#add_action("Removed Event", remove_note.bind(hovered_event),
+				#place_note.bind(event[0], event[1], event[2], NoahTools.array_get(event, 3, 0), true))
 				#SoundManager.tool_note_remove.play()
 				call_deferred(&'delete')
 			else:
