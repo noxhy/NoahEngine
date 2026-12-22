@@ -26,7 +26,7 @@ var category: StringName: get = get_category
 func do(scene: Node) -> void:
 	pass
 
-## Boolean for whether an event should be done with [func do] or not. This function will check if [member GameManager.song_position] is within an `epsilon' range from the [member time].
+## [bool] for whether an event should be done with [func do] or not. This function will check if [member GameManager.song_position] is within an `epsilon' range from the [member time].
 func should_do(epsilon: float = GameManager.conductor.seconds_per_step) -> bool:
 	return (GameManager.song_position > (time - epsilon) and GameManager.song_position < (time + epsilon))
 
@@ -76,41 +76,45 @@ func get_category() -> StringName:
 	return &"Unsorted"
 
 # TODO: good prints and docs
+
 static var id_registry: Dictionary[StringName, String] = {}
 
-static func replace_id_in_registery(_id: String, new_path: String) -> void:
+static func replace_id_in_registry_from_event(ev: Event) -> void:
+	replace_id_in_registry(ev.id, ev.get_script().get_path())
+
+static func replace_id_in_registry(_id: String, new_path: String) -> void:
 	if not id_registry.has(_id):
-		print('uh ok')
+		print_rich("[color=khaki] id \"%s\" doesnt exist in registry. Adding as new id" % _id)
 	
 	if not ResourceLoader.exists(new_path):
-		printerr('uh no')
+		printerr("(Event): Cannot replace id \"%s\" as provided path \"%s\" is invalid" % [_id, new_path])
 		return
 	
 	id_registry.set(_id, new_path)
 
 static func add_event_to_registry(ev: Event) -> void:
 	if id_registry.has(ev.id):
-		print_rich('[color=khaki] um. [/color]')
+		print_rich('[color=khaki](Event): Event(%s) was already in registry. Use [b]replace_id_registry[/b] to replace.[/color]' % ev.id)
 		return
 	
 	id_registry.set(ev.id, ev.get_script().get_path())
 
 static func add_event_to_registry_from_path(path: String) -> void:
 	if not ResourceLoader.exists(path):
-		printerr('ohjhhh')
+		printerr('(Event): No file found at \"%s\"' % path)
 		return
 	
 	var ev = load(path)
 	if not NoahTools.is_extending_from_base_script(ev, Event):
-		printerr('ohhh')
+		print_rich("[color=khaki](Event): file at \"%s\" was not extending Event[/color]" % path)
 		return
 	
 	add_event_to_registry(ev.new())
 	
 
-static func generate_event(_id: String) -> Event:
+static func event_from_id(_id: String) -> Event:
 	if not id_registry.has(_id):
-		printerr("died")
+		printerr("(Event): there is no event with the id of \"%s\"" % _id)
 		return null
 	
 	return load(id_registry[_id]).new()

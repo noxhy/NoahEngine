@@ -33,7 +33,7 @@ func draw_event(packet: Array) -> void:
 	render.time = packet[0]
 	render.track = NoahTools.array_get(packet, 3, 0)
 	render.numerator = int(chart_editor.conductor.get_time_change_at(render.time).y)
-	var event: Event = Constants.find_event(packet[1])
+	var event: Event = Event.event_from_id(packet[1])
 	if event:
 		var i: int = 0
 		for parameter_data in event.get_parameter_list():
@@ -119,7 +119,7 @@ class EventRender extends Node:
 	
 	func set_event_type(v: String) -> void:
 		type = v
-		var event: Event = Constants.find_event(v)
+		var event: Event = Event.event_from_id(v)
 		if event:
 			symbol_texture = event.icon
 			if symbol_texture == Event.DEFAULT_TEXTURE:

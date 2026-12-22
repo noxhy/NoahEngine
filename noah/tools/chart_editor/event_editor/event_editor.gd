@@ -690,16 +690,15 @@ func _on_add_track_pressed() -> void:
 
 func _on_create_event_about_to_popup() -> void:
 	can_chart = false
-	var events: PackedStringArray = Constants.EVENT_PATHS
+	var events: Array = Event.id_registry.keys()
 	
 	add_event_tree.clear()
 	add_event_tree.create_item()
 	
 	var category_items: Dictionary[StringName, TreeItem] = {&"Unsorted": add_event_tree.get_root()}
 	var unsorted_items: Array[TreeItem] = []
-	for event in events:
-		var script: GDScript = load(event)
-		var resource: Event = script.new()
+	for id in events:
+		var resource: Event = Event.event_from_id(id)
 		var parent: TreeItem
 		if category_items.has(resource.category):
 			parent = category_items[resource.category]
@@ -760,7 +759,7 @@ func tree_event_activated() -> void:
 	var item: TreeItem = add_event_tree.get_selected()
 	var current_event: String = item.get_metadata(0)
 	var pararr: Array = []
-	var event: Event = Constants.find_event(current_event)
+	var event: Event = Event.event_from_id(current_event)
 	for data in event.get_parameter_list():
 		pararr.append(event.get(data.name))
 	
@@ -994,7 +993,7 @@ func display_parameters(i: int = -1) -> void:
 	var event_name: String = song_events[i][1]
 	var event_parameters: Array = song_events[i][2]
 	
-	var event: Event = Constants.find_event(event_name)
+	var event: Event = Event.event_from_id(event_name)
 	
 	if !event:
 		var error_label: Label = Label.new()
