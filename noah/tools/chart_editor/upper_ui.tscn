@@ -265,6 +265,7 @@ visible = false
 
 [node name="Scene Preview" parent="HBoxContainer/Window Button" unique_id=900883727 instance=ExtResource("12_uxwmk")]
 unique_name_in_owner = true
+size = Vector2i(569, 320)
 visible = false
 
 [node name="Help Button" type="MenuButton" parent="HBoxContainer" unique_id=1457749919]
