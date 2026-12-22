@@ -844,7 +844,7 @@ func load_dividers() -> void:
 		size /= viewport_scaling
 		var col = divider_color
 		if i == 0:
-			col *= 1.25
+			col = Color.SKY_BLUE
 		
 		rect.color = col
 		rect.size = Vector2(grid.get_size().x, size)

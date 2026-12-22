@@ -249,7 +249,7 @@ func load_dividers() -> void:
 		size /= viewport_scaling
 		var col = divider_color
 		if i == 0:
-			col *= 1.25
+			col = Color.SKY_BLUE
 		
 		rect.color = col
 		rect.size = Vector2(size, grid.get_size().y)
@@ -690,6 +690,8 @@ func _on_add_track_pressed() -> void:
 
 func _on_create_event_about_to_popup() -> void:
 	can_chart = false
+	if add_event_tree.get_root():
+		return
 	var events: Array = Event.id_registry.keys()
 	
 	add_event_tree.clear()
