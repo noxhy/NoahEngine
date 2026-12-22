@@ -834,8 +834,15 @@ func highlight_note(i: int) -> void:
 		if delete_elapsed >= DELETE_TIME:
 			call_deferred(&"delete")
 		else:
-			rect.size.x *= delete_elapsed / DELETE_TIME
-			draw_rect(rect, Color.RED)
+			#var colour = Color.ORANGE_RED.lerp(Color.RED, delete_elapsed / DELETE_TIME)
+			var colour = Color.from_hsv(lerp(0.33, 0.0, delete_elapsed / DELETE_TIME), 1.0, 1.0)
+			#rect.size += Vector2.ONE * 1 / viewport_scaling * 2
+			#rect.position -= Vector2.ONE * 1 / viewport_scaling
+			
+			var r = rect
+			r.size.x *= delete_elapsed / DELETE_TIME
+			draw_rect(r, colour)
+			draw_rect(rect, colour, false, 1 / viewport_scaling)
 
 func highlight_event_box(i: int) -> void:
 	var length: float

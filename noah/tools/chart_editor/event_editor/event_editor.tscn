@@ -159,14 +159,14 @@ horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("9_xjljy")
 
-[node name="Tool Tip" type="Label" parent="UI" unique_id=2030407488]
+[node name="Tool Tip" type="RichTextLabel" parent="UI" unique_id=1350137924]
 visible = false
 top_level = true
 z_index = 100
 offset_left = -144.0
 offset_top = -328.0
-offset_right = -143.0
-offset_bottom = -305.0
+offset_right = -93.0
+offset_bottom = -302.0
 theme = ExtResource("15_ue8jl")
 text = "hello"
 script = ExtResource("19_64086")

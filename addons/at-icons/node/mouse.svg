@@ -1,1 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16"><path fill="#e0e0e0" d="M6.27 7a1.998 1.998 0 0 0 3.46 0H13v5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7z"/><path fill="#e0e0e0" d="M8 3a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V4a1 1 0 0 1 1-1"/><path fill="#e0e0e0" d="M10 1a3 3 0 0 1 3 3v2h-3V4a2 2 0 1 0-4 0v2H3V4a3 3 0 0 1 3-3z"/></svg>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="16"
+   height="16"
+   fill="none"
+   viewBox="0 0 16 16"
+   version="1.1"
+   id="svg3"
+   sodipodi:docname="mouse.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs3" />
+  <sodipodi:namedview
+     id="namedview3"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showguides="true"
+     inkscape:zoom="256"
+     inkscape:cx="7.0253906"
+     inkscape:cy="0.6796875"
+     inkscape:window-width="3840"
+     inkscape:window-height="2054"
+     inkscape:window-x="3829"
+     inkscape:window-y="-11"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg3">
+    <sodipodi:guide
+       position="8.0132231,9.0093664"
+       orientation="1,0"
+       id="guide3"
+       inkscape:locked="false" />
+  </sodipodi:namedview>
+  <path
+     fill="#e0e0e0"
+     d="M6.27 7a1.998 1.998 0 0 0 3.46 0H13v5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7z"
+     id="path1" />
+  <path
+     fill="#e0e0e0"
+     d="M8 3a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V4a1 1 0 0 1 1-1"
+     id="path2" />
+  <path
+     fill="#e0e0e0"
+     d="M10 1a3 3 0 0 1 3 3v2h-3V4a2 2 0 1 0-4 0v2H3V4a3 3 0 0 1 3-3z"
+     id="path3" />
+</svg>
