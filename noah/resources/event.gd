@@ -84,7 +84,7 @@ static func replace_id_in_registry_from_event(ev: Event) -> void:
 
 static func replace_id_in_registry(_id: String, new_path: String) -> void:
 	if not id_registry.has(_id):
-		print_rich("[color=khaki] id \"%s\" doesnt exist in registry. Adding as new id" % _id)
+		print_rich("[color=khaki](Event): id \"%s\" doesnt exist in registry. Adding as new id" % _id)
 	
 	if not ResourceLoader.exists(new_path):
 		printerr("(Event): Cannot replace id \"%s\" as provided path \"%s\" is invalid" % [_id, new_path])
