@@ -41,7 +41,7 @@ func _ready() -> void:
 
 #TODO: make this actually do when hovered
 func delete_input_process(delta: float) -> void:
-	if hovered_event != -1 and selected_notes.has(hovered_event):
+	if hovered_event != -1:
 		var pressed = Input.is_action_pressed(&"mouse_right")
 		var released = Input.is_action_just_released(&"mouse_right")
 		var just_pressed = Input.is_action_just_pressed(&"mouse_right")
@@ -55,11 +55,13 @@ func delete_input_process(delta: float) -> void:
 				#add_action("Removed Event", remove_note.bind(hovered_event),
 				#place_note.bind(event[0], event[1], event[2], NoahTools.array_get(event, 3, 0), true))
 				#SoundManager.tool_note_remove.play()
+				selected_notes = [hovered_event]
 				call_deferred(&'delete')
 			else:
 				if just_pressed:
 					delete_sfx.pitch_scale = (1.0 * delete_sfx.stream.get_length()) / DELETE_TIME
 					delete_sfx.play()
+					selected_notes = [hovered_event]
 				delete_elapsed += delta
 
 func _process(delta: float) -> void:
