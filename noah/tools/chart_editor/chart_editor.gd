@@ -201,6 +201,8 @@ func _process(delta: float) -> void:
 	
 	if Input.is_key_pressed(KEY_ALT) and axis:
 		adjust_grid_zoom(axis * 0.1)
+	elif Input.is_key_pressed(KEY_CTRL) and axis:
+		adjust_grid_zoom_preference(-axis * 0.1)
 	elif axis and can_interact_with_chart:
 		scrub(-axis)
 	
@@ -1418,6 +1420,13 @@ func adjust_grid_zoom(delta: float) -> void:
 	event_renderer.update_render_transforms()
 	update_camera_song_position(true)
 
+func adjust_grid_zoom_preference(delta: float) -> void:
+	SettingsManager.data.chart_zoom = clampf(SettingsManager.data.chart_zoom + delta, 0.5, 2.0)
+	SettingsManager.flush()
+	
+	_on_viewport_size_changed()
+	adjust_grid_zoom(0.0)
+
 ## Window button item pressed
 func window_button_item_pressed(id) -> void:
 	match id:
@@ -2037,8 +2046,8 @@ func _on_viewport_size_changed() -> void:
 	var viewport_rect: Vector2 = get_viewport_transform().get_scale()
 	viewport_scaling = min(viewport_rect.x, viewport_rect.y, 2.0)
 	
-	grid.grid_size = Vector2.ONE * 36 / viewport_scaling
-	$"Grid Layer/Parallax2D".repeat_times = ceili(MINIMUM_PARALLAX_REPEAT * viewport_scaling)
+	grid.grid_size = Vector2.ONE * 36 / (viewport_scaling * SettingsManager.data.chart_zoom)
+	$"Grid Layer/Parallax2D".repeat_times = ceili(MINIMUM_PARALLAX_REPEAT * viewport_scaling * SettingsManager.data.chart_zoom)
 	update_grid()
 	load_dividers()
 	note_renderer.update_render_transforms()

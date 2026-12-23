@@ -59,6 +59,8 @@ var chart_hit_sound_on_step: bool = false
 var chart_hit_sound_on_beat: bool = false
 var chart_hit_sounds: bool = true
 
+var chart_zoom: float = 1.0
+
 ## A dictionary of all keybinds used in game.
 var key_binds: Dictionary[String, Array] = {
 	"note_left": [KEY_A, KEY_LEFT],
