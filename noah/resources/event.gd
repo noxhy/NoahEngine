@@ -106,7 +106,7 @@ static func add_event_to_registry_from_path(path: String) -> void:
 	
 	var ev = load(path)
 	if not NoahTools.is_extending_from_base_script(ev, Event):
-		print_rich("[color=khaki](Event): file at \"%s\" was not extending Event[/color]" % path)
+		printerr("(Event): file at \"%s\" was not extending Event" % path)
 		return
 	
 	add_event_to_registry(ev.new())
