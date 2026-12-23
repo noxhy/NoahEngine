@@ -94,7 +94,7 @@ static func replace_id_in_registry(_id: String, new_path: String) -> void:
 
 static func add_event_to_registry(ev: Event) -> void:
 	if id_registry.has(ev.id):
-		print_rich('[color=khaki](Event): Event(%s) was already in registry. Use [b]replace_id_registry[/b] to replace.[/color]' % ev.id)
+		print_rich('[color=khaki](Event): Event(%s) was already in registry. Use [b]replace_id_registry[/b] if you are trying to replace an Event.[/color]' % ev.id)
 		return
 	
 	id_registry.set(ev.id, ev.get_script().get_path())
