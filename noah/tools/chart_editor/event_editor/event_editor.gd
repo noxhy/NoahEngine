@@ -13,6 +13,7 @@ func get_snapped_position() -> Vector2i:
 
 var highlighter: CodeHighlighter = CodeHighlighter.new()
 
+@onready var delete_sfx: AudioStreamPlayer = $"Delete Sfx"
 @onready var parameter_editor: PanelContainer = $"UI/Parameter Window/Parameter Editor"
 @onready var parameter_vbox: VBoxContainer = $"UI/Parameter Window/Parameter Editor/ScrollContainer/VBoxContainer"
 @onready var add_event_tree: Tree = %add_event_tree
@@ -47,6 +48,7 @@ func delete_input_process(delta: float) -> void:
 		
 		if released:
 			delete_elapsed = 0.0
+			delete_sfx.stop()
 		elif pressed:
 			if just_pressed and Input.is_action_pressed(&"shift"):
 				#var event: Array = song_events[hovered_event]
@@ -55,6 +57,9 @@ func delete_input_process(delta: float) -> void:
 				#SoundManager.tool_note_remove.play()
 				call_deferred(&'delete')
 			else:
+				if just_pressed:
+					delete_sfx.pitch_scale = (1.0 * delete_sfx.stream.get_length()) / DELETE_TIME
+					delete_sfx.play()
 				delete_elapsed += delta
 
 func _process(delta: float) -> void:
