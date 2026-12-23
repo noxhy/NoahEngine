@@ -28,7 +28,7 @@ func _process(delta: float) -> void:
 	var last_text = text
 	if chart_editor.hovered_note != -1:
 		var note: Array = EditorResources.chart.notes[chart_editor.hovered_note]
-		var text_str: String = get_time_str(note[0])
+		var text_str: String = get_instructions_str() + '\n' + get_time_str(note[0])
 		
 		if note[2] > 0:
 			text_str += '\nLength: %s' % str(note[2])
@@ -38,16 +38,8 @@ func _process(delta: float) -> void:
 		text = text_str
 	elif chart_editor.hovered_event != -1:
 		var ev: Array = chart_editor.song_events[chart_editor.hovered_event]
-		var new_text = ''
 		
-		if EditorResources.event_editor:
-			new_text += \
-				"[img=16]res://addons/at-icons/node/mouse_right.svg[/img] Delete\n" + \
-				"[img=16]res://addons/at-icons/node/shift.svg[/img] + [img=16]res://addons/at-icons/node/mouse_right.svg[/img]" + \
-					" Instant Delete\n"
-		
-		new_text += get_time_str(ev[0]) + '\n' + get_event_str()
-		text = new_text
+		text = get_instructions_str() + '\n' + get_time_str(ev[0]) + '\n' + get_event_str()
 	
 	if last_text != text:
 		size = get_minimum_size()
@@ -61,6 +53,17 @@ func _process(delta: float) -> void:
 	if edge.y > 720:
 		position.y -= size.y + mouse_offset.y
 
+func get_instructions_str() -> String:
+	if EditorResources.event_editor:
+		return "[img=16]res://addons/at-icons/node/mouse_right.svg[/img] Delete\n" + \
+				"[img=16]res://addons/at-icons/node/shift.svg[/img] + [img=16]res://addons/at-icons/node/mouse_right.svg[/img]" + \
+					" Instant Delete"
+	else:
+		if chart_editor.hovered_event != -1:
+			return '[img=16]res://addons/at-icons/node/shift.svg[/img] Access Event Editor to edit events'
+		
+		return '[img=16]res://addons/at-icons/node/mouse_left.svg[/img] Select Note ' + \
+				'[img=16]res://addons/at-icons/node/mouse_right.svg[/img] Delete Note'
 
 func get_event_str() -> String:
 	if chart_editor.name != 'Chart Editor':
