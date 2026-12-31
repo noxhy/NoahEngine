@@ -1,8 +1,8 @@
 extends Node
 ## Singleton that contains utilities and other misc behavior
 
-@onready var performance_label: Label = $"Performance Label"
-@onready var volume_display: VolumeDisplay = $"Volume Display"
+@onready var performance_label: Label = %"Performance Label"
+@onready var volume_display: VolumeDisplay = %"Volume Display"
 
 var loading_screen: PackedScene = load("uid://ld5hyjhtx8wg")
 var current_controller: int = -1

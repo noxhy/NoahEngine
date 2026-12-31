@@ -11,6 +11,8 @@ class_name BasicUI
 ## The asymptotic speed of the camera's zoom smoothing effect when [member zoom_smoothing] is true.
 @export_custom(PROPERTY_HINT_RANGE, '1, 64, suffix:weight') var zoom_smoothing_speed: float = 5
 
+@onready var wrapper:Control = get_node_or_null(^"Wrapper")
+
 @onready var rating_marker: Node = get_node_or_null(^"Rating Marker")
 @onready var combo_marker: Node = get_node_or_null(^"Combo Marker")
 
@@ -37,9 +39,8 @@ func _enter_tree() -> void:
 		add_to_group(&"ui")
 
 func _ready() -> void:
-	if SettingsManager.data.downscroll: ## TODO: this kinda makes no sense to be here anymore
-		for strum_line in get_tree().get_nodes_in_group(&"strums"):
-			strum_line.position.y *= -1
+	if SettingsManager.data.downscroll: ## TODO: this kinda makes no sense to be here anymore (not exactly sure what this means, downscroll is bugged, so im ignoring it for NOW! -iso)
+		downscroll()
 	
 	default_offset = offset
 	apply_underlay()
@@ -47,18 +48,21 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if zoom_smoothing:
-		scale = NoahTools.fps_lerp(scale, target_zoom, zoom_smoothing_speed, delta)
+		wrapper.scale = NoahTools.fps_lerp(wrapper.scale, target_zoom, zoom_smoothing_speed, delta)
 		
 	if shaking:
 		update_shake(delta)
 
 func bump(strength: Vector2):
-	scale += strength
+	wrapper.scale += strength
 
 func update_player(player: Character):
 	pass
 
 func update_enemy(enemy: Character):
+	pass
+	
+func downscroll():
 	pass
 
 func apply_underlay():
