@@ -109,16 +109,17 @@ offset_bottom = -282.0
 theme = ExtResource("17_75w6f")
 theme_override_constants/separation = 0
 
-[node name="Tool Tip" type="Label" parent="UI" unique_id=538315361]
+[node name="Tool Tip" type="RichTextLabel" parent="UI" unique_id=1995098626]
 visible = false
 top_level = true
 z_index = 100
 offset_left = -144.0
 offset_top = -328.0
-offset_right = -143.0
-offset_bottom = -305.0
+offset_right = -93.0
+offset_bottom = -302.0
 theme = ExtResource("17_75w6f")
 text = "hello"
+fit_content = true
 script = ExtResource("19_ym35o")
 
 [node name="LoadedSong error" type="Label" parent="UI" unique_id=1634400954]

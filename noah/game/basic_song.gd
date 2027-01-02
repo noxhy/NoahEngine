@@ -182,7 +182,8 @@ func get_direction(direction: int) -> StringName:
 
 ## Called when an event is called, uses the proper [Event] and fills its parameters.
 func _on_new_event(time: float, event_name: String, event_parameters: Array) -> void:
-	var event: Event = Constants.find_event(event_name)
+	
+	var event: Event = Event.event_from_id(event_name)
 	if event:
 		event.time = time
 		var i: int = 0

@@ -1,4 +1,4 @@
-extends Label
+extends RichTextLabel
 
 var chart_editor: ChartEditor
 
@@ -7,11 +7,17 @@ var mouse_offset: Vector2 = Vector2(10, 5)
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	chart_editor = get_parent().get_parent()
+	
 	var stylebox = StyleBoxFlat.new()
 	stylebox.set_expand_margin(SIDE_LEFT, 2)
 	stylebox.set_expand_margin(SIDE_RIGHT, 2)
 	stylebox.bg_color = Color(0.0, 0.0, 0.0, 0.686)
 	add_theme_stylebox_override("normal", stylebox)
+	
+	fit_content = true
+	scroll_active = false
+	autowrap_mode = TextServer.AUTOWRAP_OFF
+	bbcode_enabled = true
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
@@ -22,7 +28,7 @@ func _process(delta: float) -> void:
 	var last_text = text
 	if chart_editor.hovered_note != -1:
 		var note: Array = EditorResources.chart.notes[chart_editor.hovered_note]
-		var text_str: String = get_time_str(note[0])
+		var text_str: String = get_instructions_str() + '\n' + get_time_str(note[0])
 		
 		if note[2] > 0:
 			text_str += '\nLength: %s' % str(note[2])
@@ -33,7 +39,7 @@ func _process(delta: float) -> void:
 	elif chart_editor.hovered_event != -1:
 		var ev: Array = chart_editor.song_events[chart_editor.hovered_event]
 		
-		text = get_time_str(ev[0]) + '\n' + get_event_str()
+		text = get_instructions_str() + '\n' + get_time_str(ev[0]) + '\n' + get_event_str()
 	
 	if last_text != text:
 		size = get_minimum_size()
@@ -46,6 +52,18 @@ func _process(delta: float) -> void:
 		position.x -= size.x + mouse_offset.x
 	if edge.y > 720:
 		position.y -= size.y + mouse_offset.y
+
+func get_instructions_str() -> String:
+	if EditorResources.event_editor:
+		return "[img=16]res://addons/at-icons/node/mouse_right.svg[/img] Delete\n" + \
+				"[img=16]res://addons/at-icons/node/shift.svg[/img] + [img=16]res://addons/at-icons/node/mouse_right.svg[/img]" + \
+					" Instant Delete"
+	else:
+		if chart_editor.hovered_event != -1:
+			return '[img=16]res://addons/at-icons/node/shift.svg[/img] Access Event Editor to edit events'
+		
+		return '[img=16]res://addons/at-icons/node/mouse_left.svg[/img] Select Note ' + \
+				'[img=16]res://addons/at-icons/node/mouse_right.svg[/img] Delete Note'
 
 func get_event_str() -> String:
 	if chart_editor.name != 'Chart Editor':

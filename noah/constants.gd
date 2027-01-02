@@ -69,20 +69,5 @@ var NOTE_TYPES: Dictionary[String, String] = {
 #endregion
 
 func _init() -> void:
-	EVENT_PATHS.append_array(NoahTools.get_script_files(EVENT_SCRIPT, "res://noah/resources/events/"))
-
-## Returns the index of an event 'id' in [member EVENT_PATHS]
-func find_event(id: String) -> Event:
-	if EVENT_PATHS.is_empty():
-		return null
-	
-	for path in EVENT_PATHS:
-		if path.ends_with(str(id, ".gd")) or path.ends_with(str(id, ".gdc")):
-			var script: GDScript = load(path)
-			return script.new()
-	
-	return null
-
-## Checks if an event 'id' is in [member EVENT_PATHS]
-func has_event(id: String) -> bool:
-	return find_event(id) != null
+	for script in NoahTools.get_script_files(EVENT_SCRIPT, "res://noah/resources/events/"):
+		Event.add_event_to_registry_from_path(script)

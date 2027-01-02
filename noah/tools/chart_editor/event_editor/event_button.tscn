@@ -74,6 +74,11 @@ icon = ExtResource("3_hdi5e")
 icon_alignment = 1
 expand_icon = true
 
+[node name="VSeparator" type="VSeparator" parent="HBoxContainer" unique_id=265099197]
+layout_mode = 2
+theme_override_constants/separation = 0
+theme_override_styles/separator = SubResource("StyleBoxLine_fh5dq")
+
 [node name="HSeparator" type="HSeparator" parent="." unique_id=206847981]
 layout_mode = 2
 size_flags_vertical = 8

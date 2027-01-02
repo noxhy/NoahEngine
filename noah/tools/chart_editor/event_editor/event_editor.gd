@@ -13,6 +13,7 @@ func get_snapped_position() -> Vector2i:
 
 var highlighter: CodeHighlighter = CodeHighlighter.new()
 
+@onready var delete_sfx: AudioStreamPlayer = $"Delete Sfx"
 @onready var parameter_editor: PanelContainer = $"UI/Parameter Window/Parameter Editor"
 @onready var parameter_vbox: VBoxContainer = $"UI/Parameter Window/Parameter Editor/ScrollContainer/VBoxContainer"
 @onready var add_event_tree: Tree = %add_event_tree
@@ -40,21 +41,27 @@ func _ready() -> void:
 
 #TODO: make this actually do when hovered
 func delete_input_process(delta: float) -> void:
-	if hovered_event != -1 and selected_notes.has(hovered_event):
+	if hovered_event != -1:
 		var pressed = Input.is_action_pressed(&"mouse_right")
 		var released = Input.is_action_just_released(&"mouse_right")
 		var just_pressed = Input.is_action_just_pressed(&"mouse_right")
 		
 		if released:
 			delete_elapsed = 0.0
+			delete_sfx.stop()
 		elif pressed:
 			if just_pressed and Input.is_action_pressed(&"shift"):
 				#var event: Array = song_events[hovered_event]
 				#add_action("Removed Event", remove_note.bind(hovered_event),
 				#place_note.bind(event[0], event[1], event[2], NoahTools.array_get(event, 3, 0), true))
 				#SoundManager.tool_note_remove.play()
+				selected_notes = [hovered_event]
 				call_deferred(&'delete')
 			else:
+				if just_pressed:
+					delete_sfx.pitch_scale = (1.0 * delete_sfx.stream.get_length()) / DELETE_TIME
+					delete_sfx.play()
+					selected_notes = [hovered_event]
 				delete_elapsed += delta
 
 func _process(delta: float) -> void:
@@ -249,7 +256,7 @@ func load_dividers() -> void:
 		size /= viewport_scaling
 		var col = divider_color
 		if i == 0:
-			col *= 1.25
+			col = Color.SKY_BLUE
 		
 		rect.color = col
 		rect.size = Vector2(size, grid.get_size().y)
@@ -690,16 +697,17 @@ func _on_add_track_pressed() -> void:
 
 func _on_create_event_about_to_popup() -> void:
 	can_chart = false
-	var events: PackedStringArray = Constants.EVENT_PATHS
+	if add_event_tree.get_root():
+		return
+	var events: Array = Event.id_registry.keys()
 	
 	add_event_tree.clear()
 	add_event_tree.create_item()
 	
 	var category_items: Dictionary[StringName, TreeItem] = {&"Unsorted": add_event_tree.get_root()}
 	var unsorted_items: Array[TreeItem] = []
-	for event in events:
-		var script: GDScript = load(event)
-		var resource: Event = script.new()
+	for id in events:
+		var resource: Event = Event.event_from_id(id)
 		var parent: TreeItem
 		if category_items.has(resource.category):
 			parent = category_items[resource.category]
@@ -760,7 +768,7 @@ func tree_event_activated() -> void:
 	var item: TreeItem = add_event_tree.get_selected()
 	var current_event: String = item.get_metadata(0)
 	var pararr: Array = []
-	var event: Event = Constants.find_event(current_event)
+	var event: Event = Event.event_from_id(current_event)
 	for data in event.get_parameter_list():
 		pararr.append(event.get(data.name))
 	
@@ -835,8 +843,15 @@ func highlight_note(i: int) -> void:
 		if delete_elapsed >= DELETE_TIME:
 			call_deferred(&"delete")
 		else:
-			rect.size.x *= delete_elapsed / DELETE_TIME
-			draw_rect(rect, Color.RED)
+			#var colour = Color.ORANGE_RED.lerp(Color.RED, delete_elapsed / DELETE_TIME)
+			var colour = Color.from_hsv(lerp(0.33, 0.0, delete_elapsed / DELETE_TIME), 1.0, 1.0)
+			#rect.size += Vector2.ONE * 1 / viewport_scaling * 2
+			#rect.position -= Vector2.ONE * 1 / viewport_scaling
+			
+			var r = rect
+			r.size.x *= delete_elapsed / DELETE_TIME
+			draw_rect(r, colour)
+			draw_rect(rect, colour, false, 1 / viewport_scaling)
 
 func highlight_event_box(i: int) -> void:
 	var length: float
@@ -994,7 +1009,7 @@ func display_parameters(i: int = -1) -> void:
 	var event_name: String = song_events[i][1]
 	var event_parameters: Array = song_events[i][2]
 	
-	var event: Event = Constants.find_event(event_name)
+	var event: Event = Event.event_from_id(event_name)
 	
 	if !event:
 		var error_label: Label = Label.new()
