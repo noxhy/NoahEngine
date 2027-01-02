@@ -3,14 +3,23 @@
 [ext_resource type="Script" uid="uid://b8vidbqkywlax" path="res://noah/game/basic_ui.gd" id="1_pm5h1"]
 
 [node name="UI" type="CanvasLayer" unique_id=359206 groups=["ui"]]
-offset = Vector2(640, 360)
-transform = Transform2D(1, 0, 0, 1, 640, 360)
 script = ExtResource("1_pm5h1")
 
-[node name="Rating Marker" type="Marker2D" parent="." unique_id=509594647]
-position = Vector2(-32, 182)
+[node name="Wrapper" type="Control" parent="." unique_id=1531739294]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Rating Marker" type="Marker2D" parent="Wrapper" unique_id=509594647]
+unique_name_in_owner = true
+position = Vector2(608, 542)
 gizmo_extents = 30.0
 
-[node name="Combo Marker" type="Marker2D" parent="." unique_id=189707835]
-position = Vector2(96, 232)
+[node name="Combo Marker" type="Marker2D" parent="Wrapper" unique_id=189707835]
+unique_name_in_owner = true
+position = Vector2(736, 592)
 gizmo_extents = 40.0

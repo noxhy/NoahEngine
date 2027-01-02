@@ -1,5 +1,5 @@
 @abstract
-extends Node2D
+extends Panel
 class_name VolumeDisplay
 
 # The default time the tray should be on screen
