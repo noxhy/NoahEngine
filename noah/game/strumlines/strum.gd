@@ -262,9 +262,9 @@ func press_note() -> void:
 func hold_note() -> void:
 	state = AnimState.GLOW
 	target_note.position.y = 0
-	var temp = target_note.length
+	var temp: float = target_note.length
 	var spb: float = get_relative_seconds_per_beat(target_note)
-	target_note.length = ((target_note.time - offset) + (target_note.start_length * spb)) - GameManager.song_position
+	target_note.length = (target_note.time + (target_note.start_length * spb)) - GameManager.song_position
 	target_note.length /= spb
 	target_note.note.visible = false
 	Signals.note_held.emit(target_note, lane, temp - max(0, target_note.length), get_parent())
